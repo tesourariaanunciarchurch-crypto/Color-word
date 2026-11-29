@@ -25,10 +25,8 @@ const textured = (w: number, h: number, base: [number, number, number], amp = 40
 const status = (r: ReturnType<typeof assessQuality>, id: string) => r.checks.find((c) => c.id === id)?.status;
 
 describe('checagem de qualidade', () => {
-  it('foto boa: nítida, bem exposta, sem dominante → ok (exceto rosto pendente)', () => {
-    const r = assessQuality(textured(640, 640, [150, 125, 110]));
-    expect(r.verdict).toBe('ok');
-    expect(status(r, 'face')).toBe('pending');
+  it('foto boa: nítida, bem exposta, sem dominante → ok', () => {
+    expect(assessQuality(textured(640, 640, [150, 125, 110])).verdict).toBe('ok');
   });
 
   it('rejeita resolução baixa', () => {

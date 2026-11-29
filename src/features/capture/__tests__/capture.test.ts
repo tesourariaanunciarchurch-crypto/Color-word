@@ -11,6 +11,7 @@ jest.mock('expo-router', () => ({ router: { push: jest.fn() } }));
 jest.mock('@/vision/image/normalize', () => ({ normalizePhoto: jest.fn() }));
 jest.mock('@/vision/image/decode', () => ({ decodeToRGBA: jest.fn() }));
 jest.mock('@/security/tempFiles', () => ({ deleteTempPhoto: jest.fn() }));
+jest.mock('@/vision/mediapipe/segmenter', () => ({ faceSegmenter: { available: false, unavailableReason: 'indisponível' } }));
 
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';

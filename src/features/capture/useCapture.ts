@@ -4,7 +4,8 @@ import { router } from 'expo-router';
 import type { AnalysisMode } from '@/color-engine/pipeline';
 import { normalizePhoto } from '@/vision/image/normalize';
 import { decodeToRGBA } from '@/vision/image/decode';
-import { assessQuality } from '@/vision/quality/quality';
+import { inspectPhoto } from '@/vision/analyzePhoto';
+import { faceSegmenter } from '@/vision/mediapipe/segmenter';
 import { photoSession } from './photoSession';
 
 export type CaptureSource = 'camera' | 'gallery';
@@ -46,15 +47,20 @@ export function useCapture(mode: AnalysisMode) {
         setBusy(true);
         const photo = await normalizePhoto(asset.uri, asset.width, asset.height);
         const pixels = await decodeToRGBA(photo.base64);
+        const inspection = await inspectPhoto(photo.uri, pixels, faceSegmenter);
         photoSession.set({
           mode,
           uri: photo.uri,
           width: pixels.width,
           height: pixels.height,
           pixels,
-          quality: assessQuality(pixels),
+          quality: inspection.quality,
+          regions: inspection.regions,
           source,
         });
+        if (process.env.EXPO_PUBLIC_VISION_DEBUG === '1') {
+          (globalThis as Record<string, unknown>).__visionDebug = { pixels, regions: inspection.regions, quality: inspection.quality };
+        }
         router.push({ pathname: '/review/[mode]', params: { mode } });
       } catch {
         setError('Não foi possível processar a foto. Tente novamente com outra imagem.');

@@ -48,7 +48,7 @@ describe('navegação', () => {
     await renderRouter(routes, { initialUrl: '/review/skin' });
     expect(screen.getByTestId('verdict').props.children).toMatch(/não atende/);
     expect(screen.getByTestId('check-exposure')).toBeTruthy();
-    expect(screen.getByTestId('check-face')).toBeTruthy();
+    expect(screen.getByTestId('check-sharpness')).toBeTruthy();
   });
 
   it('revisão sem foto não quebra', async () => {

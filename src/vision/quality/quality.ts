@@ -25,7 +25,9 @@ export const QUALITY_THRESHOLDS = {
 } as const;
 
 export type CheckStatus = 'pass' | 'warn' | 'fail' | 'pending';
-export type CheckId = 'resolution' | 'exposure' | 'clipping' | 'sharpness' | 'colorCast' | 'face';
+export type CheckId =
+  | 'resolution' | 'exposure' | 'clipping' | 'sharpness' | 'colorCast'
+  | 'face' | 'faceSize' | 'facePose' | 'eyesOpen';
 
 export interface QualityCheck {
   id: CheckId;
@@ -137,9 +139,11 @@ export function assessQuality(img: ImageBuffer): QualityReport {
       : { id: 'colorCast', status: 'pass', value: cast, message: 'Sem dominante de cor forte.' },
   );
 
-  // A detecção do rosto depende da camada MediaPipe (próxima etapa).
-  checks.push({ id: 'face', status: 'pending', message: 'Detecção do rosto: disponível na próxima etapa.' });
+  return withVerdict(checks);
+}
 
+/** Recalcula o veredito: qualquer falha → recusa; qualquer alerta → atenção. */
+export function withVerdict(checks: QualityCheck[]): QualityReport {
   const verdict = checks.some((c) => c.status === 'fail')
     ? 'reject'
     : checks.some((c) => c.status === 'warn')

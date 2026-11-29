@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["MediapipeVisionModule"] },
+  "android": { "modules": ["expo.modules.mediapipevision.MediapipeVisionModule"] }
+}

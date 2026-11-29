@@ -8,3 +8,5 @@ ios/
 android/
 *.keystore
 .env*.local
+modules/mediapipe-vision/models/
+public/mediapipe/
