@@ -38,7 +38,7 @@ npm run typecheck
 
 ```bash
 npm start         # Expo (web/simulador); MediaPipe exigirá development build a partir da Etapa 4
-npm test          # 108 testes: motor, qualidade, captura, tema e navegação
+npm test          # 128 testes: motor, qualidade, máscaras, captura, tema e navegação
 ```
 
 ## Etapa 3 — Captura, galeria e qualidade ✅
