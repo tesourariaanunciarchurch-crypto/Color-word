@@ -57,3 +57,10 @@ A checagem de rosto (enquadramento e tamanho) fica pendente até a Etapa 4.
 ## Próximas etapas
 
 4. MediaPipe (módulo nativo) e máscaras · 5. Telas de resultado · 6. Histórico local · 7. Supabase
+
+## Prévia web
+
+```bash
+npm run build:preview   # gera dist-preview/ (renomeia _expo/, modelos em base64 por partes)
+```
+Usada para publicar uma prévia navegável (ex.: testar no Safari do iPhone sem build nativo).

@@ -10,3 +10,4 @@ android/
 .env*.local
 modules/mediapipe-vision/models/
 public/mediapipe/
+dist-preview/
