@@ -1,2 +1,10 @@
 node_modules/
 coverage/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+ios/
+android/
+*.keystore
+.env*.local

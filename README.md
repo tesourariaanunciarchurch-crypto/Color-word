@@ -28,6 +28,19 @@ npm test          # 75 testes (inclui conjunto de referência CIEDE2000 de Sharm
 npm run typecheck
 ```
 
+## Etapa 2 — App Expo, navegação e tela inicial ✅
+
+- **Expo SDK 58**, React Native 0.88, **Expo Router** (rotas por arquivo em `app/`).
+- `app/(tabs)/index.tsx` — tela inicial com as 4 modalidades · `app/(tabs)/history.tsx` — histórico (vazio por ora)
+- `app/analysis/[mode].tsx` — metodologia da modalidade + orientações para a foto
+- `src/ui/theme/` — tokens claro/escuro (contraste WCAG AA testado) · `src/ui/components/` — componentes reutilizáveis
+- `src/features/analysis/modes.ts` — metadados das modalidades (espelham o motor)
+
+```bash
+npm start         # Expo (web/simulador); MediaPipe exigirá development build a partir da Etapa 4
+npm test          # 88 testes: motor, tema e navegação
+```
+
 ## Próximas etapas
-2. Projeto Expo + navegação + tema + tela inicial · 3. Captura/galeria/qualidade ·
+3. Captura/galeria/qualidade ·
 4. MediaPipe (módulo nativo) e máscaras · 5. Telas de resultado · 6. Histórico local · 7. Supabase
