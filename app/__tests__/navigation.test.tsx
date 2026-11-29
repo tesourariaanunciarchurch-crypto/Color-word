@@ -1,4 +1,11 @@
+jest.mock('@/security/tempFiles', () => ({ deleteTempPhoto: jest.fn() }));
+jest.mock('@/vision/image/decode', () => ({ decodeToRGBA: jest.fn() }));
+jest.mock('@/vision/image/normalize', () => ({ normalizePhoto: jest.fn() }));
+
 import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
+import { photoSession } from '@/features/capture/photoSession';
+import { assessQuality } from '@/vision/quality/quality';
+import Review from '../review/[mode]';
 import RootLayout from '../_layout';
 import TabsLayout from '../(tabs)/_layout';
 import Home from '../(tabs)/index';
@@ -11,6 +18,7 @@ const routes = {
   '(tabs)/index': Home,
   '(tabs)/history': History,
   'analysis/[mode]': AnalysisMode,
+  'review/[mode]': Review,
 };
 
 describe('navegação', () => {
@@ -28,10 +36,25 @@ describe('navegação', () => {
     expect(screen.getByText(/anel da íris/)).toBeTruthy();
   });
 
-  it('botões de captura ficam desativados até a Etapa 3', async () => {
+  it('botões de captura estão ativos', async () => {
     await renderRouter(routes, { initialUrl: '/analysis/skin' });
-    const btn = screen.getByRole('button', { name: 'Tirar foto' });
-    expect(btn.props.accessibilityState).toMatchObject({ disabled: true });
+    for (const name of ['Tirar foto', 'Escolher da galeria'])
+      expect(screen.getByRole('button', { name }).props.accessibilityState).toMatchObject({ disabled: false });
+  });
+
+  it('revisão mostra o veredito e a checklist; foto ruim é sinalizada', async () => {
+    const dark = { width: 600, height: 800, data: new Uint8ClampedArray(600 * 800 * 4).fill(20) };
+    photoSession.set({ mode: 'skin', uri: 'file:///c/x.jpg', width: 600, height: 800, pixels: dark, quality: assessQuality(dark), source: 'camera' });
+    await renderRouter(routes, { initialUrl: '/review/skin' });
+    expect(screen.getByTestId('verdict').props.children).toMatch(/não atende/);
+    expect(screen.getByTestId('check-exposure')).toBeTruthy();
+    expect(screen.getByTestId('check-face')).toBeTruthy();
+  });
+
+  it('revisão sem foto não quebra', async () => {
+    photoSession.clear();
+    await renderRouter(routes, { initialUrl: '/review/skin' });
+    expect(screen.getByText('Nenhuma foto selecionada')).toBeTruthy();
   });
 
   it('modalidade inválida mostra aviso em vez de quebrar', async () => {

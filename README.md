@@ -38,9 +38,22 @@ npm run typecheck
 
 ```bash
 npm start         # Expo (web/simulador); MediaPipe exigirá development build a partir da Etapa 4
-npm test          # 88 testes: motor, tema e navegação
+npm test          # 108 testes: motor, qualidade, captura, tema e navegação
 ```
 
+## Etapa 3 — Captura, galeria e qualidade ✅
+
+| Módulo | Função |
+|---|---|
+| `src/features/capture/useCapture.ts` | Permissões → câmera frontal/galeria → normalização → pixels → qualidade → revisão |
+| `src/vision/image/normalize.ts` | `expo-image-manipulator`: lado maior ≤ 1024 px, JPEG sem EXIF (remove localização) |
+| `src/vision/image/decode.ts` / `.web.ts` | Pixels RGBA: Skia (iOS/Android) ou canvas (web) |
+| `src/vision/quality/quality.ts` | Resolução, exposição, áreas estouradas, nitidez (variância do Laplaciano), dominante de cor |
+| `src/features/capture/photoSession.ts` | Foto só em memória; arquivo temporário apagado ao sair |
+| `src/security/tempFiles.ts` | Apaga apenas arquivos do cache do app — nunca a foto original da galeria |
+
+A checagem de rosto (enquadramento e tamanho) fica pendente até a Etapa 4.
+
 ## Próximas etapas
-3. Captura/galeria/qualidade ·
+
 4. MediaPipe (módulo nativo) e máscaras · 5. Telas de resultado · 6. Histórico local · 7. Supabase

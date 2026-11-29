@@ -19,6 +19,7 @@ function RootStack() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="analysis/[mode]" options={{ title: '' }} />
+        <Stack.Screen name="review/[mode]" options={{ title: 'Revisar foto' }} />
       </Stack>
     </>
   );

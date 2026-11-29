@@ -13,6 +13,11 @@ export interface ColorTokens {
   onPrimary: string;
   accent: string;
   focus: string;
+  success: string;
+  warning: string;
+  danger: string;
+  /** Texto sobre os selos de status. */
+  onStatus: string;
 }
 
 export const lightColors: ColorTokens = {
@@ -26,6 +31,10 @@ export const lightColors: ColorTokens = {
   onPrimary: '#FFFFFF',
   accent: '#C0674A',
   focus: '#8A4F7D',
+  success: '#2F6B4F',
+  warning: '#8A5A00',
+  danger: '#A3302A',
+  onStatus: '#FFFFFF',
 };
 
 export const darkColors: ColorTokens = {
@@ -39,6 +48,10 @@ export const darkColors: ColorTokens = {
   onPrimary: '#2B1E2A',
   accent: '#E89A7E',
   focus: '#E7C3DC',
+  success: '#7FC8A2',
+  warning: '#E9B95A',
+  danger: '#F08A80',
+  onStatus: '#17121A',
 };
 
 export const spacing = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

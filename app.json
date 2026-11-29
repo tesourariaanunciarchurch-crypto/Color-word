@@ -16,7 +16,18 @@
     "web": {
       "output": "single"
     },
-    "plugins": ["expo-router", "expo-status-bar"],
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Usamos a câmera para fotografar seu rosto e analisar suas cores. A foto é processada no aparelho.",
+          "photosPermission": "Usamos suas fotos apenas para a imagem que você escolher analisar. Ela é processada no aparelho.",
+          "microphonePermission": false
+        }
+      ]
+    ],
     "experiments": {
       "typedRoutes": true
     }

@@ -23,6 +23,9 @@ describe.each([
     expect(contrast(c.textMuted, c.background)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(c.textMuted, c.surfaceMuted)).toBeGreaterThanOrEqual(4.5);
   });
+  it('selos de status ≥ 4.5:1', () => {
+    for (const bg of [c.success, c.warning, c.danger]) expect(contrast(c.onStatus, bg)).toBeGreaterThanOrEqual(4.5);
+  });
   it('botão primário ≥ 4.5:1', () => {
     expect(contrast(c.onPrimary, c.primary)).toBeGreaterThanOrEqual(4.5);
   });

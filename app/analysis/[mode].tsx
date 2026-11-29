@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
+import { useCapture } from '@/features/capture/useCapture';
 import { getMode, PHOTO_TIPS } from '@/features/analysis/modes';
 import { AppText } from '@/ui/components/AppText';
 import { Button } from '@/ui/components/Button';
@@ -26,6 +27,7 @@ export default function AnalysisModeScreen() {
   const { mode } = useLocalSearchParams<{ mode: string }>();
   const info = getMode(mode);
   const t = useTheme();
+  const { capture, busy, error } = useCapture(info?.mode ?? 'complete');
 
   if (!info) {
     return (
@@ -45,11 +47,16 @@ export default function AnalysisModeScreen() {
       <Section title="Como analisamos" items={info.methodology} />
       <Section title="Para uma foto confiável" items={PHOTO_TIPS} />
       <View style={{ gap: t.spacing.sm }}>
-        {/* A captura e a galeria são implementadas na Etapa 3. */}
-        <Button label="Tirar foto" disabled />
-        <Button label="Escolher da galeria" variant="secondary" disabled />
+        <Button label="Tirar foto" disabled={busy} onPress={() => capture('camera')} />
+        <Button label="Escolher da galeria" variant="secondary" disabled={busy} onPress={() => capture('gallery')} />
+        {busy && <ActivityIndicator color={t.colors.primary} accessibilityLabel="Processando a foto" />}
+        {error && (
+          <AppText accessibilityRole="alert" style={{ color: t.colors.danger, textAlign: 'center' }}>
+            {error}
+          </AppText>
+        )}
         <AppText variant="caption" muted style={{ textAlign: 'center' }}>
-          A captura de fotos será liberada na próxima etapa do desenvolvimento.
+          A foto fica apenas no seu aparelho e é apagada quando você sai da análise.
         </AppText>
       </View>
     </Screen>
