@@ -46,7 +46,7 @@ export function buildRegionMasks(seg: SegmentationResult): RegionMasks {
     const c = P(iris.center);
     const r = iris.ring.reduce((s, i) => s + Math.hypot(P(i).x - c.x, P(i).y - c.y), 0) / iris.ring.length;
     const ring = emptyMask(w, h);
-    fillRing(ring, c, r * 0.85, r * 0.4);
+    fillRing(ring, c, r * 0.8, r * 0.4);
     const opening = emptyMask(w, h);
     fillPolygon(opening, contour.map(P));
     const part = intersect(ring, erode(opening, 1));

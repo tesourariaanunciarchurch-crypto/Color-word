@@ -13,6 +13,7 @@ export default function HomeScreen() {
     <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: t.colors.background }}>
       <Screen>
         <View style={{ gap: t.spacing.sm, marginTop: t.spacing.md }}>
+          <AppText variant="label" style={{ color: t.colors.accent }}>Color word</AppText>
           <AppText variant="display">Descubra suas cores</AppText>
           <AppText muted>
             Escolha o que deseja analisar. A foto é processada no seu aparelho e não é enviada a nenhum servidor.

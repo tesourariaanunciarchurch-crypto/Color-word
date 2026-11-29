@@ -46,11 +46,12 @@ function eyeTemperatureScore(family: EyeFamily, C: number): number {
 
 /**
  * Espera pixels do anel da íris (já sem pupila/esclera pela máscara).
- * Remove adicionalmente pixels muito escuros (pupila residual, cílios) e
- * reflexos especulares, e usa o cluster dominante como cor dos olhos.
+ * Remove adicionalmente pixels muito escuros (pupila residual, cílios),
+ * reflexos especulares e esclera que vaza na borda, e usa o cluster dominante como cor dos olhos.
  */
 export function analyzeEyes(labs: Lab[], opts?: RobustOptions): Result<EyeAnalysis> {
-  const clean = labs.filter((c) => c.L > 8 && c.L < 92);
+  const { scleraLMin, scleraChromaMax } = THRESHOLDS.eyes;
+  const clean = labs.filter((c) => c.L > 8 && c.L < 92 && !(c.L > scleraLMin && Math.hypot(c.a, c.b) < scleraChromaMax));
   const r = robustRegionStats(clean, { minSamples: 60, lightnessPercentiles: [5, 95], maxRejected: 0.7, maxSpread: 16, ...opts });
   if (!r.ok) return r;
   const clusters = kMeansLab(clean, 2);

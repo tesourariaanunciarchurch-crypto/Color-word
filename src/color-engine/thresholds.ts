@@ -39,6 +39,10 @@ export const THRESHOLDS = {
     greenHueMin: 95,
     greenHueMax: 180,
     darkBrownLMax: 32,
+    /** Pixels de esclera (branco do olho) que vazam na borda do anel: claros e quase sem cor.
+     *  Corte conservador para não remover íris cinza/azul-clara (validado em foto real). */
+    scleraLMin: 65,
+    scleraChromaMax: 10,
   },
   /** Normalização dos eixos sazonais. */
   axes: {

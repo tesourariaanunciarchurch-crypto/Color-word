@@ -1,8 +1,8 @@
 {
-  "name": "coloracao-app",
+  "name": "color-word",
   "version": "0.1.0",
   "private": true,
-  "description": "Aplicativo de coloração pessoal (React Native + Expo + TypeScript)",
+  "description": "Color word — aplicativo de coloração pessoal (React Native + Expo + TypeScript)",
   "scripts": {
     "test": "jest",
     "typecheck": "tsc --noEmit",

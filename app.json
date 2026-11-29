@@ -1,17 +1,17 @@
 {
   "expo": {
-    "name": "Coloração Pessoal",
-    "slug": "coloracao-pessoal",
+    "name": "Color word",
+    "slug": "color-word",
     "version": "0.1.0",
-    "scheme": "coloracao",
+    "scheme": "colorword",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.coloracaopessoal.app",
+      "bundleIdentifier": "com.colorword.app",
       "supportsTablet": true
     },
     "android": {
-      "package": "com.coloracaopessoal.app"
+      "package": "com.colorword.app"
     },
     "web": {
       "output": "single"

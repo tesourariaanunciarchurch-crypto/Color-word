@@ -1,5 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { analyzeSession } from '@/application/runAnalysis';
+import { resultStore } from '@/features/analysis/resultStore';
 import { Image, View } from 'react-native';
 import { getMode } from '@/features/analysis/modes';
 import { photoSession, usePhotoSession } from '@/features/capture/photoSession';
@@ -20,6 +22,7 @@ export default function ReviewScreen() {
   const info = getMode(mode);
   const session = usePhotoSession();
   const t = useTheme();
+  const [error, setError] = useState<string | null>(null);
 
   // Ao sair desta tela (inclusive pelo gesto de voltar), a foto é descartada.
   useEffect(() => () => photoSession.clear(), []);
@@ -32,6 +35,15 @@ export default function ReviewScreen() {
       </Screen>
     );
   }
+
+  const canAnalyze = session.quality.verdict !== 'reject' && !!session.regions;
+  const analyze = () => {
+    const out = analyzeSession(session);
+    if (!out.ok) return setError(out.message);
+    setError(null);
+    resultStore.set(out.report);
+    router.push({ pathname: '/result/[mode]', params: { mode: info.mode } });
+  };
 
   const discard = () => {
     photoSession.clear();
@@ -56,11 +68,17 @@ export default function ReviewScreen() {
         <QualityChecklist report={session.quality} />
       </View>
       <View style={{ gap: t.spacing.sm }}>
-        {/* A segmentação (MediaPipe) e a análise entram nas Etapas 4 e 5. */}
-        <Button label="Analisar" disabled />
-        <AppText variant="caption" muted style={{ textAlign: 'center' }}>
-          A análise será liberada após a integração da detecção do rosto (próxima etapa).
-        </AppText>
+        <Button label="Analisar" disabled={!canAnalyze} onPress={analyze} />
+        {!canAnalyze && (
+          <AppText variant="caption" muted style={{ textAlign: 'center' }} testID="analyze-blocked">
+            {session.regions ? 'Corrija os problemas acima para analisar.' : 'A análise precisa de um rosto validado na foto.'}
+          </AppText>
+        )}
+        {error && (
+          <AppText accessibilityRole="alert" style={{ color: t.colors.danger, textAlign: 'center' }} testID="analyze-error">
+            {error}
+          </AppText>
+        )}
         <Button label="Usar outra foto" variant="secondary" onPress={discard} />
       </View>
     </Screen>

@@ -122,7 +122,7 @@ describe('máscaras de regiões', () => {
       for (let x = 0; x < W; x++)
         if (masks.eyes.data[y * W + x]) {
           const d = Math.min(Math.hypot(x + 0.5 - 0.36 * W, y + 0.5 - 0.45 * H), Math.hypot(x + 0.5 - 0.64 * W, y + 0.5 - 0.45 * H));
-          expect(d).toBeLessThanOrEqual(0.03 * W * 0.85 + 0.01);
+          expect(d).toBeLessThanOrEqual(0.03 * W * 0.8 + 0.01);
           expect(d).toBeGreaterThanOrEqual(0.03 * W * 0.4 - 0.01);
         }
   });

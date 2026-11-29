@@ -6,6 +6,8 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import { photoSession } from '@/features/capture/photoSession';
 import { assessQuality } from '@/vision/quality/quality';
 import Review from '../review/[mode]';
+import Result from '../result/[mode]';
+import { stripedImage } from '@/color-engine/testing/helpers';
 import RootLayout from '../_layout';
 import TabsLayout from '../(tabs)/_layout';
 import Home from '../(tabs)/index';
@@ -19,6 +21,7 @@ const routes = {
   '(tabs)/history': History,
   'analysis/[mode]': AnalysisMode,
   'review/[mode]': Review,
+  'result/[mode]': Result,
 };
 
 describe('navegação', () => {
@@ -60,5 +63,27 @@ describe('navegação', () => {
   it('modalidade inválida mostra aviso em vez de quebrar', async () => {
     await renderRouter(routes, { initialUrl: '/analysis/qualquer' });
     expect(screen.getByText('Modalidade não encontrada')).toBeTruthy();
+  });
+
+  it('fluxo completo: revisar → analisar → resultado com estação e paleta', async () => {
+    const { image, masks } = stripedImage([{ L: 72, a: 10, b: 24 }, { L: 62, a: 6, b: 24 }, { L: 55, a: -3, b: -20 }]);
+    photoSession.set({
+      mode: 'complete', uri: 'file:///c/y.jpg', width: image.width, height: image.height, pixels: image,
+      quality: { verdict: 'ok', checks: [] }, regions: { skin: masks[0]!, hair: masks[1]!, eyes: masks[2]! }, source: 'camera',
+    });
+    await renderRouter(routes, { initialUrl: '/review/complete' });
+    await fireEvent.press(screen.getByRole('button', { name: 'Analisar' }));
+    expect(screen).toHavePathname('/result/complete');
+    expect(screen.getByText('Primavera Pura')).toBeTruthy();
+    expect(screen.getByTestId('palette-recommended')).toBeTruthy();
+    for (const id of ['result-skin', 'result-hair', 'result-eyes', 'disclaimer']) expect(screen.getByTestId(id)).toBeTruthy();
+  });
+
+  it('sem rosto validado, Analisar fica bloqueado com explicação', async () => {
+    const { image } = stripedImage([{ L: 72, a: 10, b: 24 }]);
+    photoSession.set({ mode: 'skin', uri: 'file:///c/z.jpg', width: image.width, height: image.height, pixels: image, quality: { verdict: 'ok', checks: [] }, source: 'camera' });
+    await renderRouter(routes, { initialUrl: '/review/skin' });
+    expect(screen.getByRole('button', { name: 'Analisar' }).props.accessibilityState).toMatchObject({ disabled: true });
+    expect(screen.getByTestId('analyze-blocked')).toBeTruthy();
   });
 });

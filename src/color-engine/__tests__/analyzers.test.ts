@@ -87,6 +87,18 @@ describe('olhos', () => {
     expect(classifyEyeFamily({ L: 38, C: 18, h: 55 })).toBe('brown');
   });
 
+  it('ignora a esclera que vaza na borda do anel', () => {
+    const iris = samplesAround({ L: 20, a: 6, b: 12 }, 250, 3, 1);
+    const sclera = samplesAround({ L: 75, a: 1, b: 3 }, 70, 3, 2);
+    const r = analyzeEyes([...iris, ...sclera]);
+    expect(r.ok && r.value.family).toBe('dark_brown');
+  });
+
+  it('não confunde íris cinza com esclera', () => {
+    const r = analyzeEyes(samplesAround({ L: 55, a: -1, b: -3 }, 300, 2, 4));
+    expect(r.ok && r.value.family).toBe('gray');
+  });
+
   it('usa o cluster dominante e ignora a pupila escura', () => {
     const iris = samplesAround({ L: 55, a: -3, b: -20 }, 300, 2, 1);
     const pupil = samplesAround({ L: 4, a: 0, b: 0 }, 150, 1, 2);
