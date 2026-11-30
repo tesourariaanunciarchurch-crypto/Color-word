@@ -20,3 +20,7 @@ As alíquotas e tabelas ficam em **Configurações** e devem ser conferidas todo
 
 ## Versão online (tesouraria)
 A pasta `online/` é a versão publicada como página compartilhada: os lançamentos ficam num banco compartilhado entre as pessoas com acesso ao link, e backup/CSV/relatório são baixados pelo botão da página.
+
+## Versão pessoa física (`pf/`)
+Link separado para pessoa física: Carnê-Leão mensal (DARF 0190, com livro-caixa ou desconto simplificado), INSS do contribuinte individual (GPS 1007 a 20% ou 1163 simplificado, respeitando o teto já usado nas fontes PJ), livro-caixa, deduções do ano e prévia do IR anual (completo × simplificado, a pagar ou a restituir).
+Testes: `node pf/calc-pf.test.js`

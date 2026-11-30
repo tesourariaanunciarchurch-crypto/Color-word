@@ -1,0 +1,247 @@
+<title>Imposto Pessoa Física</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/* layout: barra lateral de navegação + área de trabalho; no celular a navegação vira barra inferior */
+:root{
+  --bg:#f3f5f8;--surface:#ffffff;--surface2:#f7f9fb;--line:#e3e8ef;
+  --tx:#152033;--mut:#64708a;--acc:#2a5bd7;--acc-soft:#e8eefc;
+  --in:#12805c;--in-soft:#e3f5ee;--out:#c2412d;--out-soft:#fcebe7;--warn:#b26a00;--warn-soft:#fff3dc;
+  --f-display:"Plus Jakarta Sans",system-ui,sans-serif;--f-body:"Inter",system-ui,sans-serif;
+  --on-acc:#ffffff;--r:14px;--sh:0 1px 2px rgba(21,32,51,.06),0 4px 16px rgba(21,32,51,.05);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f141c;--surface:#171e29;--surface2:#1c2431;--line:#2a3443;--tx:#e7ecf3;--mut:#93a0b5;--acc:#7ea2ff;--acc-soft:#1f2a44;--on-acc:#0f141c;
+  --in:#4fd1a1;--in-soft:#15302a;--out:#ff8a76;--out-soft:#3a1f1b;--warn:#f5b54a;--warn-soft:#3a2c12;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f141c;--surface:#171e29;--surface2:#1c2431;--line:#2a3443;--tx:#e7ecf3;--mut:#93a0b5;--acc:#7ea2ff;--acc-soft:#1f2a44;--on-acc:#0f141c;
+  --in:#4fd1a1;--in-soft:#15302a;--out:#ff8a76;--out-soft:#3a1f1b;--warn:#f5b54a;--warn-soft:#3a2c12;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 var(--f-body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100%}
+/* barra lateral */
+.lado{background:var(--surface);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:18px;position:sticky;top:0;height:100vh}
+.marca{display:flex;gap:10px;align-items:center;padding:0 6px}
+.marca .logo{width:34px;height:34px;border-radius:10px;background:var(--acc);color:var(--on-acc);display:grid;place-items:center;font:800 15px var(--f-display)}
+.marca b{font:700 15px var(--f-display);display:block}.marca small{color:var(--mut);font-size:12px}
+nav{display:flex;flex-direction:column;gap:2px}
+nav button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;color:var(--mut);padding:9px 10px;border-radius:10px;font:500 14px var(--f-body);cursor:pointer;text-align:left}
+nav button svg{width:18px;height:18px;flex:none}
+nav button:hover{background:var(--surface2);color:var(--tx)}
+nav button.ativa{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.lado .rodape{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+/* conteúdo */
+.conteudo{min-width:0;display:flex;flex-direction:column}
+.topo{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  padding-block:12px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mesnav{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:3px}
+.mesnav button{border:0;background:none;color:var(--tx);width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:18px}
+.mesnav button:hover{background:var(--surface2)}
+.mesnav input{border:0;background:none;font:600 14px var(--f-body);color:var(--tx);padding:4px;width:150px}
+.topo h1{font-size:20px;margin-right:auto}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;padding:4px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--mut)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--in)}
+main{padding-block:22px 40px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));max-width:1180px;width:100%}
+.aba{display:flex;flex-direction:column;gap:18px}
+.cab{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.cab h2{font-size:22px}.cab p{margin:2px 0 0;color:var(--mut)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:18px;min-width:0}
+.card h3{font-size:15px;margin-bottom:12px}
+/* KPIs */
+.kpis{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:14px}
+.kpi{display:flex;flex-direction:column;gap:4px}
+.kpi .rot{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);font-weight:600}
+.kpi .val{font:700 24px var(--f-display);letter-spacing:-.02em}
+.kpi.destaque{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+.kpi.destaque .rot,.kpi.destaque .sub{color:var(--on-acc);opacity:.8}
+.kpi.destaque .val{font-size:30px}
+.kpi .sub{font-size:12.5px;color:var(--mut)}
+.pos{color:var(--in)}.neg{color:var(--out)}
+.duas{display:grid;grid-template-columns:1.2fr 1fr;gap:14px}
+/* barras */
+.barras{display:flex;flex-direction:column;gap:10px}
+.barra-l{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:13.5px}
+.barra-l .trilho{grid-column:1/-1;height:8px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.barra-l .trilho i{display:block;height:100%;border-radius:99px}
+.vazio{color:var(--mut);font-size:14px;padding:8px 0}
+/* guias */
+.guias{display:flex;flex-direction:column}
+.guia{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.guia:first-child{border-top:0}
+.dia{width:46px;text-align:center;border-radius:10px;padding:4px 0;background:var(--surface2);line-height:1.1}
+.dia b{display:block;font:700 17px var(--f-display)}.dia small{font-size:10.5px;color:var(--mut);text-transform:uppercase}
+.guia .nm{font-size:13.5px}.guia .nm small{display:block;color:var(--mut);font-size:12px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
+.tag.ok{background:var(--in-soft);color:var(--in)}.tag.at{background:var(--warn-soft);color:var(--warn)}.tag.ve{background:var(--out-soft);color:var(--out)}
+/* ações rápidas */
+.rapidas{display:flex;gap:10px;flex-wrap:wrap}
+button,.botao{font:500 14px var(--f-body);border-radius:10px;padding:9px 14px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--tx);display:inline-flex;align-items:center;gap:6px}
+button:hover,.botao:hover{border-color:var(--mut)}
+button.pri{background:var(--acc);border-color:var(--acc);color:var(--on-acc)}
+button.pri:hover{filter:brightness(1.08)}
+button.mini{padding:5px 10px;font-size:13px}
+button.perigo{color:var(--out)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+/* formulários */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+.form label,.grade label{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;color:var(--mut)}
+.form .chk{flex-direction:row;align-items:center;gap:8px;font-weight:500;color:var(--tx);padding-bottom:10px}
+input,select,textarea{font:400 14.5px var(--f-body);padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface2);color:var(--tx);min-width:0;width:100%}
+.chk input{width:auto}
+textarea{font:13px ui-monospace,monospace}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+/* tabelas */
+.tabela{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;background:var(--surface2)}
+th,td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+td:nth-child(3){white-space:normal}
+tbody tr:hover{background:var(--surface2)}
+tfoot th{font-size:14px;color:var(--tx);text-transform:none;letter-spacing:0;border-bottom:0}
+.n{text-align:right!important}
+td:last-child{text-align:right}
+.aviso{color:var(--mut);font-size:13px;margin:0}
+/* relatório */
+#relatorio,#anualRes{display:flex;flex-direction:column;gap:14px}
+#relatorio h2{font-size:20px}#relatorio h3{font-size:15px;margin-top:6px}
+#relatorio .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#relatorio .card b{display:block;font:700 19px var(--f-display);margin-top:2px}
+#relatorio table{border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+#relatorio .tabela table{border:0}
+.assin{display:flex;gap:30px;margin-top:40px;flex-wrap:wrap}.assin div{flex:1;min-width:160px;border-top:1px solid var(--tx);text-align:center;padding-top:4px;font-size:13px}
+@media (max-width:980px){.kpis{grid-template-columns:1fr 1fr}.duas{grid-template-columns:1fr}}
+@media (max-width:760px){
+  .app{grid-template-columns:1fr}
+  .lado{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px));border-right:0;border-top:1px solid var(--line);z-index:20}
+  .marca,.lado .rodape{display:none}
+  nav{flex-direction:row;justify-content:space-around;width:100%}
+  nav button{flex-direction:column;gap:2px;font-size:10.5px;padding:6px 4px;text-align:center}
+  nav button span{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{padding-bottom:96px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .topo{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .topo h1{font-size:17px;width:100%}
+  .kpi .val{font-size:20px}.kpi.destaque,.kpi:last-child{grid-column:1/-1}
+}
+@media (prefers-reduced-motion:no-preference){.aba{animation:entra .18s ease-out}@keyframes entra{from{transform:translateY(4px)}to{transform:none}}}
+</style>
+
+<div class="app">
+  <aside class="lado">
+    <div class="marca"><div class="logo">IR</div><div><b>Imposto PF</b><small id="nomePessoa">Pessoa física</small></div></div>
+    <nav><button data-aba="painel" class="ativa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg><span>Painel</span></button><button data-aba="rendimentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span>Rendas</span></button><button data-aba="despesas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg><span>Livro-caixa</span></button><button data-aba="mensal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span>Mensal</span></button><button data-aba="anual"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>IR anual</span></button><button data-aba="dados"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>Ajustes</span></button></nav>
+    <div class="rodape">
+      <button id="btnBackup" class="mini">Exportar backup</button>
+      <label class="botao mini" style="padding:5px 10px;font-size:13px">Importar backup<input type="file" id="arqBackup" accept=".json" hidden></label>
+    </div>
+  </aside>
+  <div class="conteudo">
+    <div class="topo">
+      <h1 id="tituloAba">Painel</h1>
+      <div class="mesnav"><button id="mesAnt" aria-label="Mês anterior">‹</button><input type="month" id="competencia" aria-label="Competência"><button id="mesProx" aria-label="Próximo mês">›</button></div>
+      <span id="status" class="chip" role="status">Carregando…</span>
+    </div>
+    <main>
+      <section id="aba-painel" class="aba">
+        <div class="kpis">
+          <div class="card kpi destaque"><span class="rot">A pagar neste mês</span><span class="val" id="kPagar">R$ 0,00</span><span class="sub" id="kPagarSub">Carnê-Leão + INSS</span></div>
+          <div class="card kpi"><span class="rot">Rendimentos do mês</span><span class="val pos" id="kRend">R$ 0,00</span><span class="sub" id="kRendSub">PF + PJ</span></div>
+          <div class="card kpi"><span class="rot">Carnê-Leão</span><span class="val" id="kCarne">R$ 0,00</span><span class="sub" id="kCarneSub">DARF 0190</span></div>
+          <div class="card kpi"><span class="rot" id="kAnoRot">IR anual estimado</span><span class="val" id="kAno">R$ 0,00</span><span class="sub" id="kAnoSub">—</span></div>
+        </div>
+        <div class="rapidas">
+          <button class="pri" data-ir="rendimentos">+ Lançar rendimento</button>
+          <button data-ir="despesas">+ Despesa do livro-caixa</button>
+          <button data-ir="anual">+ Dedução do ano</button>
+          <button data-ir="mensal">Ver cálculo do mês</button>
+        </div>
+        <div class="duas">
+          <div class="card"><h3>Prazos e guias do mês</h3><div class="guias" id="pGuias"></div></div>
+          <div class="card"><h3>Rendimentos do ano por mês</h3><div class="barras" id="pAno"></div></div>
+        </div>
+      </section>
+
+      <section id="aba-rendimentos" class="aba" hidden>
+        <div class="cab"><div><h2>Recebidos de pessoa física ou do exterior</h2><p>Entram no Carnê-Leão. Marque "trabalho" para serviços (conta para o INSS).</p></div></div>
+        <form data-lista="rendimentosPF" class="card form">
+          <label>Data<input name="data" type="date" required></label>
+          <label>Tipo<select name="categoria"><option>Serviços a pessoa física</option><option>Aluguel</option><option>Prebenda / côngrua sem retenção</option><option>Pensão alimentícia recebida</option><option>Rendimentos do exterior</option><option>Outros</option></select></label>
+          <label>Pagador / descrição<input name="descricao"></label>
+          <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" placeholder="0,00" required></label>
+          <label class="chk"><input name="trabalho" type="checkbox" checked> Rendimento do trabalho</label>
+          <button class="pri">Adicionar</button>
+        </form>
+        <div class="tabela"><table id="tab-rendimentosPF"></table></div>
+        <div class="cab"><div><h2>Recebidos de empresa ou igreja (PJ)</h2><p>Salário, prebenda ou serviços com retenção na fonte. Não entram no Carnê-Leão, mas contam no IR anual e no teto do INSS.</p></div></div>
+        <form data-lista="rendimentosPJ" class="card form">
+          <label>Fonte pagadora<input name="descricao" required></label>
+          <label>CNPJ<input name="cnpj"></label>
+          <label>Valor bruto (R$)<input name="valor" type="number" step="0.01" min="0" required></label>
+          <label>INSS retido (R$)<input name="inss" type="number" step="0.01" min="0" placeholder="0,00"></label>
+          <label>IRRF retido (R$)<input name="irrf" type="number" step="0.01" min="0" placeholder="0,00"></label>
+          <button class="pri">Adicionar</button>
+        </form>
+        <div class="tabela"><table id="tab-rendimentosPJ"></table></div>
+      </section>
+
+      <section id="aba-despesas" class="aba" hidden>
+        <div class="cab"><div><h2>Livro-caixa</h2><p>Despesas do seu trabalho autônomo. As dedutíveis (necessárias à atividade) abatem do Carnê-Leão.</p></div></div>
+        <form data-lista="despesas" class="card form">
+          <label>Data<input name="data" type="date" required></label>
+          <label>Categoria<select name="categoria"><option>Aluguel do local de trabalho</option><option>Água, luz, telefone</option><option>Material de consumo</option><option>Salário de empregado + encargos</option><option>Condomínio / IPTU (imóvel alugado)</option><option>Taxa de administração do aluguel</option><option>Outras</option></select></label>
+          <label>Descrição<input name="descricao"></label>
+          <label>Nº comprovante<input name="documento"></label>
+          <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required></label>
+          <label class="chk"><input name="dedutivel" type="checkbox" checked> Dedutível</label>
+          <button class="pri">Adicionar</button>
+        </form>
+        <div class="tabela"><table id="tab-despesas"></table></div>
+      </section>
+
+      <section id="aba-mensal" class="aba" hidden>
+        <div class="cab"><div><h2>Cálculo do mês</h2><p>Carnê-Leão e INSS de contribuinte individual.</p></div>
+          <div class="rapidas"><button class="pri" id="btnRel">Baixar resumo para imprimir</button><button id="btnCsv">Planilha (CSV)</button></div></div>
+        <div class="card form">
+          <label>Plano do INSS<select id="planoInss"><option value="normal">Normal — 20% (GPS 1007)</option><option value="simplificado">Simplificado — 11% do mínimo (GPS 1163)</option><option value="nenhum">Não contribuo como autônomo</option></select></label>
+          <label>Pensão alimentícia paga (R$)<input id="pensaoPaga" type="number" step="0.01" min="0"></label>
+        </div>
+        <div id="relatorio"></div>
+      </section>
+
+      <section id="aba-anual" class="aba" hidden>
+        <div class="cab"><div><h2>Prévia do IR anual</h2><p id="anoRef">Ano-calendário</p></div></div>
+        <div id="anualRes"></div>
+        <div class="cab"><div><h3>Deduções do ano</h3><p class="aviso">Despesas médicas, educação, previdência privada (PGBL) e pensão judicial.</p></div></div>
+        <form data-lista="deducoesAnuais" class="card form">
+          <label>Tipo<select name="tipo"><option value="saude">Saúde (médico, plano, dentista)</option><option value="educacao">Educação (limite por pessoa)</option><option value="pgbl">Previdência privada PGBL</option><option value="pensao">Pensão alimentícia judicial</option></select></label>
+          <label>Beneficiário<input name="beneficiario" placeholder="Titular ou dependente"></label>
+          <label>Prestador / descrição<input name="descricao"></label>
+          <label>Valor no ano (R$)<input name="valor" type="number" step="0.01" min="0" required></label>
+          <button class="pri">Adicionar</button>
+        </form>
+        <div class="tabela"><table id="tab-deducoesAnuais"></table></div>
+      </section>
+
+      <section id="aba-dados" class="aba" hidden>
+        <div class="cab"><div><h2>Ajustes</h2><p>Dados que saem nos resumos.</p></div></div>
+        <div class="card grade">
+          <label>Nome completo<input id="pfNome"></label>
+          <label>CPF<input id="pfCpf" placeholder="000.000.000-00"></label>
+          <label>Nº de dependentes<input id="pfDep" type="number" min="0"></label>
+        </div>
+        <div class="card">
+          <h3>Tabelas e alíquotas</h3>
+          <p class="aviso">Confira todo ano com o contador. Padrões de referência para 2026.</p>
+          <textarea id="cfgJson" rows="18" style="margin-top:10px"></textarea>
+          <div class="rapidas" style="margin-top:10px"><button id="btnSalvarCfg" class="pri">Salvar tabelas</button><button id="btnResetCfg">Restaurar padrão</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+<script src="calc.js"></script>
+<script src="calc-pf.js"></script>
+<script src="app-pf.js"></script>
