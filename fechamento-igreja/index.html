@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fechamento da Igreja</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="no-print">
+  <h1>Fechamento Mensal da Igreja</h1>
+  <div class="barra">
+    <label>Competência <input type="month" id="competencia"></label>
+    <button id="btnBackup">Exportar backup</button>
+    <label class="botao">Importar backup<input type="file" id="arqBackup" accept=".json" hidden></label>
+  </div>
+  <nav>
+    <button data-aba="dados" class="ativa">Igreja</button>
+    <button data-aba="receitas">Receitas</button>
+    <button data-aba="despesas">Despesas</button>
+    <button data-aba="pagamentos">Folha / Prebenda</button>
+    <button data-aba="fechamento">Fechamento</button>
+    <button data-aba="config">Configurações</button>
+  </nav>
+</header>
+<main>
+  <section id="aba-dados" class="aba">
+    <h2>Dados da igreja</h2>
+    <div class="grade">
+      <label>Razão social <input id="igNome"></label>
+      <label>CNPJ <input id="igCnpj" placeholder="00.000.000/0000-00"></label>
+      <label>Tesoureiro(a) <input id="igTes"></label>
+      <label>Saldo inicial do mês (R$) <input id="saldoInicial" type="number" step="0.01"></label>
+    </div>
+  </section>
+
+  <section id="aba-receitas" class="aba" hidden>
+    <h2>Receitas</h2>
+    <form data-lista="receitas" class="linha">
+      <input name="data" type="date" required>
+      <select name="categoria"><option>Dízimos</option><option>Ofertas</option><option>Ofertas missionárias</option><option>Doações</option><option>Eventos</option><option>Rendimentos de aplicação</option><option>Outras</option></select>
+      <input name="descricao" placeholder="Descrição">
+      <input name="valor" type="number" step="0.01" min="0" placeholder="Valor" required>
+      <button>Adicionar</button>
+    </form>
+    <table id="tab-receitas"></table>
+  </section>
+
+  <section id="aba-despesas" class="aba" hidden>
+    <h2>Despesas</h2>
+    <form data-lista="despesas" class="linha">
+      <input name="data" type="date" required>
+      <select name="categoria"><option>Aluguel</option><option>Energia</option><option>Água</option><option>Internet/Telefone</option><option>Manutenção</option><option>Material de limpeza</option><option>Ação social</option><option>Missões</option><option>Tarifas bancárias</option><option>Outras</option></select>
+      <input name="descricao" placeholder="Descrição / fornecedor">
+      <input name="documento" placeholder="Nº NF/recibo">
+      <input name="valor" type="number" step="0.01" min="0" placeholder="Valor" required>
+      <button>Adicionar</button>
+    </form>
+    <table id="tab-despesas"></table>
+  </section>
+
+  <section id="aba-pagamentos" class="aba" hidden>
+    <h2>Folha, prebenda e autônomos</h2>
+    <form data-lista="pagamentos" class="linha">
+      <input name="nome" placeholder="Nome" required>
+      <input name="cpf" placeholder="CPF">
+      <select name="tipo">
+        <option value="ministro">Ministro (prebenda/côngrua)</option>
+        <option value="clt">Funcionário CLT</option>
+        <option value="autonomo">Autônomo (RPA)</option>
+      </select>
+      <input name="valor" type="number" step="0.01" min="0" placeholder="Valor bruto" required>
+      <input name="dependentes" type="number" min="0" placeholder="Dependentes IR">
+      <label class="chk"><input name="reterInss" type="checkbox"> Reter INSS do ministro</label>
+      <button>Adicionar</button>
+    </form>
+    <table id="tab-pagamentos"></table>
+  </section>
+
+  <section id="aba-fechamento" class="aba" hidden>
+    <div class="no-print acoes">
+      <button onclick="window.print()">Imprimir / salvar PDF</button>
+      <button id="btnCsv">Exportar planilha (CSV)</button>
+    </div>
+    <div id="relatorio"></div>
+  </section>
+
+  <section id="aba-config" class="aba" hidden>
+    <h2>Tabelas e alíquotas</h2>
+    <p class="aviso">Confira estes valores todo ano com a legislação vigente e com seu contador. Os valores padrão são de referência para 2026.</p>
+    <textarea id="cfgJson" rows="28"></textarea>
+    <div class="acoes"><button id="btnSalvarCfg">Salvar tabelas</button><button id="btnResetCfg">Restaurar padrão</button></div>
+  </section>
+</main>
+<script src="calc.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
