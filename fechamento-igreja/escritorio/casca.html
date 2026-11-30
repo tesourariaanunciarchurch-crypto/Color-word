@@ -1,0 +1,72 @@
+<title>Escritório Fiscal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap">
+<style>
+/*ESTILO_APPS*/
+/* casca: lista de clientes */
+.voltar{border:0;background:var(--acc-soft);color:var(--acc);font-weight:600;padding:6px 12px}
+#lista{min-height:100%}
+.esc-topo{background:var(--surface);border-bottom:1px solid var(--line);padding-block:18px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+.esc-topo .in,.esc-main{max-width:1180px;margin:0 auto}
+.esc-topo .in{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.esc-topo h1{font-size:22px;margin-right:auto}
+.esc-topo .marca{padding:0}
+.esc-main{padding-block:22px 48px;padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+.filtros{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.filtros input{max-width:320px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:3px}
+.seg button{border:0;padding:6px 12px;border-radius:8px;background:none;color:var(--mut)}
+.seg button.ativa{background:var(--acc-soft);color:var(--acc);font-weight:600}
+.tipo{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--surface2);color:var(--mut);border:1px solid var(--line)}
+.tipo.ig{background:var(--acc-soft);color:var(--acc);border-color:transparent}
+.cli-nome{font-weight:600;color:var(--tx);background:none;border:0;padding:0;font-size:14.5px;text-align:left;cursor:pointer}
+.cli-nome:hover{color:var(--acc);text-decoration:underline}
+.cli-doc{display:block;font-size:12px;color:var(--mut)}
+#tabClientes td{vertical-align:middle}
+#novoCli[hidden]{display:none!important}
+.confirma{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--out)}
+@media (max-width:760px){#tabClientes thead{display:none}#tabClientes,#tabClientes tbody,#tabClientes tr,#tabClientes td{display:block;white-space:normal}#tabClientes tr{padding:10px 4px;border-bottom:1px solid var(--line)}#tabClientes td{border:0;padding:3px 12px;text-align:left!important}
+.esc-topo h1{font-size:18px}.esc-main,.esc-topo{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}}
+</style>
+
+<div id="lista">
+  <div class="esc-topo"><div class="in">
+    <div class="marca"><div class="logo">EF</div></div>
+    <h1>Meus clientes</h1>
+    <span id="stEsc" class="chip" role="status">Carregando…</span>
+    <button class="pri" id="btnNovo">+ Novo cliente</button>
+  </div></div>
+  <div class="esc-main">
+    <div class="kpis">
+      <div class="card kpi destaque"><span class="rot" id="eMesRot">A recolher pelos clientes</span><span class="val" id="eTotal">R$ 0,00</span><span class="sub" id="eTotalSub">Guias do mês</span></div>
+      <div class="card kpi"><span class="rot">Clientes</span><span class="val" id="eQtd">0</span><span class="sub" id="eQtdSub">—</span></div>
+      <div class="card kpi"><span class="rot">Vencem em 7 dias</span><span class="val" id="eVence">0</span><span class="sub">clientes com guia próxima</span></div>
+      <div class="card kpi"><span class="rot">Sem lançamentos</span><span class="val" id="eSem">0</span><span class="sub">no mês atual</span></div>
+    </div>
+    <form id="novoCli" class="card form" hidden>
+      <label>Tipo<select id="nTipo"><option value="igreja">Igreja / entidade</option><option value="pf">Pessoa física</option></select></label>
+      <label>Nome<input id="nNome" required></label>
+      <label id="nDocRot">CNPJ<input id="nDoc"></label>
+      <button class="pri">Cadastrar cliente</button>
+      <button type="button" id="nCancelar">Cancelar</button>
+    </form>
+    <div class="filtros">
+      <input id="busca" type="search" placeholder="Buscar cliente, CPF ou CNPJ">
+      <div class="seg" id="segTipo"><button data-f="todos" class="ativa" type="button">Todos</button><button data-f="igreja" type="button">Igrejas</button><button data-f="pf" type="button">Pessoas físicas</button></div>
+    </div>
+    <div class="tabela"><table id="tabClientes"></table></div>
+    <p class="aviso">Os valores da lista se atualizam quando você trabalha nos lançamentos de cada cliente. Clique no nome para abrir.</p>
+  </div>
+</div>
+<div id="area"></div>
+
+<template id="tpl-igreja"><!--TPL_IGREJA--></template>
+<template id="tpl-pf"><!--TPL_PF--></template>
+
+<script src="calc.js"></script>
+<script src="recibo.js"></script>
+<script src="calc-pf.js"></script>
+<script src="app-igreja.js"></script>
+<script src="app-pf.js"></script>
+<script src="escritorio.js"></script>

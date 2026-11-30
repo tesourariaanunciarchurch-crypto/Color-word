@@ -24,3 +24,7 @@ A pasta `online/` é a versão publicada como página compartilhada: os lançame
 ## Versão pessoa física (`pf/`)
 Link separado para pessoa física: Carnê-Leão mensal (DARF 0190, com livro-caixa ou desconto simplificado), INSS do contribuinte individual (GPS 1007 a 20% ou 1163 simplificado, respeitando o teto já usado nas fontes PJ), livro-caixa, deduções do ano e prévia do IR anual (completo × simplificado, a pagar ou a restituir).
 Testes: `node pf/calc-pf.test.js`
+
+## Escritório (`escritorio/`)
+Painel com a carteira de clientes (igrejas e pessoas físicas): total a recolher no mês, vencimentos próximos e clientes sem lançamento. Cada cliente abre a área de trabalho de igreja ou de pessoa física, com dados separados.
+Gerado a partir de `online/` e `pf/`: depois de alterar essas versões, rode `python3 fechamento-igreja/escritorio/build.py`.
