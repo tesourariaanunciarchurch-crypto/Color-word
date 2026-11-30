@@ -16,3 +16,6 @@ As alíquotas e tabelas ficam em **Configurações** e devem ser conferidas todo
 
 ## Testes
 `node calc.test.js`
+
+## Versão online (tesouraria)
+A pasta `online/` é a versão publicada como página compartilhada: os lançamentos ficam num banco compartilhado entre as pessoas com acesso ao link, e backup/CSV/relatório são baixados pelo botão da página.

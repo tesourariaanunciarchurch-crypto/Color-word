@@ -1,0 +1,117 @@
+<title>Tesouraria da Igreja</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--tx:#1d2330;--mut:#5b6474;--pri:#1f5fa8;--bd:#d9dee6;--ok:#1b7f4b;--neg:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--tx:#e8ebf0;--mut:#9aa3b2;--pri:#6aa6ec;--bd:#333a45;--ok:#5cc48c;--neg:#ef7a72;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--tx:#e8ebf0;--mut:#9aa3b2;--pri:#6aa6ec;--bd:#333a45;--ok:#5cc48c;--neg:#ef7a72;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--card);border-bottom:1px solid var(--bd);padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{margin:0 0 8px;font-size:1.3rem}h2{font-size:1.1rem}
+.barra,.acoes{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+nav{display:flex;gap:4px;flex-wrap:wrap}nav button.ativa{background:var(--pri);color:#fff;border-color:var(--pri)}
+main{max-width:1100px;margin:0 auto;padding-block:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tabela,section>table{overflow-x:auto;display:block}
+#status{margin:0 0 8px}
+button,.botao{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 12px;cursor:pointer;font:inherit}
+input,select,textarea{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:6px;background:var(--card);color:var(--tx)}
+textarea{width:100%;font-family:ui-monospace,monospace;font-size:13px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.grade label{display:flex;flex-direction:column;gap:4px}
+.linha{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.linha input{min-width:0;flex:1 1 120px}.chk{display:flex;gap:4px;align-items:center}
+table{width:100%;border-collapse:collapse;background:var(--card);margin-bottom:16px}
+th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.tabela{overflow-x:auto}.aviso{color:var(--mut);font-size:.9em}
+.pos{color:var(--ok)}.neg{color:var(--neg)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:10px}.card b{display:block;font-size:1.2rem}
+.assin{display:flex;gap:40px;margin-top:60px}.assin div{flex:1;border-top:1px solid var(--tx);text-align:center;padding-top:4px}
+@media print{.no-print,nav,header{display:none!important}body{background:#fff;color:#000}main{padding:0}.aba{display:block!important}.aba:not(#aba-fechamento){display:none!important}}
+
+</style>
+
+<header class="no-print">
+  <h1>Fechamento Mensal da Igreja</h1><p id="status" class="aviso" role="status">Carregando dados…</p>
+  <div class="barra">
+    <label>Competência <input type="month" id="competencia"></label>
+    <button id="btnBackup">Exportar backup</button>
+    <label class="botao">Importar backup<input type="file" id="arqBackup" accept=".json" hidden></label>
+  </div>
+  <nav>
+    <button data-aba="dados" class="ativa">Igreja</button>
+    <button data-aba="receitas">Receitas</button>
+    <button data-aba="despesas">Despesas</button>
+    <button data-aba="pagamentos">Folha / Prebenda</button>
+    <button data-aba="fechamento">Fechamento</button>
+    <button data-aba="config">Configurações</button>
+  </nav>
+</header>
+<main>
+  <section id="aba-dados" class="aba">
+    <h2>Dados da igreja</h2>
+    <div class="grade">
+      <label>Razão social <input id="igNome"></label>
+      <label>CNPJ <input id="igCnpj" placeholder="00.000.000/0000-00"></label>
+      <label>Tesoureiro(a) <input id="igTes"></label>
+      <label>Saldo inicial do mês (R$) <input id="saldoInicial" type="number" step="0.01"></label>
+    </div>
+  </section>
+
+  <section id="aba-receitas" class="aba" hidden>
+    <h2>Receitas</h2>
+    <form data-lista="receitas" class="linha">
+      <input name="data" type="date" required>
+      <select name="categoria"><option>Dízimos</option><option>Ofertas</option><option>Ofertas missionárias</option><option>Doações</option><option>Eventos</option><option>Rendimentos de aplicação</option><option>Outras</option></select>
+      <input name="descricao" placeholder="Descrição">
+      <input name="valor" type="number" step="0.01" min="0" placeholder="Valor" required>
+      <button>Adicionar</button>
+    </form>
+    <table id="tab-receitas"></table>
+  </section>
+
+  <section id="aba-despesas" class="aba" hidden>
+    <h2>Despesas</h2>
+    <form data-lista="despesas" class="linha">
+      <input name="data" type="date" required>
+      <select name="categoria"><option>Aluguel</option><option>Energia</option><option>Água</option><option>Internet/Telefone</option><option>Manutenção</option><option>Material de limpeza</option><option>Ação social</option><option>Missões</option><option>Tarifas bancárias</option><option>Outras</option></select>
+      <input name="descricao" placeholder="Descrição / fornecedor">
+      <input name="documento" placeholder="Nº NF/recibo">
+      <input name="valor" type="number" step="0.01" min="0" placeholder="Valor" required>
+      <button>Adicionar</button>
+    </form>
+    <table id="tab-despesas"></table>
+  </section>
+
+  <section id="aba-pagamentos" class="aba" hidden>
+    <h2>Folha, prebenda e autônomos</h2>
+    <form data-lista="pagamentos" class="linha">
+      <input name="nome" placeholder="Nome" required>
+      <input name="cpf" placeholder="CPF">
+      <select name="tipo">
+        <option value="ministro">Ministro (prebenda/côngrua)</option>
+        <option value="clt">Funcionário CLT</option>
+        <option value="autonomo">Autônomo (RPA)</option>
+      </select>
+      <input name="valor" type="number" step="0.01" min="0" placeholder="Valor bruto" required>
+      <input name="dependentes" type="number" min="0" placeholder="Dependentes IR">
+      <label class="chk"><input name="reterInss" type="checkbox"> Reter INSS do ministro</label>
+      <button>Adicionar</button>
+    </form>
+    <table id="tab-pagamentos"></table>
+  </section>
+
+  <section id="aba-fechamento" class="aba" hidden>
+    <div class="no-print acoes">
+      <button id="btnRel">Baixar relatório para imprimir</button>
+      <button id="btnCsv">Exportar planilha (CSV)</button>
+    </div>
+    <div id="relatorio"></div>
+  </section>
+
+  <section id="aba-config" class="aba" hidden>
+    <h2>Tabelas e alíquotas</h2>
+    <p class="aviso">Confira estes valores todo ano com a legislação vigente e com seu contador. Os valores padrão são de referência para 2026.</p>
+    <textarea id="cfgJson" rows="28"></textarea>
+    <div class="acoes"><button id="btnSalvarCfg">Salvar tabelas</button><button id="btnResetCfg">Restaurar padrão</button></div>
+  </section>
+</main>
+<script src="calc.js"></script>
+<script src="app-online.js"></script>
