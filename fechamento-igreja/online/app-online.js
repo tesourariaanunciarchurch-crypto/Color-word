@@ -62,11 +62,20 @@ function sugerirSaldo() {
 }
 
 // Abas
-document.querySelectorAll('nav button').forEach((b) => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('ativa', x === b));
-  document.querySelectorAll('.aba').forEach((s) => s.hidden = s.id !== 'aba-' + b.dataset.aba);
-  render();
-});
+function irPara(aba) {
+  document.querySelectorAll('nav button').forEach((x) => x.classList.toggle('ativa', x.dataset.aba === aba));
+  document.querySelectorAll('section.aba').forEach((s) => s.hidden = s.id !== 'aba-' + aba);
+  $('#tituloAba').textContent = document.querySelector(`nav button[data-aba=${aba}] span`).textContent;
+  render(); window.scrollTo(0, 0);
+  const f = document.querySelector(`#aba-${aba} form input`); if (f && aba !== 'painel') f.focus({ preventScroll: true });
+}
+document.querySelectorAll('nav button').forEach((b) => b.onclick = () => irPara(b.dataset.aba));
+document.querySelectorAll('[data-ir]').forEach((b) => b.onclick = () => irPara(b.dataset.ir));
+function mudarMes(d) {
+  const [a, m] = estado.atual.split('-').map(Number); const n = new Date(a, m - 1 + d, 1);
+  estado.atual = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}`; render();
+}
+$('#mesAnt').onclick = () => mudarMes(-1); $('#mesProx').onclick = () => mudarMes(1);
 
 // Dados da igreja
 const camposIg = { igNome: 'nome', igCnpj: 'cnpj', igTes: 'tesoureiro' };
@@ -87,7 +96,7 @@ function tabelaLanc(lista, cols) {
   const itens = mes()[lista];
   const tot = itens.reduce((s, x) => s + x.valor, 0);
   $('#tab-' + lista).innerHTML = `<thead><tr>${cols.map((c) => `<th class="${c.n ? 'n' : ''}">${c.t}</th>`).join('')}<th></th></tr></thead><tbody>` +
-    itens.map((x) => `<tr>${cols.map((c) => `<td class="${c.n ? 'n' : ''}">${c.f ? c.f(x) : esc(x[c.k])}</td>`).join('')}<td>${lista === 'pagamentos' ? `<button onclick="recibo('${x.id}')">Recibo</button> ` : ''}<button onclick="remover('${lista}','${x.id}')">Excluir</button></td></tr>`).join('') +
+    itens.map((x) => `<tr>${cols.map((c) => `<td class="${c.n ? 'n' : ''}">${c.f ? c.f(x) : esc(x[c.k])}</td>`).join('')}<td>${lista === 'pagamentos' ? `<button class="mini" onclick="recibo('${x.id}')">Recibo</button> ` : ''}<button class="mini perigo" onclick="remover('${lista}','${x.id}')">Excluir</button></td></tr>`).join('') +
     `</tbody><tfoot><tr><th colspan="${cols.length - 1}">Total</th><th class="n">${brl(tot)}</th><th></th></tr></tfoot>`;
 }
 
@@ -97,6 +106,8 @@ function render() {
   $('#competencia').value = estado.atual;
   Object.entries(camposIg).forEach(([id, k]) => $('#' + id).value = estado.igreja[k] || '');
   $('#saldoInicial').value = m.saldoInicial;
+  $('#nomeIgreja').textContent = estado.igreja.nome || 'Igreja';
+  renderPainel();
   tabelaLanc('receitas', [{ t: 'Data', f: (x) => dataBr(x.data) }, { t: 'Categoria', k: 'categoria' }, { t: 'Descrição', k: 'descricao' }, { t: 'Valor', n: 1, f: (x) => brl(x.valor) }]);
   tabelaLanc('despesas', [{ t: 'Data', f: (x) => dataBr(x.data) }, { t: 'Categoria', k: 'categoria' }, { t: 'Descrição', k: 'descricao' }, { t: 'Doc.', k: 'documento' }, { t: 'Valor', n: 1, f: (x) => brl(x.valor) }]);
   const c = (x) => Calc.calcularPagamento(x, t);
@@ -182,3 +193,32 @@ $('#btnSalvarCfg').onclick = () => {
 $('#btnResetCfg').onclick = () => { estado.tabelas = semInf(Calc.TABELAS_PADRAO); salvar('tabelas'); render(); status('Tabelas padrão restauradas.'); };
 
 iniciar();
+
+// Painel de visão rápida
+function barras(el, obj, cor) {
+  const itens = Object.entries(obj).sort((a, b) => b[1] - a[1]);
+  if (!itens.length) { el.innerHTML = '<p class="vazio">Nada lançado neste mês ainda.</p>'; return; }
+  const max = itens[0][1] || 1, tot = itens.reduce((s, x) => s + x[1], 0) || 1;
+  el.innerHTML = itens.map(([k, v]) => `<div class="barra-l"><span>${esc(k)}</span><b>${brl(v)} <small style="color:var(--mut);font-weight:500">${Math.round(v / tot * 100)}%</small></b><span class="trilho"><i style="width:${Math.max(2, v / max * 100)}%;background:${cor}"></i></span></div>`).join('');
+}
+function renderPainel() {
+  const m = mes(); const f = Calc.fecharMes(m, tabelas()); const T = f.totais;
+  $('#kSaldo').textContent = brl(T.saldoFinal);
+  $('#kSaldoSub').textContent = `Saldo inicial ${brl(T.saldoInicial)} · resultado ${T.resultado >= 0 ? '+' : ''}${brl(T.resultado)}`;
+  $('#kRec').textContent = brl(T.receitas); $('#kRecSub').textContent = `${m.receitas.length} lançamento${m.receitas.length === 1 ? '' : 's'}`;
+  $('#kSai').textContent = brl(T.saidas);
+  const imp = Calc.r2(f.guias.reduce((s, g) => s + (g.valor || 0), 0));
+  $('#kImp').textContent = brl(imp); $('#kImpSub').textContent = `${m.pagamentos.length} pagamento${m.pagamentos.length === 1 ? '' : 's'} na folha`;
+  const saidas = { ...f.despesasPorCategoria };
+  if (T.folhaBruta) saidas['Folha e prebenda'] = T.folhaBruta;
+  if (T.encargos) saidas['Encargos (INSS/PIS)'] = T.encargos;
+  barras($('#pSaidas'), saidas, 'var(--out)');
+  barras($('#pEntradas'), f.receitasPorCategoria, 'var(--in)');
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  $('#pGuias').innerHTML = f.guias.map((g) => {
+    const [a, mm, d] = g.venc.split('-').map(Number); const dias = Math.round((new Date(a, mm - 1, d) - hoje) / 864e5);
+    const tag = dias < 0 ? `<span class="tag ve">Venceu há ${-dias} d</span>` : dias <= 5 ? `<span class="tag at">${dias === 0 ? 'Vence hoje' : 'Faltam ' + dias + ' d'}</span>` : `<span class="tag ok">Em ${dias} dias</span>`;
+    return `<div class="guia"><div class="dia"><b>${d}</b><small>${MESES[mm - 1]}</small></div><div class="nm">${esc(g.nome)}<small>${g.valor == null ? 'Envio de declaração' : brl(g.valor)}</small></div>${tag}</div>`;
+  }).join('');
+}
