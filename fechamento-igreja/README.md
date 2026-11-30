@@ -6,6 +6,7 @@ App web (sem servidor) para a tesouraria fazer o fechamento do mês e calcular o
 
 ## O que faz
 - Receitas (dízimos, ofertas, doações…) e despesas por categoria, com saldo inicial/final (o saldo final vira o inicial do mês seguinte).
+- Recibos para imprimir em 2 vias (RPA do autônomo, recibo de prebenda e de salário), com valor por extenso.
 - Folha, prebenda e autônomos: INSS (progressivo CLT / 11% contribuinte individual), IRRF pela tabela progressiva com a redução de 2026 (isenção até R$ 5.000), encargos patronais, RAT, terceiros e PIS sobre folha (1%).
 - Ministro de confissão religiosa sem contribuição patronal (Lei 8.212/91, art. 22 §13), com opção de reter INSS.
 - Lista de obrigações com vencimentos: eSocial, EFD-Reinf, DCTFWeb (INSS e IRRF) e DARF PIS (8301).

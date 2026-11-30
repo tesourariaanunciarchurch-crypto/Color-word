@@ -44,4 +44,16 @@ t('Vencimento antecipa fim de semana', () => {
   // 20/12/2026 é domingo -> 18/12
   assert.strictEqual(C.vencimento('2026-11', 20), '2026-12-18');
 });
+
+const R = require('./recibo.js');
+t('Valor por extenso', () => {
+  assert.strictEqual(R.extenso(1), 'um real');
+  assert.strictEqual(R.extenso(1250.5), 'mil duzentos e cinquenta reais e cinquenta centavos');
+  assert.strictEqual(R.extenso(2100), 'dois mil e cem reais');
+  assert.strictEqual(R.extenso(5605.46), 'cinco mil seiscentos e cinco reais e quarenta e seis centavos');
+});
+t('Recibo RPA contém dados', () => {
+  const h = R.reciboHtml({ tipo: 'autonomo', nome: 'José <x>', cpf: '1' }, { bruto: 1000, inss: 110, irrf: 0, liquido: 890, baseIr: 393 }, { nome: 'Igreja' }, '2026-11');
+  assert.ok(h.includes('RPA') && h.includes('José &lt;x&gt;') && h.includes('oitocentos e noventa reais'));
+});
 console.log(`\n${n} testes passaram`);

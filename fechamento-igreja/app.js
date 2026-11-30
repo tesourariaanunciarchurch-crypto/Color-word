@@ -49,7 +49,7 @@ function tabelaLanc(lista, cols) {
   const itens = mes()[lista];
   const tot = itens.reduce((s, x) => s + x.valor, 0);
   $('#tab-' + lista).innerHTML = `<thead><tr>${cols.map((c) => `<th class="${c.n ? 'n' : ''}">${c.t}</th>`).join('')}<th></th></tr></thead><tbody>` +
-    itens.map((x) => `<tr>${cols.map((c) => `<td class="${c.n ? 'n' : ''}">${c.f ? c.f(x) : esc(x[c.k])}</td>`).join('')}<td><button onclick="remover('${lista}','${x.id}')">Excluir</button></td></tr>`).join('') +
+    itens.map((x) => `<tr>${cols.map((c) => `<td class="${c.n ? 'n' : ''}">${c.f ? c.f(x) : esc(x[c.k])}</td>`).join('')}<td>${lista === 'pagamentos' ? `<button onclick="recibo('${x.id}')">Recibo</button> ` : ''}<button onclick="remover('${lista}','${x.id}')">Excluir</button></td></tr>`).join('') +
     `</tbody><tfoot><tr><th colspan="${cols.length - 1}">Total</th><th class="n">${brl(tot)}</th><th></th></tr></tfoot>`;
 }
 
@@ -119,6 +119,17 @@ $('#btnCsv').onclick = () => {
   Calc.fecharMes(m, t).guias.forEach((g) => L.push([g.nome, g.valor == null ? '' : n(g.valor), dataBr(g.venc)].map(q).join(';')));
   baixar(`fechamento-${estado.atual}.csv`, '﻿' + L.join('\n'), 'text/csv');
 };
+
+// Recibos (RPA / prebenda / salário)
+function htmlRecibos(lista) {
+  const t = tabelas(); const docs = lista.map((p) => Recibo.reciboHtml(p, Calc.calcularPagamento(p, t), estado.igreja, estado.atual));
+  if (docs.length === 1) return docs[0];
+  const corpo = docs.map((d) => d.split('<body>')[1].split('<script>')[0]).join('');
+  return docs[0].split('<body>')[0] + '<body>' + corpo + '<script>print()<\/script></body></html>';
+}
+const nomeArq = (s) => String(s || 'recibo').normalize('NFD').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase();
+window.recibo = (id) => { const p = mes().pagamentos.find((x) => x.id === id); if (p) baixar(`recibo-${nomeArq(p.nome)}-${estado.atual}.html`, htmlRecibos([p]), 'text/html'); };
+$('#btnRecibos').onclick = () => { const l = mes().pagamentos; if (l.length) baixar(`recibos-${estado.atual}.html`, htmlRecibos(l), 'text/html'); };
 
 // Configurações
 $('#btnSalvarCfg').onclick = () => {

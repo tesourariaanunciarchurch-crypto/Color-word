@@ -85,6 +85,7 @@ th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}td.n,th.
     <form data-lista="pagamentos" class="linha">
       <input name="nome" placeholder="Nome" required>
       <input name="cpf" placeholder="CPF">
+      <input name="descricao" placeholder="Serviço / referência (vai no recibo)">
       <select name="tipo">
         <option value="ministro">Ministro (prebenda/côngrua)</option>
         <option value="clt">Funcionário CLT</option>
@@ -95,6 +96,7 @@ th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}td.n,th.
       <label class="chk"><input name="reterInss" type="checkbox"> Reter INSS do ministro</label>
       <button>Adicionar</button>
     </form>
+    <div class="acoes"><button id="btnRecibos">Baixar todos os recibos do mês</button></div>
     <table id="tab-pagamentos"></table>
   </section>
 
@@ -114,4 +116,5 @@ th,td{border-bottom:1px solid var(--bd);padding:6px 8px;text-align:left}td.n,th.
   </section>
 </main>
 <script src="calc.js"></script>
+<script src="recibo.js"></script>
 <script src="app-online.js"></script>
