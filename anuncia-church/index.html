@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anuncia Church — Gestão</title>
+<style>
+:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2230;--mut:#6b7280;--pri:#5b3cc4;--pri2:#ede9fb;--ok:#15803d;--bad:#b91c1c;--line:#e5e7eb}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--pri);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{opacity:.8}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{background:transparent;border:0;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
+nav button.on{background:rgba(255,255,255,.2)}
+main{max-width:1150px;margin:0 auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+h2{margin:0 0 12px;font-size:18px}h3{margin:0 0 8px;font-size:15px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.kpi .v{font-size:24px;font-weight:700;margin-top:4px}.kpi .l{color:var(--mut);font-size:13px}
+.pos{color:var(--ok)}.neg{color:var(--bad)}
+form.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+label{font-size:12px;color:var(--mut);display:block}
+input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:3px}
+button.b{background:var(--pri);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
+button.s{background:var(--pri2);color:var(--pri)}button.x{background:none;border:0;color:var(--bad);cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
+th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--pri2);color:var(--pri)}
+.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bar span:first-child{width:130px}
+.bar div{height:12px;background:var(--pri);border-radius:6px}
+.note{font-size:12px;color:var(--mut);line-height:1.5}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.hide{display:none}
+@media print{header,nav,.noprint,form{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>✝ Anuncia Church</h1><small>Gestão financeira e de membros</small></div>
+  <nav id="nav">
+    <button data-t="painel" class="on">Painel</button>
+    <button data-t="financeiro">Financeiro</button>
+    <button data-t="membros">Membros</button>
+    <button data-t="impostos">Impostos e Folha</button>
+    <button data-t="relatorios">Relatórios</button>
+    <button data-t="config">Configurações</button>
+  </nav>
+</header>
+<main>
+
+<!-- PAINEL -->
+<section id="painel">
+  <div class="grid">
+    <div class="card kpi"><div class="l">Saldo total</div><div class="v" id="kSaldo"></div></div>
+    <div class="card kpi"><div class="l">Entradas no mês</div><div class="v pos" id="kEnt"></div></div>
+    <div class="card kpi"><div class="l">Saídas no mês</div><div class="v neg" id="kSai"></div></div>
+    <div class="card kpi"><div class="l">Membros ativos</div><div class="v" id="kMem"></div></div>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Entradas do mês por categoria</h3><div id="gEnt"></div></div>
+    <div class="card"><h3>Aniversariantes do mês</h3><div id="aniv"></div></div>
+  </div>
+  <div class="card"><h3>Últimos lançamentos</h3><table id="ult"></table></div>
+</section>
+
+<!-- FINANCEIRO -->
+<section id="financeiro" class="hide">
+  <div class="card"><h2>Novo lançamento</h2>
+  <form class="row" id="fLanc">
+    <div><label>Data</label><input type="date" name="data" required></div>
+    <div><label>Tipo</label><select name="tipo"><option value="E">Entrada</option><option value="S">Saída</option></select></div>
+    <div><label>Categoria</label><select name="cat" id="selCat"></select></div>
+    <div><label>Valor (R$)</label><input type="number" step="0.01" min="0" name="valor" required></div>
+    <div><label>Membro (opcional)</label><select name="membro" id="selMem"></select></div>
+    <div><label>Forma</label><select name="forma"><option>PIX</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option></select></div>
+    <div style="grid-column:span 2"><label>Descrição</label><input name="desc"></div>
+    <div><button class="b">Lançar</button></div>
+  </form></div>
+  <div class="card">
+    <div class="tools"><input type="month" id="fMes" style="max-width:180px"><select id="fTipo" style="max-width:160px"><option value="">Todos</option><option value="E">Entradas</option><option value="S">Saídas</option></select><input id="fBusca" placeholder="Buscar..." style="max-width:220px"></div>
+    <table id="tLanc"></table>
+  </div>
+</section>
+
+<!-- MEMBROS -->
+<section id="membros" class="hide">
+  <div class="card"><h2>Cadastro de membro</h2>
+  <form class="row" id="fMem">
+    <input type="hidden" name="id">
+    <div style="grid-column:span 2"><label>Nome completo</label><input name="nome" required></div>
+    <div><label>Telefone</label><input name="tel"></div>
+    <div><label>E-mail</label><input name="email" type="email"></div>
+    <div><label>Nascimento</label><input type="date" name="nasc"></div>
+    <div><label>Batismo</label><input type="date" name="batismo"></div>
+    <div><label>CPF</label><input name="cpf"></div>
+    <div><label>Função</label><select name="funcao"><option>Membro</option><option>Congregado</option><option>Diácono(isa)</option><option>Presbítero</option><option>Pastor(a)</option><option>Líder de ministério</option><option>Obreiro(a)</option></select></div>
+    <div><label>Ministério</label><input name="min" placeholder="Louvor, Kids..."></div>
+    <div><label>Status</label><select name="status"><option>Ativo</option><option>Inativo</option><option>Transferido</option></select></div>
+    <div style="grid-column:span 2"><label>Endereço</label><input name="end"></div>
+    <div><button class="b">Salvar</button> <button type="reset" class="b s">Limpar</button></div>
+  </form></div>
+  <div class="card">
+    <div class="tools"><input id="mBusca" placeholder="Buscar membro..." style="max-width:260px"></div>
+    <table id="tMem"></table>
+  </div>
+</section>
+
+<!-- IMPOSTOS -->
+<section id="impostos" class="hide">
+  <div class="card"><h2>Calculadora de folha (CLT)</h2>
+  <form class="row" id="fFolha" onsubmit="return false">
+    <div><label>Salário bruto (R$)</label><input type="number" step="0.01" id="cSal" value="3000"></div>
+    <div><label>Dependentes (IR)</label><input type="number" id="cDep" value="0" min="0"></div>
+    <div><label>Alíquota RAT×FAP (%)</label><input type="number" step="0.01" id="cRat" value="1"></div>
+    <div><label>Terceiros (%)</label><input type="number" step="0.01" id="cTer" value="5.8"></div>
+  </form>
+  <div id="rFolha" style="margin-top:14px"></div></div>
+
+  <div class="card"><h2>Prebenda / côngrua pastoral</h2>
+  <form class="row" onsubmit="return false">
+    <div><label>Valor mensal (R$)</label><input type="number" step="0.01" id="pVal" value="5000"></div>
+    <div><label>Dependentes (IR)</label><input type="number" id="pDep" value="0" min="0"></div>
+    <div><label>Pastor recolhe INSS como contribuinte individual?</label><select id="pInss"><option value="20">Sim — 20% (plano normal)</option><option value="11">Sim — 11% (plano simplificado, sobre o mínimo)</option><option value="0">Não</option></select></div>
+  </form>
+  <div id="rPreb" style="margin-top:14px"></div></div>
+
+  <div class="card"><h2>Retenções sobre serviços contratados</h2>
+  <form class="row" onsubmit="return false">
+    <div><label>Valor da nota (R$)</label><input type="number" step="0.01" id="sVal" value="2000"></div>
+    <div><label>Prestador</label><select id="sTipo"><option value="pf">Pessoa física (autônomo/RPA)</option><option value="pj">Pessoa jurídica</option></select></div>
+    <div><label>ISS do município (%)</label><input type="number" step="0.01" id="sIss" value="5"></div>
+    <div><label>Reter ISS?</label><select id="sRetIss"><option value="1">Sim</option><option value="0">Não</option></select></div>
+  </form>
+  <div id="rServ" style="margin-top:14px"></div></div>
+
+  <div class="card note">
+    <b>Importante:</b> templos de qualquer culto têm <b>imunidade</b> de impostos sobre patrimônio, renda e serviços ligados às finalidades essenciais (CF art. 150, VI, "b") — por isso dízimos e ofertas não pagam IR, IPTU do templo, etc.
+    Mas a igreja continua obrigada a: recolher <b>INSS patronal</b> e <b>FGTS</b> de funcionários CLT, reter <b>IRRF/INSS</b> de salários e autônomos, entregar <b>eSocial, EFD-Reinf, DCTFWeb</b> e <b>ECD</b>.
+    A prebenda paga a ministro de confissão religiosa em razão do ofício não é remuneração para INSS patronal (Lei 8.212/91, art. 22 §13), mas é rendimento tributável de IR para o pastor.
+    As tabelas de INSS/IRRF são editáveis em <b>Configurações</b> — confira os valores vigentes com seu contador.
+  </div>
+</section>
+
+<!-- RELATÓRIOS -->
+<section id="relatorios" class="hide">
+  <div class="card">
+    <div class="tools noprint"><label style="margin:0">Ano <input type="number" id="rAno" style="width:100px"></label><button class="b s" onclick="window.print()">Imprimir / PDF</button><button class="b s" onclick="csv()">Exportar CSV</button></div>
+    <h2>Relatório anual — Anuncia Church</h2>
+    <table id="tAno"></table>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Saídas por categoria (ano)</h3><div id="gSaiAno"></div></div>
+    <div class="card"><h3>Maiores contribuintes (dízimos, ano)</h3><table id="tDiz"></table></div>
+  </div>
+</section>
+
+<!-- CONFIG -->
+<section id="config" class="hide">
+  <div class="card"><h2>Categorias</h2>
+    <div class="grid">
+      <div><label>Entradas (uma por linha)</label><textarea id="cfE" rows="7"></textarea></div>
+      <div><label>Saídas (uma por linha)</label><textarea id="cfS" rows="7"></textarea></div>
+    </div>
+  </div>
+  <div class="card"><h2>Tabelas de impostos</h2>
+    <div class="grid">
+      <div><label>INSS empregado — faixas "teto;alíquota%" (progressiva)</label><textarea id="cfInss" rows="5"></textarea></div>
+      <div><label>IRRF mensal — faixas "até;alíquota%;dedução" (última com teto vazio)</label><textarea id="cfIr" rows="6"></textarea></div>
+      <div>
+        <label>Dedução por dependente (R$)</label><input id="cfDep" type="number" step="0.01">
+        <label>Desconto simplificado IR (R$)</label><input id="cfSimp" type="number" step="0.01">
+        <label>Salário mínimo (R$)</label><input id="cfMin" type="number" step="0.01">
+        <label>Redutor IR 2026: isenção até (R$) / redução até (R$)</label>
+        <div style="display:flex;gap:6px"><input id="cfIsen" type="number"><input id="cfRedLim" type="number"></div>
+      </div>
+    </div>
+    <p><button class="b" onclick="salvarCfg()">Salvar configurações</button></p>
+  </div>
+  <div class="card"><h2>Backup</h2>
+    <p class="note">Os dados ficam salvos neste navegador. Faça backups regulares.</p>
+    <div class="tools"><button class="b" onclick="backup()">Baixar backup</button><label class="b s" style="cursor:pointer;color:var(--pri);font-size:14px">Restaurar backup<input type="file" accept=".json" class="hide" onchange="restaurar(this)"></label></div>
+  </div>
+</section>
+</main>
+
+<script>
+const $=s=>document.querySelector(s),R=v=>(+v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const dBR=d=>d?d.split('-').reverse().join('/'):'';const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const r2=v=>Math.round(v*100)/100;
+const DEF={lanc:[],mem:[],cfg:{
+ catE:['Dízimo','Oferta','Oferta missionária','Campanha','Eventos','Doações','Outras entradas'],
+ catS:['Aluguel','Energia','Água','Internet/Telefone','Salários','Prebenda pastoral','Encargos (INSS/FGTS)','Impostos e taxas','Manutenção','Missões','Ação social','Eventos','Material/Equipamentos','Outras saídas'],
+ inss:[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],
+ ir:[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[null,27.5,908.73]],
+ dep:189.59,simp:607.20,min:1621.00,isen:5000,redLim:7350}};
+let D=JSON.parse(localStorage.getItem('anuncia')||'null')||structuredClone(DEF);
+const save=()=>{localStorage.setItem('anuncia',JSON.stringify(D));render()};
+
+// ---------- cálculos ----------
+function inssEmp(b){let t=0,ant=0;for(const[teto,a]of D.cfg.inss){if(b<=ant)break;t+=(Math.min(b,teto)-ant)*a/100;ant=teto}return r2(t)}
+function irrf(bruto,base){ // base já deduzida (INSS/dependentes) ou simplificado, o que for melhor
+ const tab=x=>{for(const[ate,a,d]of D.cfg.ir){if(ate===null||x<=ate)return Math.max(0,x*a/100-d)}return 0};
+ let ir=tab(base);
+ // Lei 15.270/2025: redução para rendimentos até R$ 7.350 (isenção efetiva até R$ 5.000)
+ const c=D.cfg; if(bruto<=c.isen) ir=0; else if(bruto<=c.redLim) ir=Math.max(0,ir-Math.max(0,978.62-0.133145*bruto));
+ return r2(ir)}
+function calcIR(bruto,inss,dep){const leg=bruto-inss-dep*D.cfg.dep,simp=bruto-D.cfg.simp;const base=Math.min(leg,simp);return{base:r2(Math.max(0,base)),ir:irrf(bruto,Math.max(0,base)),modo:simp<leg?'simplificado':'deduções legais'}}
+const linha=(l,v,cls='')=>`<tr><td>${l}</td><td class="n ${cls}">${R(v)}</td></tr>`;
+
+function folha(){const s=+$('#cSal').value||0,dep=+$('#cDep').value||0,rat=+$('#cRat').value||0,ter=+$('#cTer').value||0;
+ const inss=inssEmp(s),{base,ir,modo}=calcIR(s,inss,dep),liq=s-inss-ir;
+ const pat=s*.20,ratv=s*rat/100,terv=s*ter/100,fgts=s*.08,ferias=s/12*4/3,dec=s/12,prov=(ferias+dec)*(1+.20+rat/100+ter/100+.08);
+ $('#rFolha').innerHTML=`<div class="grid"><table><tr><th>Funcionário</th><th class="n"></th></tr>${linha('Salário bruto',s)}${linha('(-) INSS empregado',-inss,'neg')}${linha(`(-) IRRF (base ${R(base)}, ${modo})`,-ir,'neg')}${linha('<b>Salário líquido</b>',liq,'pos')}</table>
+ <table><tr><th>Custo para a igreja</th><th class="n"></th></tr>${linha('INSS patronal (20%)',pat)}${linha('RAT×FAP',ratv)}${linha('Terceiros',terv)}${linha('FGTS (8%)',fgts)}${linha('Provisão férias+1/3 e 13º c/ encargos',prov)}${linha('<b>Custo mensal total</b>',s+pat+ratv+terv+fgts+prov)}</table></div>
+ <p class="note">Entidade religiosa sem CEBAS paga INSS patronal. Com certificação CEBAS, a cota patronal pode ser isenta — ajuste para 0 se for o caso. Recolhimentos: DCTFWeb (INSS/IRRF) e FGTS Digital.</p>`}
+function preb(){const v=+$('#pVal').value||0,dep=+$('#pDep').value||0,op=+$('#pInss').value;
+ const inss=op===20?r2(Math.min(v,D.cfg.inss.at(-1)[0])*.20):op===11?r2(D.cfg.min*.11):0;
+ const{base,ir,modo}=calcIR(v,inss,dep);
+ $('#rPreb').innerHTML=`<table>${linha('Prebenda bruta',v)}${linha('INSS do pastor (pago por ele via GPS/carnê — dedutível do IR)',-inss,'neg')}${linha(`IRRF a reter pela igreja (base ${R(base)}, ${modo})`,-ir,'neg')}${linha('<b>Valor líquido ao pastor</b>',v-ir,'pos')}${linha('INSS patronal da igreja',0)}</table>
+ <p class="note">Se a igreja não retém o INSS do pastor, ele recolhe por conta própria; o desconto no IR só vale se comprovado. A prebenda precisa ser igual para ministros na mesma condição e não pode depender de resultado/arrecadação para manter a isenção patronal.</p>`}
+function serv(){const v=+$('#sVal').value||0,pf=$('#sTipo').value==='pf',iss=$('#sRetIss').value==='1'?v*(+$('#sIss').value||0)/100:0;let h='';
+ if(pf){const inss=r2(Math.min(v,D.cfg.inss.at(-1)[0])*.11),{ir}=calcIR(v,inss,0),pat=v*.20;
+  h=`<table>${linha('Valor do serviço',v)}${linha('(-) INSS retido do autônomo (11%)',-inss,'neg')}${linha('(-) IRRF retido',-ir,'neg')}${linha('(-) ISS retido',-iss,'neg')}${linha('<b>Líquido ao prestador</b>',v-inss-ir-iss,'pos')}${linha('INSS patronal 20% (custo da igreja)',pat)}${linha('<b>Custo total da igreja</b>',v+pat)}</table>`}
+ else{const csrf=v>215.05?v*.0465:0,irpj=v*.015>10?v*.015:0;
+  h=`<table>${linha('Valor da nota',v)}${linha('(-) IRRF 1,5% (serviços profissionais, se aplicável)',-irpj,'neg')}${linha('(-) PIS/COFINS/CSLL 4,65%',-csrf,'neg')}${linha('(-) ISS retido',-iss,'neg')}${linha('<b>Líquido a pagar ao fornecedor</b>',v-irpj-csrf-iss,'pos')}</table><p class="note">Retenções de PJ dependem do tipo de serviço e se o fornecedor é do Simples Nacional (geralmente dispensado). Confirme com o contador.</p>`}
+ $('#rServ').innerHTML=h}
+['#cSal','#cDep','#cRat','#cTer'].forEach(s=>$(s).oninput=folha);['#pVal','#pDep','#pInss'].forEach(s=>$(s).oninput=preb);['#sVal','#sTipo','#sIss','#sRetIss'].forEach(s=>$(s).oninput=serv);
+
+// ---------- navegação ----------
+$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));render()};
+
+// ---------- financeiro ----------
+const hoje=new Date().toISOString().slice(0,10),mesAtual=hoje.slice(0,7);
+$('#fLanc').data.value=hoje;$('#fMes').value=mesAtual;$('#rAno').value=hoje.slice(0,4);
+$('#fLanc').tipo.onchange=fillCats;
+function fillCats(){$('#selCat').innerHTML=(($('#fLanc').tipo.value==='E')?D.cfg.catE:D.cfg.catS).map(c=>`<option>${c}</option>`).join('')}
+$('#fLanc').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.id=uid();f.valor=+f.valor;D.lanc.push(f);e.target.valor.value='';e.target.desc.value='';save()};
+const nomeMem=id=>(D.mem.find(m=>m.id===id)||{}).nome||'';
+function delLanc(id){if(confirm('Excluir lançamento?')){D.lanc=D.lanc.filter(l=>l.id!==id);save()}}
+function tabelaLanc(lst,del){return`<tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Membro</th><th>Forma</th><th class="n">Valor</th>${del?'<th></th>':''}</tr>`+
+ lst.map(l=>`<tr><td>${dBR(l.data)}</td><td><span class="tag">${l.cat}</span></td><td>${esc(l.desc)}</td><td>${esc(nomeMem(l.membro))}</td><td>${l.forma||''}</td><td class="n ${l.tipo==='E'?'pos':'neg'}">${R(l.tipo==='E'?l.valor:-l.valor)}</td>${del?`<td><button class="x" onclick="delLanc('${l.id}')">✕</button></td>`:''}</tr>`).join('')}
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+['#fMes','#fTipo','#fBusca'].forEach(s=>$(s).oninput=render);
+
+// ---------- membros ----------
+$('#fMem').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.id){Object.assign(D.mem.find(m=>m.id===f.id),f)}else{f.id=uid();D.mem.push(f)}e.target.reset();e.target.id.value='';save()};
+$('#fMem').onreset=()=>setTimeout(()=>$('#fMem').id.value='');
+function editMem(id){const m=D.mem.find(x=>x.id===id),f=$('#fMem');for(const k in m)if(f[k])f[k].value=m[k];scrollTo(0,0)}
+function delMem(id){if(confirm('Excluir membro?')){D.mem=D.mem.filter(m=>m.id!==id);save()}}
+$('#mBusca').oninput=render;
+const idade=n=>n?Math.floor((Date.now()-new Date(n))/3.15576e10):'';
+
+// ---------- gráficos simples ----------
+function barras(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="bar"><span>${k}</span><div style="width:${v/mx*55}%"></div><b>${R(v)}</b></div>`).join(''):'<p class="note">Sem dados.</p>'}
+const soma=(l,t)=>l.filter(x=>x.tipo===t).reduce((a,b)=>a+b.valor,0);
+const porCat=(l,t)=>l.filter(x=>x.tipo===t).reduce((o,x)=>(o[x.cat]=(o[x.cat]||0)+x.valor,o),{});
+
+// ---------- render ----------
+function render(){
+ fillCats();$('#selMem').innerHTML='<option value="">—</option>'+D.mem.filter(m=>m.status!=='Inativo').sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('');
+ const L=[...D.lanc].sort((a,b)=>b.data.localeCompare(a.data)),mes=L.filter(l=>l.data.startsWith(mesAtual));
+ const saldo=soma(L,'E')-soma(L,'S');$('#kSaldo').textContent=R(saldo);$('#kSaldo').className='v '+(saldo<0?'neg':'');
+ $('#kEnt').textContent=R(soma(mes,'E'));$('#kSai').textContent=R(soma(mes,'S'));$('#kMem').textContent=D.mem.filter(m=>m.status==='Ativo').length;
+ $('#gEnt').innerHTML=barras(porCat(mes,'E'));$('#ult').innerHTML=tabelaLanc(L.slice(0,8));
+ const mm=hoje.slice(5,7),an=D.mem.filter(m=>m.nasc&&m.nasc.slice(5,7)===mm).sort((a,b)=>a.nasc.slice(8).localeCompare(b.nasc.slice(8)));
+ $('#aniv').innerHTML=an.length?an.map(m=>`<div class="bar"><span>${m.nasc.slice(8)}/${mm}</span>${esc(m.nome)}</div>`).join(''):'<p class="note">Nenhum.</p>';
+ // financeiro
+ const fm=$('#fMes').value,ft=$('#fTipo').value,fb=$('#fBusca').value.toLowerCase();
+ const fl=L.filter(l=>(!fm||l.data.startsWith(fm))&&(!ft||l.tipo===ft)&&(!fb||(l.desc+l.cat+nomeMem(l.membro)).toLowerCase().includes(fb)));
+ $('#tLanc').innerHTML=tabelaLanc(fl,1)+`<tr><td colspan="5"><b>Entradas ${R(soma(fl,'E'))} · Saídas ${R(soma(fl,'S'))}</b></td><td class="n"><b>${R(soma(fl,'E')-soma(fl,'S'))}</b></td><td></td></tr>`;
+ // membros
+ const mb=$('#mBusca').value.toLowerCase();
+ $('#tMem').innerHTML='<tr><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
+ // relatório
+ const ano=$('#rAno').value,LA=L.filter(l=>l.data.startsWith(ano));let acc=0,h='<tr><th>Mês</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Resultado</th><th class="n">Acumulado</th></tr>';
+ const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+ ms.forEach((n,i)=>{const x=LA.filter(l=>l.data.slice(5,7)==String(i+1).padStart(2,'0')),e=soma(x,'E'),s=soma(x,'S');acc+=e-s;h+=`<tr><td>${n}</td><td class="n pos">${R(e)}</td><td class="n neg">${R(s)}</td><td class="n">${R(e-s)}</td><td class="n">${R(acc)}</td></tr>`});
+ h+=`<tr><th>Total</th><th class="n">${R(soma(LA,'E'))}</th><th class="n">${R(soma(LA,'S'))}</th><th class="n">${R(acc)}</th><th></th></tr>`;$('#tAno').innerHTML=h;
+ $('#gSaiAno').innerHTML=barras(porCat(LA,'S'));
+ const dz={};LA.filter(l=>l.cat==='Dízimo'&&l.membro).forEach(l=>dz[l.membro]=(dz[l.membro]||0)+l.valor);
+ $('#tDiz').innerHTML='<tr><th>Membro</th><th class="n">Total</th></tr>'+Object.entries(dz).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`<tr><td>${esc(nomeMem(k))}</td><td class="n">${R(v)}</td></tr>`).join('');
+ // config
+ const c=D.cfg;$('#cfE').value=c.catE.join('\n');$('#cfS').value=c.catS.join('\n');$('#cfInss').value=c.inss.map(x=>x.join(';')).join('\n');
+ $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;$('#cfRedLim').value=c.redLim;
+ folha();preb();serv()}
+$('#rAno').oninput=render;
+function salvarCfg(){const c=D.cfg,ln=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
+ c.catE=ln($('#cfE').value);c.catS=ln($('#cfS').value);c.inss=ln($('#cfInss').value).map(l=>l.split(';').map(Number));
+ c.ir=ln($('#cfIr').value).map(l=>{const p=l.split(';');return[p[0]===''?null:+p[0],+p[1],+p[2]]});
+ c.dep=+$('#cfDep').value;c.simp=+$('#cfSimp').value;c.min=+$('#cfMin').value;c.isen=+$('#cfIsen').value;c.redLim=+$('#cfRedLim').value;save();alert('Salvo!')}
+function dl(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click()}
+function backup(){dl(`anuncia-backup-${hoje}.json`,JSON.stringify(D,null,1),'application/json')}
+function restaurar(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.lanc||!x.mem)throw 0;D=x;save();alert('Restaurado!')}catch{alert('Arquivo inválido')}};r.readAsText(inp.files[0])}
+function csv(){const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;dl(`anuncia-lancamentos.csv`,'﻿Data;Tipo;Categoria;Descrição;Membro;Forma;Valor\n'+D.lanc.map(l=>[l.data,l.tipo==='E'?'Entrada':'Saída',l.cat,l.desc,nomeMem(l.membro),l.forma,String(l.valor).replace('.',',')].map(q).join(';')).join('\n'),'text/csv')}
+render();
+</script>
+</body>
+</html>
