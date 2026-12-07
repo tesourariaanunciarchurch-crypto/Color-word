@@ -312,11 +312,11 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
    <div class="tools" style="margin-top:12px"><input id="novoPerf" placeholder="Novo cargo (ex.: Conselho fiscal)" style="max-width:280px"><button class="b s" onclick="addPerf()">Adicionar cargo</button><button class="b" onclick="salvarPerm()">Salvar permissões</button></div></div>
   <div class="card" id="cfgUsers"><h2>Usuários e acesso</h2>
    <form class="row" id="fUser">
-    <div><label>Nome</label><input name="nome" required></div><div><label>Usuário</label><input name="u" required></div>
+    <div style="grid-column:span 2"><label>Membro (cadastro na aba Membros)</label><select name="mem" id="selUMem" required></select></div><div><label>Usuário</label><input name="u" required></div>
     <div><label>Senha</label><input name="p" type="password" required></div>
     <div><label>Cargo / perfil</label><select name="perfil" id="selPerf"></select></div>
     <div><button class="b">Adicionar usuário</button></div></form>
-   <table id="tUsers" style="margin-top:12px"></table>
+   <p class="note">Só membros ativos e cadastrados em Membros podem receber acesso. Se a pessoa não aparece, cadastre-a primeiro em Membros.</p><table id="tUsers" style="margin-top:12px"></table>
    <p><button class="b s" onclick="trocarSenha()">Trocar minha senha</button></p></div>
   <div class="card"><h2>Grupos da DRE</h2><p class="note">Uma linha por categoria: "Categoria = Grupo".</p><textarea id="cfGrp" rows="10"></textarea></div>
   <div class="card"><h2>Dados da igreja (carteirinha e certidão)</h2>
@@ -481,8 +481,8 @@ function certidao(id){const m=D.mem.find(x=>x.id===id),g=D.cfg.igr,hj=new Date()
  é membro ${m.status==='Ativo'?'ativo e em plena comunhão':'('+esc(m.status)+')'} desta igreja${m.desde?', desde '+dBR(m.desde):''}${m.batismo?', tendo sido batizado(a) em '+dBR(m.batismo):''},
  exercendo a função de <b>${esc(m.funcao)}</b>${m.min?' no ministério '+esc(m.min):''}, registrado(a) sob a matrícula nº <b>${matr(m)}</b>.<br><br>Por ser expressão da verdade, firmamos a presente certidão.</div>
  <p>${esc(g.cid)||''}${g.cid?', ':''}${hj}.</p><div class="as"><div>${esc(g.pas)?esc(g.pas)+'<br>':''}Pastor presidente</div><div>${esc(g.sec)?esc(g.sec)+'<br>':''}Secretaria</div></div></div>`)}
-function editMem(id){$('#subM [data-s=ml]').click();const m=D.mem.find(x=>x.id===id),f=$('#fMem');f.reset();for(const k in m)if(f[k]&&f[k].type!=='file')f[k].value=m[k];scrollTo(0,0)}
-function delMem(id){if(confirm('Excluir membro?')){D.mem=D.mem.filter(m=>m.id!==id);save()}}
+function editMem(id){$('#subM [data-s=ml]').click();const m=D.mem.find(x=>x.id===id),f=$('#fMem');f.reset();setTimeout(()=>{for(const k in m)if(f[k]&&f[k].type!=='file')f[k].value=m[k];scrollTo(0,0)},0)}
+function delMem(id){if(D.users.some(x=>x.mem===id))return alert('Esse membro tem acesso ao site. Remova o acesso em Configurações antes de excluir.');if(confirm('Excluir membro?')){D.mem=D.mem.filter(m=>m.id!==id);save()}}
 $('#mBusca').oninput=render;
 const idade=n=>n?Math.floor((Date.now()-new Date(n))/3.15576e10):'';
 
@@ -535,7 +535,7 @@ function telaLogin(){const novo=!D.users.length;$('#login').classList.remove('hi
  $('#lgT').textContent=novo?'Primeiro acesso':'Bem-vindo de volta';$('#lgS').textContent=novo?'Crie o usuário administrador':'Entre com seu usuário e senha';$('#lgB').textContent=novo?'Criar e entrar':'Entrar';$('#lgP').value='';$('#lgE').textContent=''}
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const u=$('#lgU').value.trim().toLowerCase(),h=await hash($('#lgP').value);
  if(!D.users.length){if($('#lgP').value.length<4)return $('#lgE').textContent='Senha com pelo menos 4 caracteres';if($('#lgP').value!==$('#lgP2').value)return $('#lgE').textContent='As senhas não conferem';D.users.push({u,nome:$('#lgNome').value||u,h,perfil:'admin'});localStorage.setItem('anuncia',JSON.stringify(D))}
- const x=D.users.find(y=>y.u===u&&y.h===h);if(!x)return $('#lgE').textContent='Usuário ou senha incorretos';entrar(x)};
+ const x=D.users.find(y=>y.u===u&&y.h===h);if(!x)return $('#lgE').textContent='Usuário ou senha incorretos';if(x.perfil!=='admin'&&!membroOk(x))return $('#lgE').textContent='Acesso bloqueado: cadastro de membro inativo ou não vinculado. Fale com o administrador.';entrar(x)};
 function entrar(x){U=x;sessionStorage.setItem('anuncia_u',x.u);$('#login').classList.add('hide');aplicarPerm();
  const t=[...document.querySelectorAll('nav button')].find(b=>!b.classList.contains('hide'));if(t)t.click();else{alert('Seu cargo ainda não tem permissão para ver nenhuma área. Fale com o administrador.');sair()}}
 function aplicarPerm(){const tab={painel:'painel',financeiro:'fin_v',membros:'mem_v',documentos:'doc_v'};
@@ -554,8 +554,13 @@ function rPerm(){const ks=Object.keys(D.perfis);
  `<tr><td>Configurações (cargos, usuários, tabelas)</td>${ks.map(k=>`<td style="text-align:center">${k==='admin'?'✔':'—'}</td>`).join('')}</tr>`;
  const sp=$('#selPerf'),v=sp.value;sp.innerHTML=ks.map(k=>`<option value="${k}">${esc(D.perfis[k].n)}</option>`).join('');if(v)sp.value=v}
 function sair(){sessionStorage.removeItem('anuncia_u');U=null;telaLogin()}
-$('#fUser').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.u=f.u.trim().toLowerCase();if(D.users.some(x=>x.u===f.u))return alert('Usuário já existe');f.h=await hash(f.p);delete f.p;D.users.push(f);e.target.reset();save()};
+$('#fUser').onsubmit=async e=>{e.preventDefault();if(!U||U.perfil!=='admin')return alert('Só o administrador cria acessos.');const f=Object.fromEntries(new FormData(e.target));f.u=f.u.trim().toLowerCase();
+ const m=D.mem.find(x=>x.id===f.mem);if(!m)return alert('Escolha o membro.');if(D.users.some(x=>x.mem===f.mem))return alert('Esse membro já tem acesso.');if(D.users.some(x=>x.u===f.u))return alert('Usuário já existe');
+ if(f.p.length<4)return alert('Senha com pelo menos 4 caracteres');f.nome=m.nome;f.h=await hash(f.p);delete f.p;D.users.push(f);e.target.reset();save()};
+function linkUser(u,mid){const x=D.users.find(y=>y.u===u);if(mid&&D.users.some(y=>y.mem===mid&&y!==x))return alert('Esse membro já tem acesso.'),render();x.mem=mid||'';const m=D.mem.find(y=>y.id===mid);if(m)x.nome=m.nome;save()}
+const membroOk=x=>{const m=D.mem.find(y=>y.id===x.mem);return m&&m.status==='Ativo'};
 function mudaPerf(u,k){if(u===U.u&&k!=='admin')return alert('Você não pode tirar seu próprio acesso de administrador.'),render();D.users.find(x=>x.u===u).perfil=k;save()}
+async function resetSenha(u){const n=prompt('Nova senha para '+u+' (mín. 4):');if(!n||n.length<4)return;D.users.find(x=>x.u===u).h=await hash(n);save();alert('Senha redefinida!')}
 function delUser(u){if(u===U.u)return alert('Você não pode excluir a si mesmo.');if(confirm('Excluir usuário?')){D.users=D.users.filter(x=>x.u!==u);save()}}
 async function trocarSenha(){const a=prompt('Senha atual:');if(a===null)return;if(await hash(a)!==U.h)return alert('Senha atual incorreta');const n=prompt('Nova senha (mín. 4):');if(!n||n.length<4)return;U.h=await hash(n);save();alert('Senha alterada!')}
 
@@ -611,7 +616,7 @@ function render(){
  hierarquia();rDocs();
  // membros
  const mb=$('#mBusca').value.toLowerCase();
- $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Líder</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(nomeMem(m.lider))}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td>${pode('mem')?`<button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button>`:''}<button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button>${pode('mem')?`<button class="x" onclick="delMem('${m.id}')">✕</button>`:''}</td></tr>`).join('');
+ $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Líder</th><th>Ministério</th><th>Status</th><th>Acesso</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(nomeMem(m.lider))}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td>${(u=>u?`<span class="tag" style="background:#e6f7ef;color:var(--ok)">🔑 ${esc(perfN(u.perfil))}</span>`:'—')(D.users.find(x=>x.mem===m.id))}</td><td>${pode('mem')?`<button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button>`:''}<button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button>${pode('mem')?`<button class="x" onclick="delMem('${m.id}')">✕</button>`:''}</td></tr>`).join('');
  // relatório
  const ano=$('#rAno').value,LA=L.filter(l=>l.data.startsWith(ano));let acc=0,h='<tr><th>Mês</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Resultado</th><th class="n">Acumulado</th></tr>';
  const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -623,7 +628,12 @@ function render(){
  // config
  const c=D.cfg;$('#cfE').value=c.catE.join('\n');$('#cfS').value=c.catS.join('\n');$('#cfInss').value=c.inss.map(x=>x.join(';')).join('\n');
  $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;D.mem.forEach(m=>{if(!m.mat)m.mat=++D.seq});const g=c.igr;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>$('#cf'+a).value=g[b]);$('#cfRedLim').value=c.redLim;
- $('#tUsers').innerHTML='<tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th></th></tr>'+D.users.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.u)}</td><td><select onchange="mudaPerf('${x.u}',this.value)" style="margin:0;padding:5px;max-width:180px">${Object.keys(D.perfis).map(k=>`<option value="${k}" ${k===x.perfil?'selected':''}>${esc(D.perfis[k].n)}</option>`).join('')}</select></td><td><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`).join('');
+ const livres=D.mem.filter(m=>m.status==='Ativo'&&!D.users.some(x=>x.mem===m.id)).sort((a,b)=>a.nome.localeCompare(b.nome));
+ {const sm=$('#selUMem'),v=sm.value;sm.innerHTML='<option value="">Selecione o membro...</option>'+livres.map(m=>`<option value="${m.id}">${esc(m.nome)} — ${esc(m.funcao)}</option>`).join('');sm.value=v}
+ $('#tUsers').innerHTML='<tr><th>Membro vinculado</th><th>Usuário</th><th>Cargo</th><th>Situação</th><th></th></tr>'+D.users.map(x=>{const m=D.mem.find(y=>y.id===x.mem);
+  const sel=`<select onchange="linkUser('${x.u}',this.value)" style="margin:0;padding:5px;max-width:220px"><option value="">— não vinculado —</option>${D.mem.filter(y=>y.id===x.mem||!D.users.some(z=>z.mem===y.id)).map(y=>`<option value="${y.id}" ${y.id===x.mem?'selected':''}>${esc(y.nome)}</option>`).join('')}</select>`;
+  const st=!m?'<span class="neg">Sem cadastro de membro</span>':m.status!=='Ativo'?`<span class="neg">Membro ${esc(m.status.toLowerCase())}</span>`:'<span class="pos">Ativo</span>';
+  return`<tr><td>${sel}</td><td>${esc(x.u)}</td><td><select onchange="mudaPerf('${x.u}',this.value)" style="margin:0;padding:5px;max-width:180px">${Object.keys(D.perfis).map(k=>`<option value="${k}" ${k===x.perfil?'selected':''}>${esc(D.perfis[k].n)}</option>`).join('')}</select></td><td>${st}${x.perfil!=='admin'&&!membroOk(x)?'<br><small class="note">login bloqueado</small>':''}</td><td><button class="x" style="color:var(--pri)" onclick="resetSenha('${x.u}')">nova senha</button><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`}).join('');
  if(document.activeElement!==$('#cfGrp'))$('#cfGrp').value=[...D.cfg.catE,...D.cfg.catS].map(c=>c+' = '+grupo(c,D.cfg.catE.includes(c)?'E':'S')).join('\n');
  rPerm();folha();preb();serv()}
 $('#rAno').oninput=render;
@@ -636,7 +646,7 @@ function backup(){dl(`anuncia-backup-${hoje}.json`,JSON.stringify(D,null,1),'app
 function restaurar(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.lanc||!x.mem)throw 0;localStorage.setItem('anuncia',JSON.stringify(x));alert('Restaurado! A página vai recarregar.');location.reload()}catch{alert('Arquivo inválido')}};r.readAsText(inp.files[0])}
 function csv(){const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;dl(`anuncia-lancamentos.csv`,'﻿Data;Tipo;Categoria;Descrição;Membro;Forma;Valor\n'+D.lanc.map(l=>[l.data,l.tipo==='E'?'Entrada':'Saída',l.cat,l.desc,nomeMem(l.membro),l.forma,String(l.valor).replace('.',',')].map(q).join(';')).join('\n'),'text/csv')}
 render();
-{const su=sessionStorage.getItem('anuncia_u'),x=D.users.find(y=>y.u===su);x?entrar(x):telaLogin()}
+{const su=sessionStorage.getItem('anuncia_u'),x=D.users.find(y=>y.u===su);x&&(x.perfil==='admin'||membroOk(x))?entrar(x):telaLogin()}
 </script>
 </body>
 </html>
