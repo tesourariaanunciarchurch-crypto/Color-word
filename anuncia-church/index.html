@@ -98,6 +98,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
     <button data-t="painel" class="on" title="Painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
     <button data-t="financeiro" title="Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></button>
     <button data-t="membros" title="Membros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg></button>
+    <button data-t="documentos" title="Documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></button>
     <button data-t="impostos" title="Impostos e Folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg></button>
     <button data-t="relatorios" title="Relatórios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></button>
     <button data-t="config" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
@@ -119,6 +120,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
     <button onclick="ir('financeiro','S')"><i style="background:#fdecec;color:var(--bad)">↑</i>Saída</button>
     <button onclick="ir('membros')"><i style="background:var(--pri2);color:var(--pri)">+</i>Membro</button>
    </div>
+   <div class="card"><h3>Documentos a vencer</h3><div id="dashDocs"></div></div>
    <div class="card"><h3>Contas vencendo (7 dias)</h3><div id="dashVenc"></div></div>
    <div class="card"><h3>Membros ativos <span class="tag" id="kMem" style="float:right"></span></h3><h3 style="margin-top:14px">Aniversariantes do mês</h3><div id="aniv"></div></div>
   </div>
@@ -196,6 +198,26 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
   <div class="card"><div class="tools noprint"><input type="month" id="pcMes" style="max-width:180px"><button class="b s" onclick="imprimir('#ff')">Imprimir / PDF</button></div>
    <div id="pcBox"></div></div>
  </div>
+</section>
+
+<!-- DOCUMENTOS -->
+<section id="documentos" class="hide">
+ <div class="card" id="docCad"><h2>Cadastrar documento</h2>
+ <form class="row" id="fDoc">
+  <input type="hidden" name="id">
+  <div style="grid-column:span 2"><label>Nome do documento</label><input name="nome" required placeholder="Ex.: Alvará de funcionamento"></div>
+  <div><label>Tipo</label><select name="tipo"><option>Estatuto</option><option>Ata</option><option>CNPJ</option><option>Alvará</option><option>AVCB / Bombeiros</option><option>Contrato</option><option>Licença</option><option>Certidão</option><option>Seguro</option><option>Escritura / Imóvel</option><option>Nota fiscal</option><option>Outro</option></select></div>
+  <div><label>Data de emissão</label><input type="date" name="emissao"></div>
+  <div><label>Tem prazo de validade?</label><select name="prazo" id="docPrazo"><option value="">Selecione...</option><option value="sim">Sim</option><option value="nao">Não</option></select></div>
+  <div class="dPz hide"><label>Vence em</label><input type="date" name="venc"></div>
+  <div class="dPz hide"><label>Avisar quantos dias antes?</label><input type="number" name="aviso" value="30" min="0"></div>
+  <div><label>Responsável</label><input name="resp"></div>
+  <div style="grid-column:span 2"><label>Observações</label><input name="obs"></div>
+  <div style="grid-column:span 2"><label>Arquivo (PDF ou imagem, até 2 MB)</label><input type="file" id="docArq" accept=".pdf,image/*"></div>
+  <div><button class="b">Salvar</button> <button type="reset" class="b s">Limpar</button></div>
+ </form></div>
+ <div class="k2" id="kDoc"></div>
+ <div class="card"><div class="tools"><input id="dBusca" placeholder="Buscar documento..." style="max-width:240px"><select id="dFiltro" style="max-width:200px"><option value="">Todos</option><option value="venc">Vencidos</option><option value="prox">Vencendo em breve</option><option value="ok">Em dia</option><option value="sem">Sem prazo</option></select></div><table id="tDoc"></table></div>
 </section>
 
 <!-- MEMBROS -->
@@ -340,7 +362,7 @@ const IGR={nome:'Anuncia Church',cnpj:'',end:'',cid:'',pas:'',sec:'',val:2};
 let D=JSON.parse(localStorage.getItem('anuncia')||'null')||structuredClone(DEF);
 D.cfg.igr=Object.assign({},IGR,D.cfg.igr);D.seq=D.seq||0;
 D.contas=D.contas||[{id:'bc',nome:'Conta bancária',tipo:'Banco',ini:0},{id:'cx',nome:'Caixa (dinheiro)',tipo:'Caixa (dinheiro)',ini:0}];
-D.lanc.forEach(l=>l.conta=l.conta||'bc');D.prog=D.prog||[];D.orc=D.orc||{};D.users=D.users||[];
+D.lanc.forEach(l=>l.conta=l.conta||'bc');D.prog=D.prog||[];D.orc=D.orc||{};D.users=D.users||[];D.docs=D.docs||[];
 const GRP0={'Dízimo':'Receitas eclesiásticas','Oferta':'Receitas eclesiásticas','Oferta missionária':'Receitas eclesiásticas','Campanha':'Receitas eclesiásticas','Eventos':'Outras receitas','Doações':'Receitas eclesiásticas','Outras entradas':'Outras receitas',
  'Salários':'Despesas com pessoal','Prebenda pastoral':'Despesas com pessoal','Encargos (INSS/FGTS)':'Despesas com pessoal','Aluguel':'Despesas administrativas','Energia':'Despesas administrativas','Água':'Despesas administrativas','Internet/Telefone':'Despesas administrativas','Manutenção':'Despesas administrativas','Material/Equipamentos':'Despesas administrativas','Missões':'Despesas ministeriais','Ação social':'Despesas ministeriais','Impostos e taxas':'Despesas tributárias','Outras saídas':'Outras despesas'};
 D.cfg.grp=Object.assign({},GRP0,D.cfg.grp);
@@ -377,7 +399,7 @@ function serv(){const v=+$('#sVal').value||0,pf=$('#sTipo').value==='pf',iss=$('
 ['#cSal','#cDep','#cRat','#cTer'].forEach(s=>$(s).oninput=folha);['#pVal','#pDep','#pInss'].forEach(s=>$(s).oninput=preb);['#sVal','#sTipo','#sIss','#sRetIss'].forEach(s=>$(s).oninput=serv);
 
 // ---------- navegação ----------
-const TIT={painel:'Anuncia Church',financeiro:'Financeiro',membros:'Membros',impostos:'Impostos e Folha',relatorios:'Relatórios',config:'Configurações'};
+const TIT={documentos:'Documentos',painel:'Anuncia Church',financeiro:'Financeiro',membros:'Membros',impostos:'Impostos e Folha',relatorios:'Relatórios',config:'Configurações'};
 function ir(t,tipo){$(`nav [data-t=${t}]`).click();if(tipo){$('#fLanc').tipo.value=tipo;fillCats();$('#fLanc').valor.focus()}}
 $('#saud').textContent=(h=>h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')(new Date().getHours())+' 👋';
 $('#nav').onclick=e=>{const btn=e.target.closest('button');const t=btn&&btn.dataset.t;if(!t)return;$('#titulo').textContent=TIT[t];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));render()};
@@ -464,6 +486,31 @@ function delMem(id){if(confirm('Excluir membro?')){D.mem=D.mem.filter(m=>m.id!==
 $('#mBusca').oninput=render;
 const idade=n=>n?Math.floor((Date.now()-new Date(n))/3.15576e10):'';
 
+// ---------- documentos ----------
+let docArq=null;
+$('#docPrazo').onchange=()=>document.querySelectorAll('.dPz').forEach(x=>x.classList.toggle('hide',$('#docPrazo').value!=='sim'));
+$('#docArq').onchange=e=>{const f=e.target.files[0];docArq=null;if(!f)return;if(f.size>2e6){alert('Arquivo maior que 2 MB. Reduza o tamanho ou cadastre sem anexo.');e.target.value='';return}
+ const r=new FileReader();r.onload=()=>docArq={n:f.name,d:r.result};r.readAsDataURL(f)};
+$('#fDoc').onreset=()=>setTimeout(()=>{$('#fDoc').id.value='';docArq=null;$('#docPrazo').onchange()});
+$('#fDoc').onsubmit=e=>{e.preventDefault();if(!pode('fin')&&!pode('mem'))return alert('Seu perfil só pode consultar.');const f=Object.fromEntries(new FormData(e.target));
+ if(!f.prazo)return alert('Informe se o documento tem prazo de validade.');if(f.prazo==='sim'&&!f.venc)return alert('Informe a data de vencimento.');if(f.prazo==='nao'){f.venc='';f.aviso=''}
+ const old=D.docs.find(d=>d.id===f.id);if(docArq)f.arq=docArq;else if(old)f.arq=old.arq;
+ if(old)Object.assign(old,f);else{f.id=uid();f.cad=hoje;D.docs.push(f)}
+ try{save()}catch(x){if(!old)D.docs.pop();alert('Sem espaço para salvar o arquivo no navegador. Tente um arquivo menor.');return}e.target.reset()};
+const docSt=d=>{if(d.prazo!=='sim')return{k:'sem',t:'Sem prazo',c:''};const dias=Math.ceil((new Date(d.venc+'T12:00')-new Date(hoje+'T12:00'))/864e5);
+ if(dias<0)return{k:'venc',t:`Vencido há ${-dias} dia(s)`,c:'neg',dias};if(dias<=(+d.aviso||30))return{k:'prox',t:`Vence em ${dias} dia(s)`,c:'warn',dias};return{k:'ok',t:'Em dia',c:'pos',dias}};
+function editDoc(id){const d=D.docs.find(x=>x.id===id),f=$('#fDoc');f.reset();setTimeout(()=>{for(const k in d)if(f[k]&&f[k].type!=='file')f[k].value=d[k];$('#docPrazo').onchange();scrollTo(0,0)},0)}
+function delDoc(id){if(confirm('Excluir documento?')){D.docs=D.docs.filter(d=>d.id!==id);save()}}
+function verDoc(id){const a=D.docs.find(x=>x.id===id).arq;const l=document.createElement('a');l.href=a.d;l.download=a.n;l.click()}
+function rDocs(){const b=$('#dBusca').value.toLowerCase(),fl=$('#dFiltro').value,ed=pode('fin')||pode('mem');$('#docCad').classList.toggle('hide',!ed);
+ const st=D.docs.map(d=>docSt(d)),n=k=>st.filter(x=>x.k===k).length;
+ $('#kDoc').innerHTML=`<div class="card kpi"><div class="l">Documentos</div><div class="v">${D.docs.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v ${n('venc')?'neg':''}">${n('venc')}</div></div><div class="card kpi"><div class="l">Vencendo em breve</div><div class="v" style="color:#d48806">${n('prox')}</div></div><div class="card kpi"><div class="l">Em dia</div><div class="v pos">${n('ok')}</div></div>`;
+ const L=D.docs.map(d=>[d,docSt(d)]).filter(([d,x])=>(!fl||x.k===fl)&&(!b||(d.nome+d.tipo+d.obs+d.resp).toLowerCase().includes(b))).sort((a,c)=>(a[1].dias??1e9)-(c[1].dias??1e9));
+ $('#tDoc').innerHTML='<tr><th>Documento</th><th>Tipo</th><th>Emissão</th><th>Validade</th><th>Situação</th><th>Responsável</th><th></th></tr>'+L.map(([d,x])=>`<tr><td><b>${esc(d.nome)}</b>${d.obs?`<br><small class="note">${esc(d.obs)}</small>`:''}</td><td><span class="tag">${esc(d.tipo)}</span></td><td>${dBR(d.emissao)}</td><td>${d.prazo==='sim'?dBR(d.venc):'—'}</td><td class="${x.c==='warn'?'':x.c}" style="${x.c==='warn'?'color:#d48806;font-weight:600':''}">${x.t}</td><td>${esc(d.resp)}</td><td style="white-space:nowrap">${d.arq?`<button class="x" style="color:var(--pri)" onclick="verDoc('${d.id}')">baixar</button>`:''}${ed?`<button class="x" style="color:var(--pri)" onclick="editDoc('${d.id}')">editar</button><button class="x" onclick="delDoc('${d.id}')">✕</button>`:''}</td></tr>`).join('')||'<tr><td class="note">Nenhum documento.</td></tr>';
+ const al=D.docs.map(d=>[d,docSt(d)]).filter(([d,x])=>x.k==='venc'||x.k==='prox');
+ $('#dashDocs').innerHTML=al.map(([d,x])=>`<div class="bar"><span>${esc(d.nome)}</span><b class="${x.c==='warn'?'':x.c}" style="margin-left:auto;${x.c==='warn'?'color:#d48806':''}">${x.t}</b></div>`).join('')||'<p class="note">Todos os documentos em dia.</p>'}
+['#dBusca','#dFiltro'].forEach(x=>$(x).oninput=render);
+
 // ---------- hierarquia ----------
 const NIV=['Pastor(a) presidente','Pastor(a)','Evangelista','Missionário(a)','Presbítero','Diácono(isa)','Líder de ministério','Obreiro(a)','Membro','Congregado'];
 const ini2=n=>(n||'?').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
@@ -478,7 +525,7 @@ function hierarquia(){const A=D.mem.filter(m=>m.status==='Ativo');
  $('#mins').innerHTML=Object.entries(M).sort().map(([k,v])=>{const l=v.filter(m=>NIV.indexOf(m.funcao)<NIV.indexOf('Obreiro(a)'));return`<div class="card"><h3>${esc(k)} <span class="tag" style="float:right">${v.length}</span></h3><p class="note">Liderança</p>${l.map(chip).join('')||'<p class="note">Sem líder definido</p>'}<p class="note" style="margin-top:12px">Integrantes</p>${v.filter(m=>!l.includes(m)).map(m=>esc(m.nome)).join(', ')||'—'}</div>`}).join('')||'<div class="card note">Nenhum ministério cadastrado. Preencha o campo "Ministério" (separe vários por vírgula).</div>';
  const sl=$('#selLider'),v=sl.value;sl.innerHTML='<option value="">—</option>'+A.filter(m=>NIV.indexOf(m.funcao)<NIV.indexOf('Membro')).sort((a,b)=>NIV.indexOf(a.funcao)-NIV.indexOf(b.funcao)).map(m=>`<option value="${m.id}">${esc(m.nome)} (${esc(m.funcao)})</option>`).join('');sl.value=v}
 // ---------- login / usuários ----------
-const PERF={admin:{n:'Administrador',t:['painel','financeiro','membros','impostos','relatorios','config'],fin:1,mem:1},pastor:{n:'Pastor',t:['painel','financeiro','membros','impostos','relatorios'],fin:0,mem:0},tesoureiro:{n:'Tesoureiro',t:['painel','financeiro','impostos','relatorios'],fin:1,mem:0},secretaria:{n:'Secretaria',t:['membros'],fin:0,mem:1}};
+const PERF={admin:{n:'Administrador',t:['painel','financeiro','membros','documentos','impostos','relatorios','config'],fin:1,mem:1},pastor:{n:'Pastor',t:['painel','financeiro','membros','documentos','impostos','relatorios'],fin:0,mem:0},tesoureiro:{n:'Tesoureiro',t:['painel','financeiro','documentos','impostos','relatorios'],fin:1,mem:0},secretaria:{n:'Secretaria',t:['membros','documentos'],fin:0,mem:1}};
 let U=null;const pode=k=>U&&PERF[U.perfil][k];
 async function hash(t){t='anuncia::'+t;if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return'f'+h}
 function telaLogin(){const novo=!D.users.length;$('#login').classList.remove('hide');$('#lgNome').classList.toggle('hide',!novo);$('#lgP2').classList.toggle('hide',!novo);
@@ -544,7 +591,7 @@ function render(){
  <h3 style="margin-top:20px">Lançamentos</h3><table>${tabelaLanc([...LP].sort((a,b)=>a.data.localeCompare(b.data)))}</table>
  <div style="display:flex;justify-content:space-around;margin-top:50px;font-size:13px;text-align:center"><div style="border-top:1px solid #333;width:200px;padding-top:4px">Tesoureiro(a)</div><div style="border-top:1px solid #333;width:200px;padding-top:4px">Pastor presidente</div><div style="border-top:1px solid #333;width:200px;padding-top:4px">Conselho fiscal</div></div>`;
  // hierarquia
- hierarquia();
+ hierarquia();rDocs();
  // membros
  const mb=$('#mBusca').value.toLowerCase();
  $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Líder</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(nomeMem(m.lider))}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
