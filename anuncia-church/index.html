@@ -50,7 +50,30 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
 .leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
 .note{font-size:12px;color:var(--mut);line-height:1.6}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
-.hide{display:none}
+.hide{display:none!important}
+.sub{display:flex;gap:4px;background:#fff;padding:6px;border-radius:16px;margin-bottom:18px;flex-wrap:wrap;width:fit-content;max-width:100%}
+.sub button{border:0;background:none;padding:9px 14px;border-radius:11px;cursor:pointer;font:inherit;font-size:14px;color:var(--mut);font-weight:600}
+.sub button.on{background:var(--pri);color:#fff}
+
+#login{position:fixed;inset:0;z-index:50;background:radial-gradient(90% 70% at 50% 0,#1d3170,#0a1430 60%);display:flex;align-items:center;justify-content:center;padding:20px}
+#login .box{width:100%;max-width:360px;text-align:center;color:#fff}
+#login .lock{width:76px;height:76px;border-radius:50%;margin:0 auto 18px;border:2px solid #4a6cf0;display:grid;place-items:center;box-shadow:0 0 0 10px rgba(74,108,240,.12)}
+#login h2{font-size:24px;margin:0 0 4px}#login p{color:#9fb0dc;margin:0 0 24px;font-size:14px}
+#login input{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff;margin:0 0 12px;padding:13px 14px}
+#login input::placeholder{color:#8b9ac4}#login button{width:100%;padding:13px;font-size:15px}
+#login .err{color:#ff8a8f;font-size:13px;min-height:18px}
+.side .out{margin-top:auto;color:#8d9bc4}
+.org{display:flex;flex-direction:column;gap:14px;align-items:center}
+.lvl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;position:relative;width:100%}
+.lvl h4{width:100%;text-align:center;margin:0 0 2px;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.pc{display:flex;align-items:center;gap:10px;background:#f6f8fc;border-radius:14px;padding:8px 14px 8px 8px;font-size:13px;cursor:pointer}
+.pc img,.pc .ini{width:36px;height:36px;border-radius:50%;object-fit:cover;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700;font-size:12px}
+.pc small{display:block;color:var(--mut);font-size:11px}
+.lvl+.lvl::before{content:"";position:absolute;top:-14px;left:50%;height:12px;border-left:2px solid #dfe4ee}
+.tree ul{list-style:none;padding-left:26px;border-left:2px solid #dfe4ee;margin-left:18px}.tree li{margin:8px 0}.tree .pc{display:inline-flex}
+.k2{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:18px}
+.k2 .card{margin:0}.prog{height:8px;border-radius:6px;background:#eef1f6;overflow:hidden;min-width:90px}.prog div{height:100%;background:var(--pri)}
+.dre td{padding:9px 8px}.dre .g td{font-weight:700;background:#f6f8fc}.dre .t td{font-weight:800;font-size:15px;border-top:2px solid var(--ink)}.dre .i td:first-child{padding-left:26px;color:#475069}
 .dash>div{min-width:0}.card{overflow-x:auto}
 @media(max-width:900px){.dash{grid-template-columns:1fr}}
 @media(max-width:700px){.side{inset:auto 10px 10px 10px;width:auto;height:66px;flex-direction:row;justify-content:center;padding:0 8px}.logo{display:none}nav{flex-direction:row}nav button::after{display:none}main{margin:0;padding:16px 14px 96px}}
@@ -58,6 +81,17 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
 </style>
 </head>
 <body>
+<div id="login"><form class="box" id="fLogin">
+  <div class="lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
+  <h2 id="lgT">Bem-vindo de volta</h2><p id="lgS">Entre com seu usuário e senha</p>
+  <input id="lgNome" placeholder="Seu nome completo" class="hide">
+  <input id="lgU" placeholder="Usuário" autocomplete="username" required>
+  <input id="lgP" type="password" placeholder="Senha" autocomplete="current-password" required>
+  <input id="lgP2" type="password" placeholder="Confirme a senha" class="hide">
+  <div class="err" id="lgE"></div>
+  <button class="b" id="lgB">Entrar</button>
+  <p style="margin-top:22px;font-size:12px">✝ Anuncia Church · Gestão</p>
+</form></div>
 <aside class="side">
   <div class="logo">✝</div>
   <nav id="nav">
@@ -68,9 +102,10 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
     <button data-t="relatorios" title="Relatórios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></button>
     <button data-t="config" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
+  <button class="out x" title="Sair" onclick="sair()" style="color:#8d9bc4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
 </aside>
 <main>
-<div class="top"><div><small id="saud">Bem-vindo</small><h1 id="titulo">Anuncia Church</h1></div><div class="av">AC</div></div>
+<div class="top"><div><small id="saud">Bem-vindo</small><h1 id="titulo">Anuncia Church</h1></div><div style="display:flex;align-items:center;gap:10px"><div style="text-align:right;font-size:13px"><b id="uNome"></b><br><small id="uPerf" style="color:var(--mut)"></small></div><div class="av" id="uIni">AC</div></div></div>
 
 
 <!-- PAINEL -->
@@ -84,6 +119,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
     <button onclick="ir('financeiro','S')"><i style="background:#fdecec;color:var(--bad)">↑</i>Saída</button>
     <button onclick="ir('membros')"><i style="background:var(--pri2);color:var(--pri)">+</i>Membro</button>
    </div>
+   <div class="card"><h3>Contas vencendo (7 dias)</h3><div id="dashVenc"></div></div>
    <div class="card"><h3>Membros ativos <span class="tag" id="kMem" style="float:right"></span></h3><h3 style="margin-top:14px">Aniversariantes do mês</h3><div id="aniv"></div></div>
   </div>
   <div>
@@ -95,25 +131,79 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
 
 <!-- FINANCEIRO -->
 <section id="financeiro" class="hide">
+ <div class="sub" id="subF">
+  <button data-s="fl" class="on">Lançamentos</button><button data-s="fc">Contas e caixas</button><button data-s="fp">A pagar / receber</button><button data-s="fo">Orçamento</button><button data-s="fd">DRE</button><button data-s="ff">Prestação de contas</button>
+ </div>
+ <div id="fl">
   <div class="card"><h2>Novo lançamento</h2>
   <form class="row" id="fLanc">
     <div><label>Data</label><input type="date" name="data" required></div>
     <div><label>Tipo</label><select name="tipo"><option value="E">Entrada</option><option value="S">Saída</option></select></div>
     <div><label>Categoria</label><select name="cat" id="selCat"></select></div>
     <div><label>Valor (R$)</label><input type="number" step="0.01" min="0" name="valor" required></div>
+    <div><label>Conta / caixa</label><select name="conta" class="selConta"></select></div>
     <div><label>Membro (opcional)</label><select name="membro" id="selMem"></select></div>
-    <div><label>Forma</label><select name="forma"><option>PIX</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option></select></div>
+    <div><label>Forma</label><select name="forma"><option>PIX</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option><option>Boleto</option><option>Cheque</option></select></div>
+    <div><label>Nº documento / NF</label><input name="doc"></div>
     <div style="grid-column:span 2"><label>Descrição</label><input name="desc"></div>
     <div><button class="b">Lançar</button></div>
   </form></div>
   <div class="card">
-    <div class="tools"><input type="month" id="fMes" style="max-width:180px"><select id="fTipo" style="max-width:160px"><option value="">Todos</option><option value="E">Entradas</option><option value="S">Saídas</option></select><input id="fBusca" placeholder="Buscar..." style="max-width:220px"></div>
+    <div class="tools"><input type="month" id="fMes" style="max-width:180px"><select id="fTipo" style="max-width:150px"><option value="">Todos</option><option value="E">Entradas</option><option value="S">Saídas</option></select><select id="fConta" class="selConta" style="max-width:190px"></select><input id="fBusca" placeholder="Buscar..." style="max-width:220px"></div>
     <table id="tLanc"></table>
   </div>
+ </div>
+ <div id="fc" class="hide">
+  <div class="k2" id="kContas"></div>
+  <div class="grid">
+   <div class="card"><h3>Nova conta / caixa</h3><form class="row" id="fConta2">
+    <div><label>Nome</label><input name="nome" placeholder="Ex.: Banco do Brasil" required></div>
+    <div><label>Tipo</label><select name="tipo"><option>Banco</option><option>Caixa (dinheiro)</option><option>Poupança/Aplicação</option><option>Fundo específico</option></select></div>
+    <div><label>Saldo inicial (R$)</label><input name="ini" type="number" step="0.01" value="0"></div>
+    <div><button class="b">Adicionar</button></div></form></div>
+   <div class="card"><h3>Transferência entre contas</h3><form class="row" id="fTrf">
+    <div><label>De</label><select name="de" class="selConta"></select></div><div><label>Para</label><select name="para" class="selConta"></select></div>
+    <div><label>Valor</label><input name="valor" type="number" step="0.01" min="0" required></div><div><label>Data</label><input name="data" type="date" required></div>
+    <div><button class="b">Transferir</button></div></form>
+    <p class="note">Ex.: depósito do dinheiro das ofertas no banco. Transferências não entram na DRE.</p></div>
+  </div>
+ </div>
+ <div id="fp" class="hide">
+  <div class="card"><h2>Agendar conta a pagar / receber</h2>
+  <form class="row" id="fProg">
+   <div><label>Tipo</label><select name="tipo"><option value="S">A pagar</option><option value="E">A receber</option></select></div>
+   <div style="grid-column:span 2"><label>Descrição</label><input name="desc" required placeholder="Ex.: Aluguel do templo"></div>
+   <div><label>Categoria</label><select name="cat" id="selCatP"></select></div>
+   <div><label>Valor</label><input name="valor" type="number" step="0.01" min="0" required></div>
+   <div><label>Vencimento</label><input name="venc" type="date" required></div>
+   <div><label>Repetir (meses)</label><input name="rep" type="number" min="1" value="1"></div>
+   <div><button class="b">Agendar</button></div>
+  </form></div>
+  <div class="k2" id="kProg"></div>
+  <div class="card"><div class="tools"><select id="pFiltro" style="max-width:200px"><option value="ab">Em aberto</option><option value="pg">Pagas/recebidas</option><option value="">Todas</option></select></div><table id="tProg"></table></div>
+ </div>
+ <div id="fo" class="hide">
+  <div class="card"><h2>Orçamento mensal</h2>
+   <div class="tools"><label style="margin:0">Mês de comparação <input type="month" id="oMes" style="width:180px"></label><button class="b" onclick="salvarOrc()">Salvar orçamento</button></div>
+   <table id="tOrc"></table></div>
+ </div>
+ <div id="fd" class="hide">
+  <div class="card"><div class="tools noprint"><label style="margin:0">De <input type="date" id="dDe"></label><label style="margin:0">Até <input type="date" id="dAte"></label><button class="b s" onclick="imprimir('#fd')">Imprimir / PDF</button></div>
+   <h2>DRE — Demonstração do Resultado do Exercício</h2><p class="note" id="dPer"></p><table class="dre" id="tDre"></table>
+   <p class="note">Classificação das categorias em grupos editável em Configurações → Grupos da DRE.</p></div>
+ </div>
+ <div id="ff" class="hide">
+  <div class="card"><div class="tools noprint"><input type="month" id="pcMes" style="max-width:180px"><button class="b s" onclick="imprimir('#ff')">Imprimir / PDF</button></div>
+   <div id="pcBox"></div></div>
+ </div>
 </section>
 
 <!-- MEMBROS -->
 <section id="membros" class="hide">
+ <div class="sub" id="subM"><button data-s="ml" class="on">Cadastro e lista</button><button data-s="mh">Hierarquia</button><button data-s="mm">Ministérios</button></div>
+ <div id="mh" class="hide"><div class="card"><h2>Hierarquia da Anuncia Church</h2><div class="org" id="org"></div></div><div class="card"><h3>Árvore de liderança (discipulado)</h3><div id="arv"></div></div></div>
+ <div id="mm" class="hide"><div class="grid" id="mins"></div></div>
+ <div id="ml">
   <div class="card"><h2>Cadastro de membro</h2>
   <form class="row" id="fMem">
     <input type="hidden" name="id">
@@ -123,8 +213,9 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
     <div><label>Nascimento</label><input type="date" name="nasc"></div>
     <div><label>Batismo</label><input type="date" name="batismo"></div>
     <div><label>CPF</label><input name="cpf"></div>
-    <div><label>Função</label><select name="funcao"><option>Membro</option><option>Congregado</option><option>Diácono(isa)</option><option>Presbítero</option><option>Pastor(a)</option><option>Líder de ministério</option><option>Obreiro(a)</option></select></div>
-    <div><label>Ministério</label><input name="min" placeholder="Louvor, Kids..."></div>
+    <div><label>Função</label><select name="funcao"><option>Membro</option><option>Congregado</option><option>Pastor(a) presidente</option><option>Pastor(a)</option><option>Evangelista</option><option>Missionário(a)</option><option>Presbítero</option><option>Diácono(isa)</option><option>Líder de ministério</option><option>Obreiro(a)</option></select></div>
+    <div><label>Ministério</label><input name="min" placeholder="Louvor, Kids..." list="lMin"><datalist id="lMin"></datalist></div>
+    <div><label>Líder / discipulador</label><select name="lider" id="selLider"></select></div>
     <div><label>Status</label><select name="status"><option>Ativo</option><option>Inativo</option><option>Transferido</option></select></div>
     <div style="grid-column:span 2"><label>Endereço</label><input name="end"></div>
     <div><label>RG</label><input name="rg"></div>
@@ -137,6 +228,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
     <div class="tools"><input id="mBusca" placeholder="Buscar membro..." style="max-width:260px"></div>
     <table id="tMem"></table>
   </div>
+ </div>
 </section>
 
 <!-- IMPOSTOS -->
@@ -196,6 +288,15 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
       <div><label>Saídas (uma por linha)</label><textarea id="cfS" rows="7"></textarea></div>
     </div>
   </div>
+  <div class="card" id="cfgUsers"><h2>Usuários e acesso</h2>
+   <form class="row" id="fUser">
+    <div><label>Nome</label><input name="nome" required></div><div><label>Usuário</label><input name="u" required></div>
+    <div><label>Senha</label><input name="p" type="password" required></div>
+    <div><label>Perfil</label><select name="perfil"><option value="admin">Administrador (tudo)</option><option value="pastor">Pastor (consulta tudo)</option><option value="tesoureiro">Tesoureiro (finanças)</option><option value="secretaria">Secretaria (membros)</option></select></div>
+    <div><button class="b">Adicionar usuário</button></div></form>
+   <table id="tUsers" style="margin-top:12px"></table>
+   <p><button class="b s" onclick="trocarSenha()">Trocar minha senha</button></p></div>
+  <div class="card"><h2>Grupos da DRE</h2><p class="note">Uma linha por categoria: "Categoria = Grupo".</p><textarea id="cfGrp" rows="10"></textarea></div>
   <div class="card"><h2>Dados da igreja (carteirinha e certidão)</h2>
     <div class="grid">
       <div><label>Nome</label><input id="cfNome"></div><div><label>CNPJ</label><input id="cfCnpj"></div>
@@ -238,6 +339,11 @@ const DEF={lanc:[],mem:[],cfg:{
 const IGR={nome:'Anuncia Church',cnpj:'',end:'',cid:'',pas:'',sec:'',val:2};
 let D=JSON.parse(localStorage.getItem('anuncia')||'null')||structuredClone(DEF);
 D.cfg.igr=Object.assign({},IGR,D.cfg.igr);D.seq=D.seq||0;
+D.contas=D.contas||[{id:'bc',nome:'Conta bancária',tipo:'Banco',ini:0},{id:'cx',nome:'Caixa (dinheiro)',tipo:'Caixa (dinheiro)',ini:0}];
+D.lanc.forEach(l=>l.conta=l.conta||'bc');D.prog=D.prog||[];D.orc=D.orc||{};D.users=D.users||[];
+const GRP0={'Dízimo':'Receitas eclesiásticas','Oferta':'Receitas eclesiásticas','Oferta missionária':'Receitas eclesiásticas','Campanha':'Receitas eclesiásticas','Eventos':'Outras receitas','Doações':'Receitas eclesiásticas','Outras entradas':'Outras receitas',
+ 'Salários':'Despesas com pessoal','Prebenda pastoral':'Despesas com pessoal','Encargos (INSS/FGTS)':'Despesas com pessoal','Aluguel':'Despesas administrativas','Energia':'Despesas administrativas','Água':'Despesas administrativas','Internet/Telefone':'Despesas administrativas','Manutenção':'Despesas administrativas','Material/Equipamentos':'Despesas administrativas','Missões':'Despesas ministeriais','Ação social':'Despesas ministeriais','Impostos e taxas':'Despesas tributárias','Outras saídas':'Outras despesas'};
+D.cfg.grp=Object.assign({},GRP0,D.cfg.grp);
 const save=()=>{localStorage.setItem('anuncia',JSON.stringify(D));render()};
 
 // ---------- cálculos ----------
@@ -281,16 +387,54 @@ const hoje=new Date().toISOString().slice(0,10),mesAtual=hoje.slice(0,7);
 $('#fLanc').data.value=hoje;$('#fMes').value=mesAtual;$('#rAno').value=hoje.slice(0,4);
 $('#fLanc').tipo.onchange=fillCats;
 function fillCats(){$('#selCat').innerHTML=(($('#fLanc').tipo.value==='E')?D.cfg.catE:D.cfg.catS).map(c=>`<option>${c}</option>`).join('')}
-$('#fLanc').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.id=uid();f.valor=+f.valor;D.lanc.push(f);e.target.valor.value='';e.target.desc.value='';save()};
+$('#fLanc').onsubmit=e=>{e.preventDefault();if(!pode('fin'))return alert('Seu perfil não pode lançar.');const f=Object.fromEntries(new FormData(e.target));f.id=uid();f.valor=+f.valor;D.lanc.push(f);e.target.valor.value='';e.target.desc.value='';save()};
 const nomeMem=id=>(D.mem.find(m=>m.id===id)||{}).nome||'';
-function delLanc(id){if(confirm('Excluir lançamento?')){D.lanc=D.lanc.filter(l=>l.id!==id);save()}}
-function tabelaLanc(lst,del){return`<tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Membro</th><th>Forma</th><th class="n">Valor</th>${del?'<th></th>':''}</tr>`+
- lst.map(l=>`<tr><td>${dBR(l.data)}</td><td><span class="tag">${l.cat}</span></td><td>${esc(l.desc)}</td><td>${esc(nomeMem(l.membro))}</td><td>${l.forma||''}</td><td class="n ${l.tipo==='E'?'pos':'neg'}">${R(l.tipo==='E'?l.valor:-l.valor)}</td>${del?`<td><button class="x" onclick="delLanc('${l.id}')">✕</button></td>`:''}</tr>`).join('')}
+function delLanc(id){if(confirm('Excluir lançamento?')){const l=D.lanc.find(x=>x.id===id);D.lanc=D.lanc.filter(x=>x.id!==id&&!(l.trf&&x.trf===l.trf));D.prog.forEach(p=>{if(p.lanc===id){p.pago=false;p.lanc=null}});save()}}
+// ---------- tesouraria ----------
+const subs=(sel)=>$(sel).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(sel).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));[...$(sel).querySelectorAll('button')].forEach(x=>$('#'+x.dataset.s).classList.toggle('hide',x!==b));render()};
+subs('#subF');subs('#subM');
+$('#fConta2').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.id=uid();f.ini=+f.ini||0;D.contas.push(f);e.target.reset();save()};
+function saldoConta(id,ate){return D.contas.find(c=>c.id===id).ini+D.lanc.filter(l=>l.conta===id&&(!ate||l.data<=ate)).reduce((a,l)=>a+(l.tipo==='E'?l.valor:-l.valor),0)}
+function delConta(id){if(D.lanc.some(l=>l.conta===id))return alert('Essa conta tem lançamentos. Exclua ou mova os lançamentos antes.');if(confirm('Excluir conta?')){D.contas=D.contas.filter(c=>c.id!==id);save()}}
+$('#fTrf').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.de===f.para)return alert('Escolha contas diferentes');const t=uid(),v=+f.valor;
+ D.lanc.push({id:uid(),data:f.data,tipo:'S',cat:'Transferência',valor:v,conta:f.de,trf:t,desc:'Transferência para '+nomeConta(f.para),forma:'Transferência'},{id:uid(),data:f.data,tipo:'E',cat:'Transferência',valor:v,conta:f.para,trf:t,desc:'Transferência de '+nomeConta(f.de),forma:'Transferência'});e.target.valor.value='';save()};
+$('#fProg').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),n=Math.max(1,+f.rep||1);
+ for(let i=0;i<n;i++){const d=new Date(f.venc+'T12:00');d.setMonth(d.getMonth()+i);D.prog.push({id:uid(),tipo:f.tipo,desc:f.desc+(n>1?` (${i+1}/${n})`:''),cat:f.cat,valor:+f.valor,venc:d.toISOString().slice(0,10),pago:false})}
+ e.target.reset();e.target.rep.value=1;save()};
+$('#fProg').tipo.onchange=()=>render();
+function baixar(id){const p=D.prog.find(x=>x.id===id),conta=D.contas.length>1?prompt('Conta usada:\n'+D.contas.map((c,i)=>`${i+1} - ${c.nome}`).join('\n'),'1'):'1';if(conta===null)return;
+ const c=D.contas[(+conta||1)-1]||D.contas[0],l={id:uid(),data:hoje,tipo:p.tipo,cat:p.cat,valor:p.valor,conta:c.id,desc:p.desc,forma:'PIX'};D.lanc.push(l);p.pago=true;p.lanc=l.id;p.dtPg=hoje;save()}
+function delProg(id){if(confirm('Excluir agendamento?')){D.prog=D.prog.filter(p=>p.id!==id);save()}}
+function salvarOrc(){document.querySelectorAll('#tOrc input').forEach(i=>{const v=+i.value;if(v)D.orc[i.dataset.c]=v;else delete D.orc[i.dataset.c]});save();alert('Orçamento salvo!')}
+const grupo=(c,t)=>D.cfg.grp[c]||(t==='E'?'Outras receitas':'Outras despesas');
+function dre(de,ate){const L=D.lanc.filter(l=>!l.trf&&l.data>=de&&l.data<=ate),G={E:{},S:{}};
+ L.forEach(l=>{const g=grupo(l.cat,l.tipo);(G[l.tipo][g]=G[l.tipo][g]||{});G[l.tipo][g][l.cat]=(G[l.tipo][g][l.cat]||0)+l.valor});
+ const rec=soma(L,'E'),des=soma(L,'S'),pc=v=>rec?(v/rec*100).toFixed(1)+'%':'—';
+ const bloco=(t,sinal)=>Object.entries(G[t]).map(([g,cs])=>{const tg=Object.values(cs).reduce((a,b)=>a+b,0);return`<tr class="g"><td>${sinal} ${esc(g)}</td><td class="n">${R(tg)}</td><td class="n">${pc(tg)}</td></tr>`+Object.entries(cs).sort((a,b)=>b[1]-a[1]).map(([c,v])=>`<tr class="i"><td>${esc(c)}</td><td class="n">${R(v)}</td><td class="n">${pc(v)}</td></tr>`).join('')}).join('');
+ return`<tr><th>Descrição</th><th class="n">Valor</th><th class="n">AV %</th></tr><tr class="g"><td>RECEITA BRUTA</td><td class="n">${R(rec)}</td><td class="n">100%</td></tr>${bloco('E','(+)')}
+ <tr class="g"><td>(−) TOTAL DE DESPESAS</td><td class="n neg">${R(des)}</td><td class="n">${pc(des)}</td></tr>${bloco('S','(−)')}
+ <tr class="t"><td>(=) ${rec-des>=0?'SUPERÁVIT':'DÉFICIT'} DO PERÍODO</td><td class="n ${rec-des>=0?'pos':'neg'}">${R(rec-des)}</td><td class="n">${pc(rec-des)}</td></tr>`}
+function imprimir(sel){const w=open('','_blank');w.document.write(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Anuncia Church</title><style>${document.querySelector('style').textContent}body{background:#fff}.noprint{display:none}.card{box-shadow:none}</style></head><body style="padding:20px"><h2>✝ ${esc(D.cfg.igr.nome)}</h2>${$(sel).innerHTML}<script>setTimeout(()=>print(),300)<\/script></body></html>`);w.document.close()}
+function extenso(v){const u=['','um','dois','três','quatro','cinco','seis','sete','oito','nove','dez','onze','doze','treze','quatorze','quinze','dezesseis','dezessete','dezoito','dezenove'],d=['','','vinte','trinta','quarenta','cinquenta','sessenta','setenta','oitenta','noventa'],c=['','cento','duzentos','trezentos','quatrocentos','quinhentos','seiscentos','setecentos','oitocentos','novecentos'];
+ const ate999=n=>{if(n===100)return'cem';const r=[];if(n>=100){r.push(c[Math.floor(n/100)]);n%=100}if(n>=20){r.push(d[Math.floor(n/10)]);n%=10}if(n>0)r.push(u[n]);return r.join(' e ')};
+ const int=Math.floor(v),cent=Math.round((v-int)*100);let t='';const mi=Math.floor(int/1e6),mil=Math.floor(int%1e6/1000),r=int%1000;
+ const p=[];if(mi)p.push(ate999(mi)+(mi>1?' milhões':' milhão'));if(mil)p.push(mil===1?'mil':ate999(mil)+' mil');if(r)p.push(ate999(r));t=p.join(r&&r<=100||r%100===0&&r?' e ':', ').replace(/, ([^,]*)$/,' e $1');
+ if(int)t+=int===1?' real':(int%1e6===0?' de reais':' reais');if(cent)t+=(int?' e ':'')+ate999(cent)+(cent>1?' centavos':' centavo');return t||'zero real'}
+function recibo(id){const l=D.lanc.find(x=>x.id===id),g=D.cfg.igr,m=D.mem.find(x=>x.id===l.membro);
+ janela('Recibo',`.r{max-width:180mm;margin:auto;border:2px solid #0e1b3d;border-radius:4mm;padding:10mm;font-size:12pt;line-height:1.8}.r h1{margin:0;font-size:18pt;color:#0e1b3d;display:flex;justify-content:space-between}.r .v{background:#e8eeff;padding:2mm 4mm;border-radius:2mm;font-size:14pt}.as{margin:18mm auto 0;width:80mm;border-top:1px solid #333;text-align:center;font-size:10pt}`,
+ `<div class="r"><h1><span>RECIBO</span><span class="v">${R(l.valor)}</span></h1><div style="color:#555;font-size:10pt">✝ ${esc(g.nome)} ${g.cnpj?'· CNPJ '+esc(g.cnpj):''} ${esc(g.end)} ${esc(g.cid)}</div><hr>
+ Recebemos de <b>${esc(m?m.nome:'____________________________')}</b>${m&&m.cpf?', CPF '+esc(m.cpf):''}, a importância de <b>${R(l.valor)}</b> (${extenso(l.valor)}), referente a <b>${esc(l.cat)}</b>${l.desc?' — '+esc(l.desc):''}, recebida via ${esc(l.forma||'')} em ${dBR(l.data)}.<br>
+ <small>Doação a entidade religiosa, nos termos do art. 150, VI, "b" da Constituição Federal. Nº ${l.id.toUpperCase()}</small>
+ <p style="text-align:right">${esc(g.cid)}${g.cid?', ':''}${new Date(l.data+'T12:00').toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'})}.</p><div class="as">Tesouraria — ${esc(g.nome)}</div></div>`)}
+const nomeConta=id=>(D.contas.find(c=>c.id===id)||{}).nome||'';
+function tabelaLanc(lst,del){return`<tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>${del?'Conta':'Membro'}</th><th>${del?'Membro':'Forma'}</th><th class="n">Valor</th>${del?'<th></th>':''}</tr>`+
+ lst.map(l=>`<tr><td>${dBR(l.data)}</td><td><span class="tag">${l.cat}</span></td><td>${esc(l.desc)}</td>${del?`<td>${esc(nomeConta(l.conta))}</td><td>${esc(nomeMem(l.membro))}</td>`:`<td>${esc(nomeMem(l.membro))}</td><td>${l.forma||''}</td>`}<td class="n ${l.tipo==='E'?'pos':'neg'}">${R(l.tipo==='E'?l.valor:-l.valor)}</td>${del?`<td style="white-space:nowrap">${l.tipo==='E'&&!l.trf?`<button class="x" style="color:var(--pri)" onclick="recibo('${l.id}')">recibo</button>`:''}${pode('fin')?`<button class="x" onclick="delLanc('${l.id}')">✕</button>`:''}</td>`:''}</tr>`).join('')}
 const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-['#fMes','#fTipo','#fBusca'].forEach(s=>$(s).oninput=render);
+['#fMes','#fTipo','#fBusca','#fConta','#pFiltro','#oMes','#dDe','#dAte','#pcMes'].forEach(s=>$(s).oninput=render);
+$('#oMes').value=mesAtual;$('#pcMes').value=mesAtual;$('#dDe').value=hoje.slice(0,4)+'-01-01';$('#dAte').value=hoje.slice(0,4)+'-12-31';$('#fTrf').data.value=hoje;
 
 // ---------- membros ----------
-$('#fMem').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.id){Object.assign(D.mem.find(m=>m.id===f.id),f)}else{f.id=uid();f.mat=++D.seq;D.mem.push(f)}e.target.reset();e.target.id.value='';save()};
+$('#fMem').onsubmit=e=>{e.preventDefault();if(!pode('mem'))return;const f=Object.fromEntries(new FormData(e.target));if(f.id){Object.assign(D.mem.find(m=>m.id===f.id),f)}else{f.id=uid();f.mat=++D.seq;D.mem.push(f)}e.target.reset();e.target.id.value='';save()};
 $('#fMem').onreset=()=>setTimeout(()=>{$('#fMem').id.value='';$('#fMem').foto.value=''});
 $('#mFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,360/img.height);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);$('#fMem').foto.value=c.toDataURL('image/jpeg',.82)};img.src=URL.createObjectURL(f)};
 const matr=m=>String(m.mat||0).padStart(5,'0');
@@ -315,10 +459,41 @@ function certidao(id){const m=D.mem.find(x=>x.id===id),g=D.cfg.igr,hj=new Date()
  é membro ${m.status==='Ativo'?'ativo e em plena comunhão':'('+esc(m.status)+')'} desta igreja${m.desde?', desde '+dBR(m.desde):''}${m.batismo?', tendo sido batizado(a) em '+dBR(m.batismo):''},
  exercendo a função de <b>${esc(m.funcao)}</b>${m.min?' no ministério '+esc(m.min):''}, registrado(a) sob a matrícula nº <b>${matr(m)}</b>.<br><br>Por ser expressão da verdade, firmamos a presente certidão.</div>
  <p>${esc(g.cid)||''}${g.cid?', ':''}${hj}.</p><div class="as"><div>${esc(g.pas)?esc(g.pas)+'<br>':''}Pastor presidente</div><div>${esc(g.sec)?esc(g.sec)+'<br>':''}Secretaria</div></div></div>`)}
-function editMem(id){const m=D.mem.find(x=>x.id===id),f=$('#fMem');f.reset();for(const k in m)if(f[k]&&f[k].type!=='file')f[k].value=m[k];scrollTo(0,0)}
+function editMem(id){$('#subM [data-s=ml]').click();const m=D.mem.find(x=>x.id===id),f=$('#fMem');f.reset();for(const k in m)if(f[k]&&f[k].type!=='file')f[k].value=m[k];scrollTo(0,0)}
 function delMem(id){if(confirm('Excluir membro?')){D.mem=D.mem.filter(m=>m.id!==id);save()}}
 $('#mBusca').oninput=render;
 const idade=n=>n?Math.floor((Date.now()-new Date(n))/3.15576e10):'';
+
+// ---------- hierarquia ----------
+const NIV=['Pastor(a) presidente','Pastor(a)','Evangelista','Missionário(a)','Presbítero','Diácono(isa)','Líder de ministério','Obreiro(a)','Membro','Congregado'];
+const ini2=n=>(n||'?').split(' ').filter(Boolean).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+const chip=m=>`<div class="pc" onclick="ir('membros');editMem('${m.id}')">${m.foto?`<img src="${m.foto}">`:`<span class="ini">${ini2(m.nome)}</span>`}<div><b>${esc(m.nome)}</b><small>${esc(m.funcao)}${m.min?' · '+esc(m.min):''}</small></div></div>`;
+function hierarquia(){const A=D.mem.filter(m=>m.status==='Ativo');
+ $('#org').innerHTML=NIV.map(n=>{const g=A.filter(m=>m.funcao===n);if(!g.length)return'';return`<div class="lvl"><h4>${n} (${g.length})</h4>${n==='Membro'||n==='Congregado'?`<div class="pc">${g.length} pessoa(s)</div>`:g.map(chip).join('')}</div>`}).join('')||'<p class="note">Cadastre membros com suas funções para ver a hierarquia.</p>';
+ const filhos=id=>A.filter(m=>m.lider===id&&m.id!==id),raiz=A.filter(m=>!m.lider||!A.some(x=>x.id===m.lider)).filter(m=>filhos(m.id).length).sort((a,b)=>NIV.indexOf(a.funcao)-NIV.indexOf(b.funcao));
+ const vis=new Set(),arv=m=>{if(vis.has(m.id))return'';vis.add(m.id);const f=filhos(m.id);return`<li>${chip(m)}${f.length?`<ul>${f.map(arv).join('')}</ul>`:''}</li>`};
+ $('#arv').innerHTML=raiz.length?`<ul style="list-style:none;padding:0" class="tree">${raiz.map(arv).join('')}</ul>`:'<p class="note">Defina o campo "Líder / discipulador" no cadastro para montar a árvore.</p>';
+ const M={};A.forEach(m=>(m.min||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>(M[x]=M[x]||[]).push(m)));
+ $('#lMin').innerHTML=Object.keys(M).map(x=>`<option>${esc(x)}</option>`).join('');
+ $('#mins').innerHTML=Object.entries(M).sort().map(([k,v])=>{const l=v.filter(m=>NIV.indexOf(m.funcao)<NIV.indexOf('Obreiro(a)'));return`<div class="card"><h3>${esc(k)} <span class="tag" style="float:right">${v.length}</span></h3><p class="note">Liderança</p>${l.map(chip).join('')||'<p class="note">Sem líder definido</p>'}<p class="note" style="margin-top:12px">Integrantes</p>${v.filter(m=>!l.includes(m)).map(m=>esc(m.nome)).join(', ')||'—'}</div>`}).join('')||'<div class="card note">Nenhum ministério cadastrado. Preencha o campo "Ministério" (separe vários por vírgula).</div>';
+ const sl=$('#selLider'),v=sl.value;sl.innerHTML='<option value="">—</option>'+A.filter(m=>NIV.indexOf(m.funcao)<NIV.indexOf('Membro')).sort((a,b)=>NIV.indexOf(a.funcao)-NIV.indexOf(b.funcao)).map(m=>`<option value="${m.id}">${esc(m.nome)} (${esc(m.funcao)})</option>`).join('');sl.value=v}
+// ---------- login / usuários ----------
+const PERF={admin:{n:'Administrador',t:['painel','financeiro','membros','impostos','relatorios','config'],fin:1,mem:1},pastor:{n:'Pastor',t:['painel','financeiro','membros','impostos','relatorios'],fin:0,mem:0},tesoureiro:{n:'Tesoureiro',t:['painel','financeiro','impostos','relatorios'],fin:1,mem:0},secretaria:{n:'Secretaria',t:['membros'],fin:0,mem:1}};
+let U=null;const pode=k=>U&&PERF[U.perfil][k];
+async function hash(t){t='anuncia::'+t;if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return'f'+h}
+function telaLogin(){const novo=!D.users.length;$('#login').classList.remove('hide');$('#lgNome').classList.toggle('hide',!novo);$('#lgP2').classList.toggle('hide',!novo);
+ $('#lgT').textContent=novo?'Primeiro acesso':'Bem-vindo de volta';$('#lgS').textContent=novo?'Crie o usuário administrador':'Entre com seu usuário e senha';$('#lgB').textContent=novo?'Criar e entrar':'Entrar';$('#lgP').value='';$('#lgE').textContent=''}
+$('#fLogin').onsubmit=async e=>{e.preventDefault();const u=$('#lgU').value.trim().toLowerCase(),h=await hash($('#lgP').value);
+ if(!D.users.length){if($('#lgP').value.length<4)return $('#lgE').textContent='Senha com pelo menos 4 caracteres';if($('#lgP').value!==$('#lgP2').value)return $('#lgE').textContent='As senhas não conferem';D.users.push({u,nome:$('#lgNome').value||u,h,perfil:'admin'});localStorage.setItem('anuncia',JSON.stringify(D))}
+ const x=D.users.find(y=>y.u===u&&y.h===h);if(!x)return $('#lgE').textContent='Usuário ou senha incorretos';entrar(x)};
+function entrar(x){U=x;sessionStorage.setItem('anuncia_u',x.u);$('#login').classList.add('hide');const P=PERF[x.perfil];
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('hide',!P.t.includes(b.dataset.t)));$('#uNome').textContent=x.nome;$('#uPerf').textContent=P.n;$('#uIni').textContent=ini2(x.nome);
+ $('#cfgUsers').classList.toggle('hide',x.perfil!=='admin');$('#fLanc').classList.toggle('hide',!P.fin);$('#fMem').closest('.card').classList.toggle('hide',!P.mem);
+ $(`nav [data-t=${P.t[0]}]`).click()}
+function sair(){sessionStorage.removeItem('anuncia_u');U=null;telaLogin()}
+$('#fUser').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.u=f.u.trim().toLowerCase();if(D.users.some(x=>x.u===f.u))return alert('Usuário já existe');f.h=await hash(f.p);delete f.p;D.users.push(f);e.target.reset();save()};
+function delUser(u){if(u===U.u)return alert('Você não pode excluir a si mesmo.');if(confirm('Excluir usuário?')){D.users=D.users.filter(x=>x.u!==u);save()}}
+async function trocarSenha(){const a=prompt('Senha atual:');if(a===null)return;if(await hash(a)!==U.h)return alert('Senha atual incorreta');const n=prompt('Nova senha (mín. 4):');if(!n||n.length<4)return;U.h=await hash(n);save();alert('Senha alterada!')}
 
 // ---------- gráficos simples ----------
 const CORES=['#2f5bea','#22c3a6','#f5b83d','#8b5cf6','#ef6b6b','#38bdf8','#64748b','#f472b6'];
@@ -327,25 +502,52 @@ function barras(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),tot=e.re
  return`<div class="donut"><svg viewBox="0 0 120 120"><g transform="rotate(-90 60 60)">${arcs}</g><text x="60" y="58" text-anchor="middle" font-size="9" fill="#8a93a6">Total</text><text x="60" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#121826">${R(tot).replace('R$','').trim()}</text></svg>
  <div class="leg">${e.map(([k,v],i)=>`<div><span><i style="background:${CORES[i%8]}"></i>${esc(k)}</span><b>${R(v)} <small style="color:var(--mut);font-weight:400">${Math.round(v/tot*100)}%</small></b></div>`).join('')}</div></div>`}
 function barras_old(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="bar"><span>${k}</span><div style="width:${v/mx*55}%"></div><b>${R(v)}</b></div>`).join(''):'<p class="note">Sem dados.</p>'}
-const soma=(l,t)=>l.filter(x=>x.tipo===t).reduce((a,b)=>a+b.valor,0);
-const porCat=(l,t)=>l.filter(x=>x.tipo===t).reduce((o,x)=>(o[x.cat]=(o[x.cat]||0)+x.valor,o),{});
+const soma=(l,t)=>l.filter(x=>x.tipo===t&&!x.trf).reduce((a,b)=>a+b.valor,0);
+const porCat=(l,t)=>l.filter(x=>x.tipo===t&&!x.trf).reduce((o,x)=>(o[x.cat]=(o[x.cat]||0)+x.valor,o),{});
 
 // ---------- render ----------
 function render(){
  fillCats();$('#selMem').innerHTML='<option value="">—</option>'+D.mem.filter(m=>m.status!=='Inativo').sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<option value="${m.id}">${esc(m.nome)}</option>`).join('');
  const L=[...D.lanc].sort((a,b)=>b.data.localeCompare(a.data)),mes=L.filter(l=>l.data.startsWith(mesAtual));
- const saldo=soma(L,'E')-soma(L,'S');$('#kSaldo').textContent=R(saldo);$('#kSaldo').className='v '+(saldo<0?'neg':'');
+ const saldo=D.contas.reduce((a,c)=>a+saldoConta(c.id),0);$('#kSaldo').textContent=R(saldo);$('#kSaldo').className='v '+(saldo<0?'neg':'');
  $('#kEnt').textContent=R(soma(mes,'E'));$('#kSai').textContent=R(soma(mes,'S'));$('#kMem').textContent=D.mem.filter(m=>m.status==='Ativo').length;
  $('#gEnt').innerHTML=barras(porCat(mes,'E'));$('#ult').innerHTML=tabelaLanc(L.slice(0,8));
  const mm=hoje.slice(5,7),an=D.mem.filter(m=>m.nasc&&m.nasc.slice(5,7)===mm).sort((a,b)=>a.nasc.slice(8).localeCompare(b.nasc.slice(8)));
  $('#aniv').innerHTML=an.length?an.map(m=>`<div class="bar"><span>${m.nasc.slice(8)}/${mm}</span>${esc(m.nome)}</div>`).join(''):'<p class="note">Nenhum.</p>';
  // financeiro
  const fm=$('#fMes').value,ft=$('#fTipo').value,fb=$('#fBusca').value.toLowerCase();
- const fl=L.filter(l=>(!fm||l.data.startsWith(fm))&&(!ft||l.tipo===ft)&&(!fb||(l.desc+l.cat+nomeMem(l.membro)).toLowerCase().includes(fb)));
- $('#tLanc').innerHTML=tabelaLanc(fl,1)+`<tr><td colspan="5"><b>Entradas ${R(soma(fl,'E'))} · Saídas ${R(soma(fl,'S'))}</b></td><td class="n"><b>${R(soma(fl,'E')-soma(fl,'S'))}</b></td><td></td></tr>`;
+ const fc=$('#fConta').value,fl=L.filter(l=>(!fm||l.data.startsWith(fm))&&(!ft||l.tipo===ft)&&(!fc||l.conta===fc)&&(!fb||(l.desc+l.cat+nomeMem(l.membro)).toLowerCase().includes(fb)));
+ $('#tLanc').innerHTML=tabelaLanc(fl,1)+`<tr><td colspan="5"><b>Entradas ${R(soma(fl,'E'))} · Saídas ${R(soma(fl,'S'))}</b> <small class="note">(sem transferências)</small></td><td class="n"><b>${R(soma(fl,'E')-soma(fl,'S'))}</b></td><td></td></tr>`;
+ // contas
+ const ops=D.contas.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');document.querySelectorAll('.selConta').forEach(x=>{const v=x.value;x.innerHTML=(x.id==='fConta'?'<option value="">Todas as contas</option>':'')+ops;if(v)x.value=v});
+ $('#kContas').innerHTML=D.contas.map(c=>{const v=saldoConta(c.id);return`<div class="card kpi"><div class="l">${esc(c.tipo)} <button class="x" style="float:right" onclick="delConta('${c.id}')">✕</button></div><b>${esc(c.nome)}</b><div class="v ${v<0?'neg':''}">${R(v)}</div></div>`}).join('')+`<div class="card kpi" style="background:var(--navy);color:#fff"><div class="l" style="color:#9fb0dc">Saldo consolidado</div><div class="v">${R(D.contas.reduce((a,c)=>a+saldoConta(c.id),0))}</div></div>`;
+ // a pagar/receber
+ const fp=$('#fProg');$('#selCatP').innerHTML=(fp.tipo.value==='E'?D.cfg.catE:D.cfg.catS).map(c=>`<option>${c}</option>`).join('');
+ const ab=D.prog.filter(p=>!p.pago),venc=ab.filter(p=>p.venc<hoje),pag=ab.filter(p=>p.tipo==='S').reduce((a,p)=>a+p.valor,0),rcb=ab.filter(p=>p.tipo==='E').reduce((a,p)=>a+p.valor,0);
+ $('#kProg').innerHTML=`<div class="card kpi"><div class="l">A pagar (aberto)</div><div class="v neg">${R(pag)}</div></div><div class="card kpi"><div class="l">A receber (aberto)</div><div class="v pos">${R(rcb)}</div></div><div class="card kpi"><div class="l">Vencidas</div><div class="v ${venc.length?'neg':''}">${venc.length}</div></div>`;
+ const pf=$('#pFiltro').value,PL=D.prog.filter(p=>pf==='ab'?!p.pago:pf==='pg'?p.pago:1).sort((a,b)=>a.venc.localeCompare(b.venc));
+ $('#tProg').innerHTML='<tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="n">Valor</th><th></th></tr>'+PL.map(p=>`<tr><td>${dBR(p.venc)}</td><td>${esc(p.desc)}</td><td><span class="tag">${esc(p.cat)}</span></td><td>${p.pago?`<span class="pos">✔ ${p.tipo==='S'?'Paga':'Recebida'} ${dBR(p.dtPg)}</span>`:p.venc<hoje?'<b class="neg">Vencida</b>':'Em aberto'}</td><td class="n ${p.tipo==='E'?'pos':'neg'}">${R(p.valor)}</td><td style="white-space:nowrap">${p.pago?'':`<button class="b" style="padding:6px 12px" onclick="baixar('${p.id}')">${p.tipo==='S'?'Pagar':'Receber'}</button>`} <button class="x" onclick="delProg('${p.id}')">✕</button></td></tr>`).join('');
+ if($('#dashVenc'))$('#dashVenc').innerHTML=ab.filter(p=>p.venc<=new Date(Date.now()+7*864e5).toISOString().slice(0,10)).sort((a,b)=>a.venc.localeCompare(b.venc)).slice(0,5).map(p=>`<div class="bar"><span>${dBR(p.venc)}</span>${esc(p.desc)}<b style="margin-left:auto" class="${p.tipo==='S'?'neg':'pos'}">${R(p.valor)}</b></div>`).join('')||'<p class="note">Nada vencendo nos próximos 7 dias.</p>';
+ // orçamento
+ const om=$('#oMes').value,LM=D.lanc.filter(l=>!l.trf&&l.data.startsWith(om)),pcM=porCat(LM,'S'),pcE=porCat(LM,'E');
+ const linO=(c,real,t)=>{const o=D.orc[t+c]||0,pct=o?real/o*100:0;return`<tr><td>${esc(c)}</td><td style="width:150px"><input data-c="${t+c}" type="number" step="0.01" value="${o||''}" style="margin:0;padding:6px 8px"></td><td class="n">${R(real)}</td><td><div class="prog"><div style="width:${Math.min(100,pct)}%;background:${t==='S'&&pct>100?'var(--bad)':t==='E'?'var(--ok)':'var(--pri)'}"></div></div></td><td class="n ${t==='S'&&pct>100?'neg':''}">${o?pct.toFixed(0)+'%':'—'}</td></tr>`};
+ $('#tOrc').innerHTML=`<tr><th>Receitas (meta)</th><th>Orçado/mês</th><th class="n">Realizado</th><th></th><th class="n">%</th></tr>${D.cfg.catE.map(c=>linO(c,pcE[c]||0,'E')).join('')}<tr><th>Despesas (limite)</th><th>Orçado/mês</th><th class="n">Realizado</th><th></th><th class="n">%</th></tr>${D.cfg.catS.map(c=>linO(c,pcM[c]||0,'S')).join('')}`;
+ // DRE
+ $('#tDre').innerHTML=dre($('#dDe').value,$('#dAte').value);$('#dPer').textContent=`Período: ${dBR($('#dDe').value)} a ${dBR($('#dAte').value)} · Regime de caixa`;
+ // prestação de contas
+ const pm=$('#pcMes').value,ini=pm+'-01',fimD=new Date(pm.slice(0,4),pm.slice(5,7),0).toISOString().slice(0,10),antes=new Date(new Date(ini+'T12:00')-864e5).toISOString().slice(0,10);
+ const LP=D.lanc.filter(l=>l.data.startsWith(pm)),sa=D.contas.reduce((a,c)=>a+saldoConta(c.id,antes),0),sf=D.contas.reduce((a,c)=>a+saldoConta(c.id,fimD),0);
+ $('#pcBox').innerHTML=`<h2>Prestação de contas — ${new Date(ini+'T12:00').toLocaleDateString('pt-BR',{month:'long',year:'numeric'})}</h2>
+ <div class="k2"><div class="card kpi" style="background:#f6f8fc"><div class="l">Saldo anterior</div><div class="v">${R(sa)}</div></div><div class="card kpi" style="background:#f6f8fc"><div class="l">Entradas</div><div class="v pos">${R(soma(LP,'E'))}</div></div><div class="card kpi" style="background:#f6f8fc"><div class="l">Saídas</div><div class="v neg">${R(soma(LP,'S'))}</div></div><div class="card kpi" style="background:#f6f8fc"><div class="l">Saldo final</div><div class="v">${R(sf)}</div></div></div>
+ <table><tr><th>Conta</th><th class="n">Saldo anterior</th><th class="n">Saldo final</th></tr>${D.contas.map(c=>`<tr><td>${esc(c.nome)}</td><td class="n">${R(saldoConta(c.id,antes))}</td><td class="n">${R(saldoConta(c.id,fimD))}</td></tr>`).join('')}</table>
+ <h3 style="margin-top:20px">Resultado do mês</h3><table class="dre">${dre(ini,fimD)}</table>
+ <h3 style="margin-top:20px">Lançamentos</h3><table>${tabelaLanc([...LP].sort((a,b)=>a.data.localeCompare(b.data)))}</table>
+ <div style="display:flex;justify-content:space-around;margin-top:50px;font-size:13px;text-align:center"><div style="border-top:1px solid #333;width:200px;padding-top:4px">Tesoureiro(a)</div><div style="border-top:1px solid #333;width:200px;padding-top:4px">Pastor presidente</div><div style="border-top:1px solid #333;width:200px;padding-top:4px">Conselho fiscal</div></div>`;
+ // hierarquia
+ hierarquia();
  // membros
  const mb=$('#mBusca').value.toLowerCase();
- $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
+ $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Líder</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(nomeMem(m.lider))}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
  // relatório
  const ano=$('#rAno').value,LA=L.filter(l=>l.data.startsWith(ano));let acc=0,h='<tr><th>Mês</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Resultado</th><th class="n">Acumulado</th></tr>';
  const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -357,17 +559,20 @@ function render(){
  // config
  const c=D.cfg;$('#cfE').value=c.catE.join('\n');$('#cfS').value=c.catS.join('\n');$('#cfInss').value=c.inss.map(x=>x.join(';')).join('\n');
  $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;D.mem.forEach(m=>{if(!m.mat)m.mat=++D.seq});const g=c.igr;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>$('#cf'+a).value=g[b]);$('#cfRedLim').value=c.redLim;
+ $('#tUsers').innerHTML='<tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th></th></tr>'+D.users.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.u)}</td><td><span class="tag">${PERF[x.perfil].n}</span></td><td><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`).join('');
+ if(document.activeElement!==$('#cfGrp'))$('#cfGrp').value=[...D.cfg.catE,...D.cfg.catS].map(c=>c+' = '+grupo(c,D.cfg.catE.includes(c)?'E':'S')).join('\n');
  folha();preb();serv()}
 $('#rAno').oninput=render;
 function salvarCfg(){const c=D.cfg,ln=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
- c.catE=ln($('#cfE').value);c.catS=ln($('#cfS').value);c.inss=ln($('#cfInss').value).map(l=>l.split(';').map(Number));
+ ln($('#cfGrp').value).forEach(x=>{const[k,v]=x.split('=').map(y=>y.trim());if(k&&v)c.grp[k]=v});c.catE=ln($('#cfE').value);c.catS=ln($('#cfS').value);c.inss=ln($('#cfInss').value).map(l=>l.split(';').map(Number));
  c.ir=ln($('#cfIr').value).map(l=>{const p=l.split(';');return[p[0]===''?null:+p[0],+p[1],+p[2]]});
  c.dep=+$('#cfDep').value;c.simp=+$('#cfSimp').value;c.min=+$('#cfMin').value;c.isen=+$('#cfIsen').value;c.redLim=+$('#cfRedLim').value;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>c.igr[b]=$('#cf'+a).value);save();alert('Salvo!')}
 function dl(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click()}
 function backup(){dl(`anuncia-backup-${hoje}.json`,JSON.stringify(D,null,1),'application/json')}
-function restaurar(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.lanc||!x.mem)throw 0;D=x;save();alert('Restaurado!')}catch{alert('Arquivo inválido')}};r.readAsText(inp.files[0])}
+function restaurar(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.lanc||!x.mem)throw 0;localStorage.setItem('anuncia',JSON.stringify(x));alert('Restaurado! A página vai recarregar.');location.reload()}catch{alert('Arquivo inválido')}};r.readAsText(inp.files[0])}
 function csv(){const q=s=>`"${String(s??'').replace(/"/g,'""')}"`;dl(`anuncia-lancamentos.csv`,'﻿Data;Tipo;Categoria;Descrição;Membro;Forma;Valor\n'+D.lanc.map(l=>[l.data,l.tipo==='E'?'Entrada':'Saída',l.cat,l.desc,nomeMem(l.membro),l.forma,String(l.valor).replace('.',',')].map(q).join(';')).join('\n'),'text/csv')}
 render();
+{const su=sessionStorage.getItem('anuncia_u'),x=D.users.find(y=>y.u===su);x?entrar(x):telaLogin()}
 </script>
 </body>
 </html>
