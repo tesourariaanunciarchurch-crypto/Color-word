@@ -5,62 +5,92 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Anuncia Church — Gestão</title>
 <style>
-:root{--bg:#f5f6f8;--card:#fff;--ink:#1d2230;--mut:#6b7280;--pri:#5b3cc4;--pri2:#ede9fb;--ok:#15803d;--bad:#b91c1c;--line:#e5e7eb}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--pri);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:20px;margin:0}header small{opacity:.8}
-nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
-nav button{background:transparent;border:0;color:#fff;padding:8px 12px;border-radius:8px;cursor:pointer;font-size:14px}
-nav button.on{background:rgba(255,255,255,.2)}
-main{max-width:1150px;margin:0 auto;padding:20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
-h2{margin:0 0 12px;font-size:18px}h3{margin:0 0 8px;font-size:15px}
-.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-.kpi .v{font-size:24px;font-weight:700;margin-top:4px}.kpi .l{color:var(--mut);font-size:13px}
+:root{--bg:#eef1f6;--card:#fff;--ink:#121826;--mut:#8a93a6;--pri:#2f5bea;--pri2:#e8eeff;--navy:#0e1b3d;--ok:#1aa774;--bad:#e5484d;--line:#eef0f4}
+*{box-sizing:border-box}body{margin:0;font-family:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+.side{position:fixed;inset:16px auto 16px 16px;width:76px;background:var(--navy);border-radius:22px;display:flex;flex-direction:column;align-items:center;padding:18px 0;gap:6px;z-index:5}
+.logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:20px;margin-bottom:18px}
+nav{display:flex;flex-direction:column;gap:6px}
+nav button{width:48px;height:48px;border:0;border-radius:14px;background:transparent;color:#8d9bc4;cursor:pointer;display:grid;place-items:center;position:relative}
+nav button svg{width:22px;height:22px}nav button:hover{color:#fff}
+nav button.on{background:var(--pri);color:#fff}
+nav button::after{content:attr(title);position:absolute;left:58px;background:var(--navy);color:#fff;padding:5px 10px;border-radius:8px;font-size:12px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s}
+nav button:hover::after{opacity:1}
+.top{margin:0 0 18px;display:flex;align-items:center;justify-content:space-between}
+.top small{color:var(--mut);font-size:13px}.top h1{margin:2px 0 0;font-size:24px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:700}
+main{margin-left:108px;padding:24px 28px;max-width:1240px}
+.card{background:var(--card);border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+h2{margin:0 0 16px;font-size:20px;font-weight:700}h3{margin:0 0 12px;font-size:16px;font-weight:700}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.dash{display:grid;gap:18px;grid-template-columns:340px 1fr}
+.bal{background:radial-gradient(120% 140% at 100% 0,#2b3f86 0,transparent 55%),linear-gradient(135deg,#0e1b3d,#060c1f);color:#fff;border-radius:22px;padding:24px;position:relative;overflow:hidden;min-height:190px}
+.bal::before{content:"";position:absolute;inset:0;background:repeating-radial-gradient(circle at 110% -10%,transparent 0 14px,rgba(80,140,255,.18) 15px,transparent 16px);pointer-events:none}
+.bal .l{font-size:12px;letter-spacing:1px;opacity:.7;text-transform:uppercase}.bal .v{font-size:32px;font-weight:700;margin:6px 0 22px}
+.bal .row2{display:flex;gap:22px;font-size:13px}.bal .row2 b{display:block;font-size:16px;margin-top:2px}
+.qa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.qa button{background:#fff;border:0;border-radius:16px;padding:14px 6px;cursor:pointer;font:inherit;font-size:12px;color:var(--ink);display:flex;flex-direction:column;align-items:center;gap:8px}
+.qa i{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-size:16px}
+.kpi .v{font-size:24px;font-weight:700;margin-top:6px}.kpi .l{color:var(--mut);font-size:13px}
 .pos{color:var(--ok)}.neg{color:var(--bad)}
-form.row{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));align-items:end}
+form.row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));align-items:end}
 label{font-size:12px;color:var(--mut);display:block}
-input,select,textarea{width:100%;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;margin-top:3px}
-button.b{background:var(--pri);color:#fff;border:0;padding:9px 14px;border-radius:8px;cursor:pointer;font:inherit}
-button.s{background:var(--pri2);color:var(--pri)}button.x{background:none;border:0;color:var(--bad);cursor:pointer}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left}
-th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
-.tag{font-size:11px;padding:2px 8px;border-radius:99px;background:var(--pri2);color:var(--pri)}
-.bar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}.bar span:first-child{width:130px}
-.bar div{height:12px;background:var(--pri);border-radius:6px}
-.note{font-size:12px;color:var(--mut);line-height:1.5}
-.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid #e3e7ef;border-radius:12px;font:inherit;margin-top:4px;background:#f8f9fc}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--pri2);border-color:var(--pri);background:#fff}
+button.b{background:var(--pri);color:#fff;border:0;padding:10px 18px;border-radius:12px;cursor:pointer;font:inherit;font-weight:600}
+button.s,label.b.s{background:var(--pri2);color:var(--pri)}button.x{background:none;border:0;color:var(--bad);cursor:pointer;font:inherit;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px 8px;border-bottom:1px solid var(--line);text-align:left}
+tr:last-child td{border-bottom:0}
+th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.tag{font-size:11px;padding:4px 10px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:600}
+.ic{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:11px;margin-right:10px;vertical-align:middle;font-size:15px}
+.bar{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}.bar span:first-child{width:140px}
+.bar div{height:8px;background:var(--pri);border-radius:6px}
+.donut{display:flex;gap:22px;align-items:center;flex-wrap:wrap}.donut svg{width:150px;height:150px;flex:none}
+.leg{flex:1;min-width:180px}.leg div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px}
+.note{font-size:12px;color:var(--mut);line-height:1.6}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
 .hide{display:none}
-@media print{header,nav,.noprint,form{display:none!important}}
+.dash>div{min-width:0}.card{overflow-x:auto}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+@media(max-width:700px){.side{inset:auto 10px 10px 10px;width:auto;height:66px;flex-direction:row;justify-content:center;padding:0 8px}.logo{display:none}nav{flex-direction:row}nav button::after{display:none}main{margin:0;padding:16px 14px 96px}}
+@media print{.side,.noprint,form{display:none!important}main{margin:0}}
 </style>
 </head>
 <body>
-<header>
-  <div><h1>✝ Anuncia Church</h1><small>Gestão financeira e de membros</small></div>
+<aside class="side">
+  <div class="logo">✝</div>
   <nav id="nav">
-    <button data-t="painel" class="on">Painel</button>
-    <button data-t="financeiro">Financeiro</button>
-    <button data-t="membros">Membros</button>
-    <button data-t="impostos">Impostos e Folha</button>
-    <button data-t="relatorios">Relatórios</button>
-    <button data-t="config">Configurações</button>
+    <button data-t="painel" class="on" title="Painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
+    <button data-t="financeiro" title="Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></button>
+    <button data-t="membros" title="Membros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg></button>
+    <button data-t="impostos" title="Impostos e Folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg></button>
+    <button data-t="relatorios" title="Relatórios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></button>
+    <button data-t="config" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
-</header>
+</aside>
 <main>
+<div class="top"><div><small id="saud">Bem-vindo</small><h1 id="titulo">Anuncia Church</h1></div><div class="av">AC</div></div>
+
 
 <!-- PAINEL -->
 <section id="painel">
-  <div class="grid">
-    <div class="card kpi"><div class="l">Saldo total</div><div class="v" id="kSaldo"></div></div>
-    <div class="card kpi"><div class="l">Entradas no mês</div><div class="v pos" id="kEnt"></div></div>
-    <div class="card kpi"><div class="l">Saídas no mês</div><div class="v neg" id="kSai"></div></div>
-    <div class="card kpi"><div class="l">Membros ativos</div><div class="v" id="kMem"></div></div>
+ <div class="dash">
+  <div>
+   <div class="bal"><div class="l">Saldo total</div><div class="v" id="kSaldo"></div>
+    <div class="row2"><div>Entradas no mês<b id="kEnt"></b></div><div>Saídas no mês<b id="kSai"></b></div></div></div>
+   <div class="qa">
+    <button onclick="ir('financeiro','E')"><i style="background:#e6f7ef;color:var(--ok)">↓</i>Entrada</button>
+    <button onclick="ir('financeiro','S')"><i style="background:#fdecec;color:var(--bad)">↑</i>Saída</button>
+    <button onclick="ir('membros')"><i style="background:var(--pri2);color:var(--pri)">+</i>Membro</button>
+   </div>
+   <div class="card"><h3>Membros ativos <span class="tag" id="kMem" style="float:right"></span></h3><h3 style="margin-top:14px">Aniversariantes do mês</h3><div id="aniv"></div></div>
   </div>
-  <div class="grid">
-    <div class="card"><h3>Entradas do mês por categoria</h3><div id="gEnt"></div></div>
-    <div class="card"><h3>Aniversariantes do mês</h3><div id="aniv"></div></div>
+  <div>
+   <div class="card"><h3>Entradas do mês por categoria</h3><div id="gEnt"></div></div>
+   <div class="card"><h3>Últimos lançamentos</h3><table id="ult"></table></div>
   </div>
-  <div class="card"><h3>Últimos lançamentos</h3><table id="ult"></table></div>
+ </div>
 </section>
 
 <!-- FINANCEIRO -->
@@ -241,7 +271,10 @@ function serv(){const v=+$('#sVal').value||0,pf=$('#sTipo').value==='pf',iss=$('
 ['#cSal','#cDep','#cRat','#cTer'].forEach(s=>$(s).oninput=folha);['#pVal','#pDep','#pInss'].forEach(s=>$(s).oninput=preb);['#sVal','#sTipo','#sIss','#sRetIss'].forEach(s=>$(s).oninput=serv);
 
 // ---------- navegação ----------
-$('#nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===e.target));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));render()};
+const TIT={painel:'Anuncia Church',financeiro:'Financeiro',membros:'Membros',impostos:'Impostos e Folha',relatorios:'Relatórios',config:'Configurações'};
+function ir(t,tipo){$(`nav [data-t=${t}]`).click();if(tipo){$('#fLanc').tipo.value=tipo;fillCats();$('#fLanc').valor.focus()}}
+$('#saud').textContent=(h=>h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')(new Date().getHours())+' 👋';
+$('#nav').onclick=e=>{const btn=e.target.closest('button');const t=btn&&btn.dataset.t;if(!t)return;$('#titulo').textContent=TIT[t];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));render()};
 
 // ---------- financeiro ----------
 const hoje=new Date().toISOString().slice(0,10),mesAtual=hoje.slice(0,7);
@@ -288,7 +321,12 @@ $('#mBusca').oninput=render;
 const idade=n=>n?Math.floor((Date.now()-new Date(n))/3.15576e10):'';
 
 // ---------- gráficos simples ----------
-function barras(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="bar"><span>${k}</span><div style="width:${v/mx*55}%"></div><b>${R(v)}</b></div>`).join(''):'<p class="note">Sem dados.</p>'}
+const CORES=['#2f5bea','#22c3a6','#f5b83d','#8b5cf6','#ef6b6b','#38bdf8','#64748b','#f472b6'];
+function barras(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),tot=e.reduce((a,b)=>a+b[1],0);if(!e.length)return'<p class="note">Sem dados.</p>';
+ let ac=0,C=2*Math.PI*40;const arcs=e.map(([k,v],i)=>{const l=v/tot*C,r=`<circle r="40" cx="60" cy="60" fill="none" stroke="${CORES[i%8]}" stroke-width="16" stroke-dasharray="${l} ${C-l}" stroke-dashoffset="${-ac}"/>`;ac+=l;return r}).join('');
+ return`<div class="donut"><svg viewBox="0 0 120 120"><g transform="rotate(-90 60 60)">${arcs}</g><text x="60" y="58" text-anchor="middle" font-size="9" fill="#8a93a6">Total</text><text x="60" y="72" text-anchor="middle" font-size="11" font-weight="700" fill="#121826">${R(tot).replace('R$','').trim()}</text></svg>
+ <div class="leg">${e.map(([k,v],i)=>`<div><span><i style="background:${CORES[i%8]}"></i>${esc(k)}</span><b>${R(v)} <small style="color:var(--mut);font-weight:400">${Math.round(v/tot*100)}%</small></b></div>`).join('')}</div></div>`}
+function barras_old(obj){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]),mx=Math.max(1,...e.map(x=>x[1]));return e.length?e.map(([k,v])=>`<div class="bar"><span>${k}</span><div style="width:${v/mx*55}%"></div><b>${R(v)}</b></div>`).join(''):'<p class="note">Sem dados.</p>'}
 const soma=(l,t)=>l.filter(x=>x.tipo===t).reduce((a,b)=>a+b.valor,0);
 const porCat=(l,t)=>l.filter(x=>x.tipo===t).reduce((o,x)=>(o[x.cat]=(o[x.cat]||0)+x.valor,o),{});
 
