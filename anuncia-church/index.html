@@ -96,11 +96,9 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
   <div class="logo">✝</div>
   <nav id="nav">
     <button data-t="painel" class="on" title="Painel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></button>
-    <button data-t="financeiro" title="Financeiro"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></button>
+    <button data-t="financeiro" title="Tesouraria"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></button>
     <button data-t="membros" title="Membros"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3-2-5-4-6"/></svg></button>
     <button data-t="documentos" title="Documentos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg></button>
-    <button data-t="impostos" title="Impostos e Folha"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M14 10h2M8 14h2M14 14h2M8 18h8"/></svg></button>
-    <button data-t="relatorios" title="Relatórios"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg></button>
     <button data-t="config" title="Configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </nav>
   <button class="out x" title="Sair" onclick="sair()" style="color:#8d9bc4"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg></button>
@@ -134,7 +132,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
 <!-- FINANCEIRO -->
 <section id="financeiro" class="hide">
  <div class="sub" id="subF">
-  <button data-s="fl" class="on">Lançamentos</button><button data-s="fc">Contas e caixas</button><button data-s="fp">A pagar / receber</button><button data-s="fo">Orçamento</button><button data-s="fd">DRE</button><button data-s="ff">Prestação de contas</button>
+  <button data-s="fl" class="on">Lançamentos</button><button data-s="fc">Contas e caixas</button><button data-s="fp">A pagar / receber</button><button data-s="fo">Orçamento</button><button data-s="fd">DRE</button><button data-s="ff">Prestação de contas</button><button data-s="fr">Relatório anual</button><button data-s="fi">Impostos e folha</button>
  </div>
  <div id="fl">
   <div class="card"><h2>Novo lançamento</h2>
@@ -158,12 +156,12 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
  <div id="fc" class="hide">
   <div class="k2" id="kContas"></div>
   <div class="grid">
-   <div class="card"><h3>Nova conta / caixa</h3><form class="row" id="fConta2">
+   <div class="card edF"><h3>Nova conta / caixa</h3><form class="row" id="fConta2">
     <div><label>Nome</label><input name="nome" placeholder="Ex.: Banco do Brasil" required></div>
     <div><label>Tipo</label><select name="tipo"><option>Banco</option><option>Caixa (dinheiro)</option><option>Poupança/Aplicação</option><option>Fundo específico</option></select></div>
     <div><label>Saldo inicial (R$)</label><input name="ini" type="number" step="0.01" value="0"></div>
     <div><button class="b">Adicionar</button></div></form></div>
-   <div class="card"><h3>Transferência entre contas</h3><form class="row" id="fTrf">
+   <div class="card edF"><h3>Transferência entre contas</h3><form class="row" id="fTrf">
     <div><label>De</label><select name="de" class="selConta"></select></div><div><label>Para</label><select name="para" class="selConta"></select></div>
     <div><label>Valor</label><input name="valor" type="number" step="0.01" min="0" required></div><div><label>Data</label><input name="data" type="date" required></div>
     <div><button class="b">Transferir</button></div></form>
@@ -171,7 +169,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
   </div>
  </div>
  <div id="fp" class="hide">
-  <div class="card"><h2>Agendar conta a pagar / receber</h2>
+  <div class="card edF"><h2>Agendar conta a pagar / receber</h2>
   <form class="row" id="fProg">
    <div><label>Tipo</label><select name="tipo"><option value="S">A pagar</option><option value="E">A receber</option></select></div>
    <div style="grid-column:span 2"><label>Descrição</label><input name="desc" required placeholder="Ex.: Aluguel do templo"></div>
@@ -186,7 +184,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
  </div>
  <div id="fo" class="hide">
   <div class="card"><h2>Orçamento mensal</h2>
-   <div class="tools"><label style="margin:0">Mês de comparação <input type="month" id="oMes" style="width:180px"></label><button class="b" onclick="salvarOrc()">Salvar orçamento</button></div>
+   <div class="tools"><label style="margin:0">Mês de comparação <input type="month" id="oMes" style="width:180px"></label><button class="b edF" onclick="salvarOrc()">Salvar orçamento</button></div>
    <table id="tOrc"></table></div>
  </div>
  <div id="fd" class="hide">
@@ -194,6 +192,51 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
    <h2>DRE — Demonstração do Resultado do Exercício</h2><p class="note" id="dPer"></p><table class="dre" id="tDre"></table>
    <p class="note">Classificação das categorias em grupos editável em Configurações → Grupos da DRE.</p></div>
  </div>
+ <div id="fi" class="hide">
+  <div class="card"><h2>Calculadora de folha (CLT)</h2>
+  <form class="row" id="fFolha" onsubmit="return false">
+    <div><label>Salário bruto (R$)</label><input type="number" step="0.01" id="cSal" value="3000"></div>
+    <div><label>Dependentes (IR)</label><input type="number" id="cDep" value="0" min="0"></div>
+    <div><label>Alíquota RAT×FAP (%)</label><input type="number" step="0.01" id="cRat" value="1"></div>
+    <div><label>Terceiros (%)</label><input type="number" step="0.01" id="cTer" value="5.8"></div>
+  </form>
+  <div id="rFolha" style="margin-top:14px"></div></div>
+
+  <div class="card"><h2>Prebenda / côngrua pastoral</h2>
+  <form class="row" onsubmit="return false">
+    <div><label>Valor mensal (R$)</label><input type="number" step="0.01" id="pVal" value="5000"></div>
+    <div><label>Dependentes (IR)</label><input type="number" id="pDep" value="0" min="0"></div>
+    <div><label>Pastor recolhe INSS como contribuinte individual?</label><select id="pInss"><option value="20">Sim — 20% (plano normal)</option><option value="11">Sim — 11% (plano simplificado, sobre o mínimo)</option><option value="0">Não</option></select></div>
+  </form>
+  <div id="rPreb" style="margin-top:14px"></div></div>
+
+  <div class="card"><h2>Retenções sobre serviços contratados</h2>
+  <form class="row" onsubmit="return false">
+    <div><label>Valor da nota (R$)</label><input type="number" step="0.01" id="sVal" value="2000"></div>
+    <div><label>Prestador</label><select id="sTipo"><option value="pf">Pessoa física (autônomo/RPA)</option><option value="pj">Pessoa jurídica</option></select></div>
+    <div><label>ISS do município (%)</label><input type="number" step="0.01" id="sIss" value="5"></div>
+    <div><label>Reter ISS?</label><select id="sRetIss"><option value="1">Sim</option><option value="0">Não</option></select></div>
+  </form>
+  <div id="rServ" style="margin-top:14px"></div></div>
+
+  <div class="card note">
+    <b>Importante:</b> templos de qualquer culto têm <b>imunidade</b> de impostos sobre patrimônio, renda e serviços ligados às finalidades essenciais (CF art. 150, VI, "b") — por isso dízimos e ofertas não pagam IR, IPTU do templo, etc.
+    Mas a igreja continua obrigada a: recolher <b>INSS patronal</b> e <b>FGTS</b> de funcionários CLT, reter <b>IRRF/INSS</b> de salários e autônomos, entregar <b>eSocial, EFD-Reinf, DCTFWeb</b> e <b>ECD</b>.
+    A prebenda paga a ministro de confissão religiosa em razão do ofício não é remuneração para INSS patronal (Lei 8.212/91, art. 22 §13), mas é rendimento tributável de IR para o pastor.
+    As tabelas de INSS/IRRF são editáveis em <b>Configurações</b> — confira os valores vigentes com seu contador.
+  </div>
+</div>
+ <div id="fr" class="hide">
+  <div class="card">
+    <div class="tools noprint"><label style="margin:0">Ano <input type="number" id="rAno" style="width:100px"></label><button class="b s" onclick="imprimir('#fr')">Imprimir / PDF</button><button class="b s" onclick="csv()">Exportar CSV</button></div>
+    <h2>Relatório anual — Anuncia Church</h2>
+    <table id="tAno"></table>
+  </div>
+  <div class="grid">
+    <div class="card"><h3>Saídas por categoria (ano)</h3><div id="gSaiAno"></div></div>
+    <div class="card"><h3>Maiores contribuintes (dízimos, ano)</h3><table id="tDiz"></table></div>
+  </div>
+</div>
  <div id="ff" class="hide">
   <div class="card"><div class="tools noprint"><input type="month" id="pcMes" style="max-width:180px"><button class="b s" onclick="imprimir('#ff')">Imprimir / PDF</button></div>
    <div id="pcBox"></div></div>
@@ -253,54 +296,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
  </div>
 </section>
 
-<!-- IMPOSTOS -->
-<section id="impostos" class="hide">
-  <div class="card"><h2>Calculadora de folha (CLT)</h2>
-  <form class="row" id="fFolha" onsubmit="return false">
-    <div><label>Salário bruto (R$)</label><input type="number" step="0.01" id="cSal" value="3000"></div>
-    <div><label>Dependentes (IR)</label><input type="number" id="cDep" value="0" min="0"></div>
-    <div><label>Alíquota RAT×FAP (%)</label><input type="number" step="0.01" id="cRat" value="1"></div>
-    <div><label>Terceiros (%)</label><input type="number" step="0.01" id="cTer" value="5.8"></div>
-  </form>
-  <div id="rFolha" style="margin-top:14px"></div></div>
 
-  <div class="card"><h2>Prebenda / côngrua pastoral</h2>
-  <form class="row" onsubmit="return false">
-    <div><label>Valor mensal (R$)</label><input type="number" step="0.01" id="pVal" value="5000"></div>
-    <div><label>Dependentes (IR)</label><input type="number" id="pDep" value="0" min="0"></div>
-    <div><label>Pastor recolhe INSS como contribuinte individual?</label><select id="pInss"><option value="20">Sim — 20% (plano normal)</option><option value="11">Sim — 11% (plano simplificado, sobre o mínimo)</option><option value="0">Não</option></select></div>
-  </form>
-  <div id="rPreb" style="margin-top:14px"></div></div>
-
-  <div class="card"><h2>Retenções sobre serviços contratados</h2>
-  <form class="row" onsubmit="return false">
-    <div><label>Valor da nota (R$)</label><input type="number" step="0.01" id="sVal" value="2000"></div>
-    <div><label>Prestador</label><select id="sTipo"><option value="pf">Pessoa física (autônomo/RPA)</option><option value="pj">Pessoa jurídica</option></select></div>
-    <div><label>ISS do município (%)</label><input type="number" step="0.01" id="sIss" value="5"></div>
-    <div><label>Reter ISS?</label><select id="sRetIss"><option value="1">Sim</option><option value="0">Não</option></select></div>
-  </form>
-  <div id="rServ" style="margin-top:14px"></div></div>
-
-  <div class="card note">
-    <b>Importante:</b> templos de qualquer culto têm <b>imunidade</b> de impostos sobre patrimônio, renda e serviços ligados às finalidades essenciais (CF art. 150, VI, "b") — por isso dízimos e ofertas não pagam IR, IPTU do templo, etc.
-    Mas a igreja continua obrigada a: recolher <b>INSS patronal</b> e <b>FGTS</b> de funcionários CLT, reter <b>IRRF/INSS</b> de salários e autônomos, entregar <b>eSocial, EFD-Reinf, DCTFWeb</b> e <b>ECD</b>.
-    A prebenda paga a ministro de confissão religiosa em razão do ofício não é remuneração para INSS patronal (Lei 8.212/91, art. 22 §13), mas é rendimento tributável de IR para o pastor.
-    As tabelas de INSS/IRRF são editáveis em <b>Configurações</b> — confira os valores vigentes com seu contador.
-  </div>
-</section>
-
-<!-- RELATÓRIOS -->
-<section id="relatorios" class="hide">
-  <div class="card">
-    <div class="tools noprint"><label style="margin:0">Ano <input type="number" id="rAno" style="width:100px"></label><button class="b s" onclick="window.print()">Imprimir / PDF</button><button class="b s" onclick="csv()">Exportar CSV</button></div>
-    <h2>Relatório anual — Anuncia Church</h2>
-    <table id="tAno"></table>
-  </div>
-  <div class="grid">
-    <div class="card"><h3>Saídas por categoria (ano)</h3><div id="gSaiAno"></div></div>
-    <div class="card"><h3>Maiores contribuintes (dízimos, ano)</h3><table id="tDiz"></table></div>
-  </div>
-</section>
 
 <!-- CONFIG -->
 <section id="config" class="hide">
@@ -310,11 +306,15 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
       <div><label>Saídas (uma por linha)</label><textarea id="cfS" rows="7"></textarea></div>
     </div>
   </div>
+  <div class="card"><h2>Cargos e permissões</h2>
+   <p class="note">Defina o que cada cargo pode ver e fazer. O Administrador sempre tem acesso total, e a aba Configurações é exclusiva dele.</p>
+   <div style="overflow-x:auto"><table id="tPerm"></table></div>
+   <div class="tools" style="margin-top:12px"><input id="novoPerf" placeholder="Novo cargo (ex.: Conselho fiscal)" style="max-width:280px"><button class="b s" onclick="addPerf()">Adicionar cargo</button><button class="b" onclick="salvarPerm()">Salvar permissões</button></div></div>
   <div class="card" id="cfgUsers"><h2>Usuários e acesso</h2>
    <form class="row" id="fUser">
     <div><label>Nome</label><input name="nome" required></div><div><label>Usuário</label><input name="u" required></div>
     <div><label>Senha</label><input name="p" type="password" required></div>
-    <div><label>Perfil</label><select name="perfil"><option value="admin">Administrador (tudo)</option><option value="pastor">Pastor (consulta tudo)</option><option value="tesoureiro">Tesoureiro (finanças)</option><option value="secretaria">Secretaria (membros)</option></select></div>
+    <div><label>Cargo / perfil</label><select name="perfil" id="selPerf"></select></div>
     <div><button class="b">Adicionar usuário</button></div></form>
    <table id="tUsers" style="margin-top:12px"></table>
    <p><button class="b s" onclick="trocarSenha()">Trocar minha senha</button></p></div>
@@ -399,7 +399,7 @@ function serv(){const v=+$('#sVal').value||0,pf=$('#sTipo').value==='pf',iss=$('
 ['#cSal','#cDep','#cRat','#cTer'].forEach(s=>$(s).oninput=folha);['#pVal','#pDep','#pInss'].forEach(s=>$(s).oninput=preb);['#sVal','#sTipo','#sIss','#sRetIss'].forEach(s=>$(s).oninput=serv);
 
 // ---------- navegação ----------
-const TIT={documentos:'Documentos',painel:'Anuncia Church',financeiro:'Financeiro',membros:'Membros',impostos:'Impostos e Folha',relatorios:'Relatórios',config:'Configurações'};
+const TIT={documentos:'Documentos',painel:'Anuncia Church',financeiro:'Tesouraria',membros:'Membros',impostos:'Impostos e Folha',relatorios:'Relatórios',config:'Configurações'};
 function ir(t,tipo){$(`nav [data-t=${t}]`).click();if(tipo){$('#fLanc').tipo.value=tipo;fillCats();$('#fLanc').valor.focus()}}
 $('#saud').textContent=(h=>h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')(new Date().getHours())+' 👋';
 $('#nav').onclick=e=>{const btn=e.target.closest('button');const t=btn&&btn.dataset.t;if(!t)return;$('#titulo').textContent=TIT[t];document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b===btn));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));render()};
@@ -415,19 +415,19 @@ function delLanc(id){if(confirm('Excluir lançamento?')){const l=D.lanc.find(x=>
 // ---------- tesouraria ----------
 const subs=(sel)=>$(sel).onclick=e=>{const b=e.target.closest('button');if(!b)return;$(sel).querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));[...$(sel).querySelectorAll('button')].forEach(x=>$('#'+x.dataset.s).classList.toggle('hide',x!==b));render()};
 subs('#subF');subs('#subM');
-$('#fConta2').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.id=uid();f.ini=+f.ini||0;D.contas.push(f);e.target.reset();save()};
+$('#fConta2').onsubmit=e=>{e.preventDefault();if(!pode('fin'))return;const f=Object.fromEntries(new FormData(e.target));f.id=uid();f.ini=+f.ini||0;D.contas.push(f);e.target.reset();save()};
 function saldoConta(id,ate){return D.contas.find(c=>c.id===id).ini+D.lanc.filter(l=>l.conta===id&&(!ate||l.data<=ate)).reduce((a,l)=>a+(l.tipo==='E'?l.valor:-l.valor),0)}
-function delConta(id){if(D.lanc.some(l=>l.conta===id))return alert('Essa conta tem lançamentos. Exclua ou mova os lançamentos antes.');if(confirm('Excluir conta?')){D.contas=D.contas.filter(c=>c.id!==id);save()}}
-$('#fTrf').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.de===f.para)return alert('Escolha contas diferentes');const t=uid(),v=+f.valor;
+function delConta(id){if(!pode('fin'))return alert('Seu cargo não pode alterar a tesouraria.');if(D.lanc.some(l=>l.conta===id))return alert('Essa conta tem lançamentos. Exclua ou mova os lançamentos antes.');if(confirm('Excluir conta?')){D.contas=D.contas.filter(c=>c.id!==id);save()}}
+$('#fTrf').onsubmit=e=>{e.preventDefault();if(!pode('fin'))return;const f=Object.fromEntries(new FormData(e.target));if(f.de===f.para)return alert('Escolha contas diferentes');const t=uid(),v=+f.valor;
  D.lanc.push({id:uid(),data:f.data,tipo:'S',cat:'Transferência',valor:v,conta:f.de,trf:t,desc:'Transferência para '+nomeConta(f.para),forma:'Transferência'},{id:uid(),data:f.data,tipo:'E',cat:'Transferência',valor:v,conta:f.para,trf:t,desc:'Transferência de '+nomeConta(f.de),forma:'Transferência'});e.target.valor.value='';save()};
-$('#fProg').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target)),n=Math.max(1,+f.rep||1);
+$('#fProg').onsubmit=e=>{e.preventDefault();if(!pode('fin'))return;const f=Object.fromEntries(new FormData(e.target)),n=Math.max(1,+f.rep||1);
  for(let i=0;i<n;i++){const d=new Date(f.venc+'T12:00');d.setMonth(d.getMonth()+i);D.prog.push({id:uid(),tipo:f.tipo,desc:f.desc+(n>1?` (${i+1}/${n})`:''),cat:f.cat,valor:+f.valor,venc:d.toISOString().slice(0,10),pago:false})}
  e.target.reset();e.target.rep.value=1;save()};
 $('#fProg').tipo.onchange=()=>render();
-function baixar(id){const p=D.prog.find(x=>x.id===id),conta=D.contas.length>1?prompt('Conta usada:\n'+D.contas.map((c,i)=>`${i+1} - ${c.nome}`).join('\n'),'1'):'1';if(conta===null)return;
+function baixar(id){if(!pode('fin'))return alert('Seu cargo não pode alterar a tesouraria.');const p=D.prog.find(x=>x.id===id),conta=D.contas.length>1?prompt('Conta usada:\n'+D.contas.map((c,i)=>`${i+1} - ${c.nome}`).join('\n'),'1'):'1';if(conta===null)return;
  const c=D.contas[(+conta||1)-1]||D.contas[0],l={id:uid(),data:hoje,tipo:p.tipo,cat:p.cat,valor:p.valor,conta:c.id,desc:p.desc,forma:'PIX'};D.lanc.push(l);p.pago=true;p.lanc=l.id;p.dtPg=hoje;save()}
-function delProg(id){if(confirm('Excluir agendamento?')){D.prog=D.prog.filter(p=>p.id!==id);save()}}
-function salvarOrc(){document.querySelectorAll('#tOrc input').forEach(i=>{const v=+i.value;if(v)D.orc[i.dataset.c]=v;else delete D.orc[i.dataset.c]});save();alert('Orçamento salvo!')}
+function delProg(id){if(!pode('fin'))return alert('Seu cargo não pode alterar a tesouraria.');if(confirm('Excluir agendamento?')){D.prog=D.prog.filter(p=>p.id!==id);save()}}
+function salvarOrc(){if(!pode('fin'))return alert('Seu cargo não pode alterar a tesouraria.');document.querySelectorAll('#tOrc input').forEach(i=>{const v=+i.value;if(v)D.orc[i.dataset.c]=v;else delete D.orc[i.dataset.c]});save();alert('Orçamento salvo!')}
 const grupo=(c,t)=>D.cfg.grp[c]||(t==='E'?'Outras receitas':'Outras despesas');
 function dre(de,ate){const L=D.lanc.filter(l=>!l.trf&&l.data>=de&&l.data<=ate),G={E:{},S:{}};
  L.forEach(l=>{const g=grupo(l.cat,l.tipo);(G[l.tipo][g]=G[l.tipo][g]||{});G[l.tipo][g][l.cat]=(G[l.tipo][g][l.cat]||0)+l.valor});
@@ -492,7 +492,7 @@ $('#docPrazo').onchange=()=>document.querySelectorAll('.dPz').forEach(x=>x.class
 $('#docArq').onchange=e=>{const f=e.target.files[0];docArq=null;if(!f)return;if(f.size>2e6){alert('Arquivo maior que 2 MB. Reduza o tamanho ou cadastre sem anexo.');e.target.value='';return}
  const r=new FileReader();r.onload=()=>docArq={n:f.name,d:r.result};r.readAsDataURL(f)};
 $('#fDoc').onreset=()=>setTimeout(()=>{$('#fDoc').id.value='';docArq=null;$('#docPrazo').onchange()});
-$('#fDoc').onsubmit=e=>{e.preventDefault();if(!pode('fin')&&!pode('mem'))return alert('Seu perfil só pode consultar.');const f=Object.fromEntries(new FormData(e.target));
+$('#fDoc').onsubmit=e=>{e.preventDefault();if(!pode('doc_e'))return alert('Seu cargo só pode consultar.');const f=Object.fromEntries(new FormData(e.target));
  if(!f.prazo)return alert('Informe se o documento tem prazo de validade.');if(f.prazo==='sim'&&!f.venc)return alert('Informe a data de vencimento.');if(f.prazo==='nao'){f.venc='';f.aviso=''}
  const old=D.docs.find(d=>d.id===f.id);if(docArq)f.arq=docArq;else if(old)f.arq=old.arq;
  if(old)Object.assign(old,f);else{f.id=uid();f.cad=hoje;D.docs.push(f)}
@@ -502,7 +502,7 @@ const docSt=d=>{if(d.prazo!=='sim')return{k:'sem',t:'Sem prazo',c:''};const dias
 function editDoc(id){const d=D.docs.find(x=>x.id===id),f=$('#fDoc');f.reset();setTimeout(()=>{for(const k in d)if(f[k]&&f[k].type!=='file')f[k].value=d[k];$('#docPrazo').onchange();scrollTo(0,0)},0)}
 function delDoc(id){if(confirm('Excluir documento?')){D.docs=D.docs.filter(d=>d.id!==id);save()}}
 function verDoc(id){const a=D.docs.find(x=>x.id===id).arq;const l=document.createElement('a');l.href=a.d;l.download=a.n;l.click()}
-function rDocs(){const b=$('#dBusca').value.toLowerCase(),fl=$('#dFiltro').value,ed=pode('fin')||pode('mem');$('#docCad').classList.toggle('hide',!ed);
+function rDocs(){const b=$('#dBusca').value.toLowerCase(),fl=$('#dFiltro').value,ed=pode('doc_e');$('#docCad').classList.toggle('hide',!ed);
  const st=D.docs.map(d=>docSt(d)),n=k=>st.filter(x=>x.k===k).length;
  $('#kDoc').innerHTML=`<div class="card kpi"><div class="l">Documentos</div><div class="v">${D.docs.length}</div></div><div class="card kpi"><div class="l">Vencidos</div><div class="v ${n('venc')?'neg':''}">${n('venc')}</div></div><div class="card kpi"><div class="l">Vencendo em breve</div><div class="v" style="color:#d48806">${n('prox')}</div></div><div class="card kpi"><div class="l">Em dia</div><div class="v pos">${n('ok')}</div></div>`;
  const L=D.docs.map(d=>[d,docSt(d)]).filter(([d,x])=>(!fl||x.k===fl)&&(!b||(d.nome+d.tipo+d.obs+d.resp).toLowerCase().includes(b))).sort((a,c)=>(a[1].dias??1e9)-(c[1].dias??1e9));
@@ -525,20 +525,37 @@ function hierarquia(){const A=D.mem.filter(m=>m.status==='Ativo');
  $('#mins').innerHTML=Object.entries(M).sort().map(([k,v])=>{const l=v.filter(m=>NIV.indexOf(m.funcao)<NIV.indexOf('Obreiro(a)'));return`<div class="card"><h3>${esc(k)} <span class="tag" style="float:right">${v.length}</span></h3><p class="note">Liderança</p>${l.map(chip).join('')||'<p class="note">Sem líder definido</p>'}<p class="note" style="margin-top:12px">Integrantes</p>${v.filter(m=>!l.includes(m)).map(m=>esc(m.nome)).join(', ')||'—'}</div>`}).join('')||'<div class="card note">Nenhum ministério cadastrado. Preencha o campo "Ministério" (separe vários por vírgula).</div>';
  const sl=$('#selLider'),v=sl.value;sl.innerHTML='<option value="">—</option>'+A.filter(m=>NIV.indexOf(m.funcao)<NIV.indexOf('Membro')).sort((a,b)=>NIV.indexOf(a.funcao)-NIV.indexOf(b.funcao)).map(m=>`<option value="${m.id}">${esc(m.nome)} (${esc(m.funcao)})</option>`).join('');sl.value=v}
 // ---------- login / usuários ----------
-const PERF={admin:{n:'Administrador',t:['painel','financeiro','membros','documentos','impostos','relatorios','config'],fin:1,mem:1},pastor:{n:'Pastor',t:['painel','financeiro','membros','documentos','impostos','relatorios'],fin:0,mem:0},tesoureiro:{n:'Tesoureiro',t:['painel','financeiro','documentos','impostos','relatorios'],fin:1,mem:0},secretaria:{n:'Secretaria',t:['membros','documentos'],fin:0,mem:1}};
-let U=null;const pode=k=>U&&PERF[U.perfil][k];
+const PERMS=[['painel','Painel inicial (saldo e resumo)'],['fin_v','Tesouraria – ver'],['fin_e','Tesouraria – lançar e editar'],['dre_v','DRE, prestação de contas e relatórios'],['imp_v','Impostos e folha'],['mem_v','Membros – ver'],['mem_e','Membros – cadastrar e editar'],['doc_v','Documentos – ver'],['doc_e','Documentos – cadastrar e editar']];
+const PERF0={admin:{n:'Administrador'},pastor:{n:'Pastor',p:{painel:1,fin_v:1,dre_v:1,imp_v:1,mem_v:1,doc_v:1}},tesoureiro:{n:'Tesoureiro',p:{painel:1,fin_v:1,fin_e:1,dre_v:1,imp_v:1,doc_v:1,doc_e:1}},secretaria:{n:'Secretaria',p:{mem_v:1,mem_e:1,doc_v:1,doc_e:1}}};
+D.perfis=D.perfis||structuredClone(PERF0);D.perfis.admin={n:'Administrador'};
+const perfN=k=>(D.perfis[k]||{n:'(cargo removido)'}).n;
+let U=null;const pode=k=>{if(!U)return false;if(U.perfil==='admin')return true;k={fin:'fin_e',mem:'mem_e'}[k]||k;return!!((D.perfis[U.perfil]||{}).p||{})[k]};
 async function hash(t){t='anuncia::'+t;if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return'f'+h}
 function telaLogin(){const novo=!D.users.length;$('#login').classList.remove('hide');$('#lgNome').classList.toggle('hide',!novo);$('#lgP2').classList.toggle('hide',!novo);
  $('#lgT').textContent=novo?'Primeiro acesso':'Bem-vindo de volta';$('#lgS').textContent=novo?'Crie o usuário administrador':'Entre com seu usuário e senha';$('#lgB').textContent=novo?'Criar e entrar':'Entrar';$('#lgP').value='';$('#lgE').textContent=''}
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const u=$('#lgU').value.trim().toLowerCase(),h=await hash($('#lgP').value);
  if(!D.users.length){if($('#lgP').value.length<4)return $('#lgE').textContent='Senha com pelo menos 4 caracteres';if($('#lgP').value!==$('#lgP2').value)return $('#lgE').textContent='As senhas não conferem';D.users.push({u,nome:$('#lgNome').value||u,h,perfil:'admin'});localStorage.setItem('anuncia',JSON.stringify(D))}
  const x=D.users.find(y=>y.u===u&&y.h===h);if(!x)return $('#lgE').textContent='Usuário ou senha incorretos';entrar(x)};
-function entrar(x){U=x;sessionStorage.setItem('anuncia_u',x.u);$('#login').classList.add('hide');const P=PERF[x.perfil];
- document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('hide',!P.t.includes(b.dataset.t)));$('#uNome').textContent=x.nome;$('#uPerf').textContent=P.n;$('#uIni').textContent=ini2(x.nome);
- $('#cfgUsers').classList.toggle('hide',x.perfil!=='admin');$('#fLanc').classList.toggle('hide',!P.fin);$('#fMem').closest('.card').classList.toggle('hide',!P.mem);
- $(`nav [data-t=${P.t[0]}]`).click()}
+function entrar(x){U=x;sessionStorage.setItem('anuncia_u',x.u);$('#login').classList.add('hide');aplicarPerm();
+ const t=[...document.querySelectorAll('nav button')].find(b=>!b.classList.contains('hide'));if(t)t.click();else{alert('Seu cargo ainda não tem permissão para ver nenhuma área. Fale com o administrador.');sair()}}
+function aplicarPerm(){const tab={painel:'painel',financeiro:'fin_v',membros:'mem_v',documentos:'doc_v'};
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('hide',b.dataset.t==='config'?U.perfil!=='admin':!pode(tab[b.dataset.t])));
+ const sub={fd:'dre_v',ff:'dre_v',fr:'dre_v',fi:'imp_v'};document.querySelectorAll('#subF button').forEach(b=>b.classList.toggle('hide',!!sub[b.dataset.s]&&!pode(sub[b.dataset.s])));
+ $('#uNome').textContent=U.nome;$('#uPerf').textContent=perfN(U.perfil);$('#uIni').textContent=ini2(U.nome);
+ $('#fLanc').closest('.card').classList.toggle('hide',!pode('fin_e'));document.querySelectorAll('.edF').forEach(x=>x.classList.toggle('hide',!pode('fin_e')));
+ $('#fMem').closest('.card').classList.toggle('hide',!pode('mem_e'))}
+function addPerf(){const n=$('#novoPerf').value.trim();if(!n)return;const k='p'+uid();D.perfis[k]={n,p:{}};$('#novoPerf').value='';save()}
+function delPerf(k){if(D.users.some(u=>u.perfil===k))return alert('Há usuários com esse cargo. Mude o cargo deles antes.');if(confirm('Excluir cargo "'+perfN(k)+'"?')){delete D.perfis[k];save()}}
+function salvarPerm(){document.querySelectorAll('#tPerm input[data-k]').forEach(i=>{const P=D.perfis[i.dataset.k];P.p=P.p||{};P.p[i.dataset.p]=i.checked?1:0});
+ document.querySelectorAll('#tPerm input[data-n]').forEach(i=>{if(i.value.trim())D.perfis[i.dataset.n].n=i.value.trim()});save();aplicarPerm();alert('Permissões salvas!')}
+function rPerm(){const ks=Object.keys(D.perfis);
+ $('#tPerm').innerHTML=`<tr><th>Permissão</th>${ks.map(k=>`<th style="text-align:center;min-width:110px">${k==='admin'?'<b>Administrador</b>':`<input data-n="${k}" value="${esc(D.perfis[k].n)}" style="margin:0;padding:6px;text-align:center;font-weight:600"><button class="x" onclick="delPerf('${k}')">excluir</button>`}</th>`).join('')}</tr>`+
+ PERMS.map(([p,l])=>`<tr><td>${l}</td>${ks.map(k=>`<td style="text-align:center">${k==='admin'?'✔':`<input type="checkbox" data-k="${k}" data-p="${p}" ${((D.perfis[k].p||{})[p])?'checked':''} style="width:18px;height:18px">`}</td>`).join('')}</tr>`).join('')+
+ `<tr><td>Configurações (cargos, usuários, tabelas)</td>${ks.map(k=>`<td style="text-align:center">${k==='admin'?'✔':'—'}</td>`).join('')}</tr>`;
+ const sp=$('#selPerf'),v=sp.value;sp.innerHTML=ks.map(k=>`<option value="${k}">${esc(D.perfis[k].n)}</option>`).join('');if(v)sp.value=v}
 function sair(){sessionStorage.removeItem('anuncia_u');U=null;telaLogin()}
 $('#fUser').onsubmit=async e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));f.u=f.u.trim().toLowerCase();if(D.users.some(x=>x.u===f.u))return alert('Usuário já existe');f.h=await hash(f.p);delete f.p;D.users.push(f);e.target.reset();save()};
+function mudaPerf(u,k){if(u===U.u&&k!=='admin')return alert('Você não pode tirar seu próprio acesso de administrador.'),render();D.users.find(x=>x.u===u).perfil=k;save()}
 function delUser(u){if(u===U.u)return alert('Você não pode excluir a si mesmo.');if(confirm('Excluir usuário?')){D.users=D.users.filter(x=>x.u!==u);save()}}
 async function trocarSenha(){const a=prompt('Senha atual:');if(a===null)return;if(await hash(a)!==U.h)return alert('Senha atual incorreta');const n=prompt('Nova senha (mín. 4):');if(!n||n.length<4)return;U.h=await hash(n);save();alert('Senha alterada!')}
 
@@ -567,13 +584,13 @@ function render(){
  $('#tLanc').innerHTML=tabelaLanc(fl,1)+`<tr><td colspan="5"><b>Entradas ${R(soma(fl,'E'))} · Saídas ${R(soma(fl,'S'))}</b> <small class="note">(sem transferências)</small></td><td class="n"><b>${R(soma(fl,'E')-soma(fl,'S'))}</b></td><td></td></tr>`;
  // contas
  const ops=D.contas.map(c=>`<option value="${c.id}">${esc(c.nome)}</option>`).join('');document.querySelectorAll('.selConta').forEach(x=>{const v=x.value;x.innerHTML=(x.id==='fConta'?'<option value="">Todas as contas</option>':'')+ops;if(v)x.value=v});
- $('#kContas').innerHTML=D.contas.map(c=>{const v=saldoConta(c.id);return`<div class="card kpi"><div class="l">${esc(c.tipo)} <button class="x" style="float:right" onclick="delConta('${c.id}')">✕</button></div><b>${esc(c.nome)}</b><div class="v ${v<0?'neg':''}">${R(v)}</div></div>`}).join('')+`<div class="card kpi" style="background:var(--navy);color:#fff"><div class="l" style="color:#9fb0dc">Saldo consolidado</div><div class="v">${R(D.contas.reduce((a,c)=>a+saldoConta(c.id),0))}</div></div>`;
+ $('#kContas').innerHTML=D.contas.map(c=>{const v=saldoConta(c.id);return`<div class="card kpi"><div class="l">${esc(c.tipo)} ${pode('fin')?`<button class="x" style="float:right" onclick="delConta('${c.id}')">✕</button>`:''}</div><b>${esc(c.nome)}</b><div class="v ${v<0?'neg':''}">${R(v)}</div></div>`}).join('')+`<div class="card kpi" style="background:var(--navy);color:#fff"><div class="l" style="color:#9fb0dc">Saldo consolidado</div><div class="v">${R(D.contas.reduce((a,c)=>a+saldoConta(c.id),0))}</div></div>`;
  // a pagar/receber
  const fp=$('#fProg');$('#selCatP').innerHTML=(fp.tipo.value==='E'?D.cfg.catE:D.cfg.catS).map(c=>`<option>${c}</option>`).join('');
  const ab=D.prog.filter(p=>!p.pago),venc=ab.filter(p=>p.venc<hoje),pag=ab.filter(p=>p.tipo==='S').reduce((a,p)=>a+p.valor,0),rcb=ab.filter(p=>p.tipo==='E').reduce((a,p)=>a+p.valor,0);
  $('#kProg').innerHTML=`<div class="card kpi"><div class="l">A pagar (aberto)</div><div class="v neg">${R(pag)}</div></div><div class="card kpi"><div class="l">A receber (aberto)</div><div class="v pos">${R(rcb)}</div></div><div class="card kpi"><div class="l">Vencidas</div><div class="v ${venc.length?'neg':''}">${venc.length}</div></div>`;
  const pf=$('#pFiltro').value,PL=D.prog.filter(p=>pf==='ab'?!p.pago:pf==='pg'?p.pago:1).sort((a,b)=>a.venc.localeCompare(b.venc));
- $('#tProg').innerHTML='<tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="n">Valor</th><th></th></tr>'+PL.map(p=>`<tr><td>${dBR(p.venc)}</td><td>${esc(p.desc)}</td><td><span class="tag">${esc(p.cat)}</span></td><td>${p.pago?`<span class="pos">✔ ${p.tipo==='S'?'Paga':'Recebida'} ${dBR(p.dtPg)}</span>`:p.venc<hoje?'<b class="neg">Vencida</b>':'Em aberto'}</td><td class="n ${p.tipo==='E'?'pos':'neg'}">${R(p.valor)}</td><td style="white-space:nowrap">${p.pago?'':`<button class="b" style="padding:6px 12px" onclick="baixar('${p.id}')">${p.tipo==='S'?'Pagar':'Receber'}</button>`} <button class="x" onclick="delProg('${p.id}')">✕</button></td></tr>`).join('');
+ $('#tProg').innerHTML='<tr><th>Vencimento</th><th>Descrição</th><th>Categoria</th><th>Situação</th><th class="n">Valor</th><th></th></tr>'+PL.map(p=>`<tr><td>${dBR(p.venc)}</td><td>${esc(p.desc)}</td><td><span class="tag">${esc(p.cat)}</span></td><td>${p.pago?`<span class="pos">✔ ${p.tipo==='S'?'Paga':'Recebida'} ${dBR(p.dtPg)}</span>`:p.venc<hoje?'<b class="neg">Vencida</b>':'Em aberto'}</td><td class="n ${p.tipo==='E'?'pos':'neg'}">${R(p.valor)}</td><td style="white-space:nowrap">${p.pago||!pode('fin')?'':`<button class="b" style="padding:6px 12px" onclick="baixar('${p.id}')">${p.tipo==='S'?'Pagar':'Receber'}</button>`} ${pode('fin')?`<button class="x" onclick="delProg('${p.id}')">✕</button>`:''}</td></tr>`).join('');
  if($('#dashVenc'))$('#dashVenc').innerHTML=ab.filter(p=>p.venc<=new Date(Date.now()+7*864e5).toISOString().slice(0,10)).sort((a,b)=>a.venc.localeCompare(b.venc)).slice(0,5).map(p=>`<div class="bar"><span>${dBR(p.venc)}</span>${esc(p.desc)}<b style="margin-left:auto" class="${p.tipo==='S'?'neg':'pos'}">${R(p.valor)}</b></div>`).join('')||'<p class="note">Nada vencendo nos próximos 7 dias.</p>';
  // orçamento
  const om=$('#oMes').value,LM=D.lanc.filter(l=>!l.trf&&l.data.startsWith(om)),pcM=porCat(LM,'S'),pcE=porCat(LM,'E');
@@ -594,7 +611,7 @@ function render(){
  hierarquia();rDocs();
  // membros
  const mb=$('#mBusca').value.toLowerCase();
- $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Líder</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(nomeMem(m.lider))}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
+ $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Líder</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(nomeMem(m.lider))}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td>${pode('mem')?`<button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button>`:''}<button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button>${pode('mem')?`<button class="x" onclick="delMem('${m.id}')">✕</button>`:''}</td></tr>`).join('');
  // relatório
  const ano=$('#rAno').value,LA=L.filter(l=>l.data.startsWith(ano));let acc=0,h='<tr><th>Mês</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Resultado</th><th class="n">Acumulado</th></tr>';
  const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -606,9 +623,9 @@ function render(){
  // config
  const c=D.cfg;$('#cfE').value=c.catE.join('\n');$('#cfS').value=c.catS.join('\n');$('#cfInss').value=c.inss.map(x=>x.join(';')).join('\n');
  $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;D.mem.forEach(m=>{if(!m.mat)m.mat=++D.seq});const g=c.igr;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>$('#cf'+a).value=g[b]);$('#cfRedLim').value=c.redLim;
- $('#tUsers').innerHTML='<tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th></th></tr>'+D.users.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.u)}</td><td><span class="tag">${PERF[x.perfil].n}</span></td><td><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`).join('');
+ $('#tUsers').innerHTML='<tr><th>Nome</th><th>Usuário</th><th>Perfil</th><th></th></tr>'+D.users.map(x=>`<tr><td>${esc(x.nome)}</td><td>${esc(x.u)}</td><td><select onchange="mudaPerf('${x.u}',this.value)" style="margin:0;padding:5px;max-width:180px">${Object.keys(D.perfis).map(k=>`<option value="${k}" ${k===x.perfil?'selected':''}>${esc(D.perfis[k].n)}</option>`).join('')}</select></td><td><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`).join('');
  if(document.activeElement!==$('#cfGrp'))$('#cfGrp').value=[...D.cfg.catE,...D.cfg.catS].map(c=>c+' = '+grupo(c,D.cfg.catE.includes(c)?'E':'S')).join('\n');
- folha();preb();serv()}
+ rPerm();folha();preb();serv()}
 $('#rAno').oninput=render;
 function salvarCfg(){const c=D.cfg,ln=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
  ln($('#cfGrp').value).forEach(x=>{const[k,v]=x.split('=').map(y=>y.trim());if(k&&v)c.grp[k]=v});c.catE=ln($('#cfE').value);c.catS=ln($('#cfS').value);c.inss=ln($('#cfInss').value).map(l=>l.split(';').map(Number));
