@@ -97,6 +97,10 @@ th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;fo
     <div><label>Ministério</label><input name="min" placeholder="Louvor, Kids..."></div>
     <div><label>Status</label><select name="status"><option>Ativo</option><option>Inativo</option><option>Transferido</option></select></div>
     <div style="grid-column:span 2"><label>Endereço</label><input name="end"></div>
+    <div><label>RG</label><input name="rg"></div>
+    <div><label>Estado civil</label><select name="civil"><option></option><option>Solteiro(a)</option><option>Casado(a)</option><option>Divorciado(a)</option><option>Viúvo(a)</option></select></div>
+    <div><label>Membro desde</label><input type="date" name="desde"></div>
+    <div><label>Foto (carteirinha)</label><input type="file" accept="image/*" id="mFoto"><input type="hidden" name="foto"></div>
     <div><button class="b">Salvar</button> <button type="reset" class="b s">Limpar</button></div>
   </form></div>
   <div class="card">
@@ -162,6 +166,14 @@ th{color:var(--mut);font-weight:600;font-size:12px}td.n,th.n{text-align:right;fo
       <div><label>Saídas (uma por linha)</label><textarea id="cfS" rows="7"></textarea></div>
     </div>
   </div>
+  <div class="card"><h2>Dados da igreja (carteirinha e certidão)</h2>
+    <div class="grid">
+      <div><label>Nome</label><input id="cfNome"></div><div><label>CNPJ</label><input id="cfCnpj"></div>
+      <div><label>Endereço</label><input id="cfEnd"></div><div><label>Cidade/UF</label><input id="cfCid"></div>
+      <div><label>Pastor presidente</label><input id="cfPas"></div><div><label>Secretário(a)</label><input id="cfSec"></div>
+      <div><label>Validade da carteirinha (anos)</label><input id="cfVal" type="number"></div>
+    </div>
+  </div>
   <div class="card"><h2>Tabelas de impostos</h2>
     <div class="grid">
       <div><label>INSS empregado — faixas "teto;alíquota%" (progressiva)</label><textarea id="cfInss" rows="5"></textarea></div>
@@ -193,7 +205,9 @@ const DEF={lanc:[],mem:[],cfg:{
  inss:[[1621.00,7.5],[2902.84,9],[4354.27,12],[8475.55,14]],
  ir:[[2428.80,0,0],[2826.65,7.5,182.16],[3751.05,15,394.16],[4664.68,22.5,675.49],[null,27.5,908.73]],
  dep:189.59,simp:607.20,min:1621.00,isen:5000,redLim:7350}};
+const IGR={nome:'Anuncia Church',cnpj:'',end:'',cid:'',pas:'',sec:'',val:2};
 let D=JSON.parse(localStorage.getItem('anuncia')||'null')||structuredClone(DEF);
+D.cfg.igr=Object.assign({},IGR,D.cfg.igr);D.seq=D.seq||0;
 const save=()=>{localStorage.setItem('anuncia',JSON.stringify(D));render()};
 
 // ---------- cálculos ----------
@@ -243,9 +257,32 @@ const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"
 ['#fMes','#fTipo','#fBusca'].forEach(s=>$(s).oninput=render);
 
 // ---------- membros ----------
-$('#fMem').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.id){Object.assign(D.mem.find(m=>m.id===f.id),f)}else{f.id=uid();D.mem.push(f)}e.target.reset();e.target.id.value='';save()};
-$('#fMem').onreset=()=>setTimeout(()=>$('#fMem').id.value='');
-function editMem(id){const m=D.mem.find(x=>x.id===id),f=$('#fMem');for(const k in m)if(f[k])f[k].value=m[k];scrollTo(0,0)}
+$('#fMem').onsubmit=e=>{e.preventDefault();const f=Object.fromEntries(new FormData(e.target));if(f.id){Object.assign(D.mem.find(m=>m.id===f.id),f)}else{f.id=uid();f.mat=++D.seq;D.mem.push(f)}e.target.reset();e.target.id.value='';save()};
+$('#fMem').onreset=()=>setTimeout(()=>{$('#fMem').id.value='';$('#fMem').foto.value=''});
+$('#mFoto').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,360/img.height);c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);$('#fMem').foto.value=c.toDataURL('image/jpeg',.82)};img.src=URL.createObjectURL(f)};
+const matr=m=>String(m.mat||0).padStart(5,'0');
+function janela(t,css,body){const w=open('','_blank');w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${t}</title><style>body{font-family:system-ui,Segoe UI,Roboto,sans-serif;margin:0;padding:20px;color:#1d2230}${css}@media print{.np{display:none}body{padding:0}}</style></head><body><p class="np"><button onclick="print()" style="padding:8px 14px">Imprimir / Salvar PDF</button></p>${body}</body></html>`);w.document.close()}
+function carteira(id){const m=D.mem.find(x=>x.id===id),g=D.cfg.igr,v=new Date();v.setFullYear(v.getFullYear()+(+g.val||2));
+ const foto=m.foto?`<img src="${m.foto}">`:'<div class="sf">FOTO</div>';
+ janela('Carteirinha - '+m.nome,`.c{width:85.6mm;height:54mm;border-radius:3mm;overflow:hidden;display:inline-block;vertical-align:top;margin:0 6px 6px 0;box-shadow:0 0 0 1px #ccc;-webkit-print-color-adjust:exact;print-color-adjust:exact;font-size:8pt;position:relative}
+ .f{background:linear-gradient(135deg,#5b3cc4,#2e1a7a);color:#fff}.h{padding:2.5mm 3mm;font-weight:700;font-size:10pt;border-bottom:1px solid rgba(255,255,255,.3)}.h small{display:block;font-weight:400;font-size:6.5pt;opacity:.85}
+ .b{display:flex;gap:3mm;padding:3mm}.b img,.sf{width:21mm;height:27mm;object-fit:cover;border-radius:1.5mm;background:#fff;color:#999;display:flex;align-items:center;justify-content:center}
+ .b div p{margin:0 0 1.3mm}.b label{font-size:5.5pt;opacity:.75;display:block;text-transform:uppercase}.v{background:#fff}.v .in{padding:4mm;font-size:7.5pt;line-height:1.5}.as{position:absolute;bottom:4mm;left:4mm;right:4mm;text-align:center;border-top:1px solid #333;padding-top:1mm;font-size:6.5pt}`,
+ `<div class="c f"><div class="h">✝ ${esc(g.nome)}<small>CARTEIRA DE MEMBRO</small></div><div class="b">${foto}<div>
+ <p><label>Nome</label><b>${esc(m.nome)}</b></p><p><label>Função</label>${esc(m.funcao)}</p><p><label>Matrícula</label>${matr(m)}</p>
+ <p><label>Membro desde</label>${dBR(m.desde||m.batismo)||'—'}</p></div></div></div>
+ <div class="c v"><div class="in"><b>Nascimento:</b> ${dBR(m.nasc)||'—'}<br><b>CPF:</b> ${esc(m.cpf)||'—'} &nbsp; <b>RG:</b> ${esc(m.rg)||'—'}<br><b>Batismo:</b> ${dBR(m.batismo)||'—'}<br><b>Validade:</b> ${v.toLocaleDateString('pt-BR')}<br><span style="font-size:6.5pt;color:#555">${esc(g.end)} ${esc(g.cid)} ${g.cnpj?'· CNPJ '+esc(g.cnpj):''}</span></div>
+ <div class="as">${esc(g.pas)||'Pastor presidente'}</div></div>`)}
+function certidao(id){const m=D.mem.find(x=>x.id===id),g=D.cfg.igr,hj=new Date().toLocaleDateString('pt-BR',{day:'numeric',month:'long',year:'numeric'});
+ janela('Certidão - '+m.nome,`.p{max-width:190mm;margin:auto;border:3px double #5b3cc4;padding:16mm;min-height:250mm;box-sizing:border-box;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ h1{color:#5b3cc4;letter-spacing:3px;font-size:22pt;margin:8mm 0}.t{text-align:justify;font-size:12.5pt;line-height:1.9;margin:10mm 0}.as{display:flex;justify-content:space-around;margin-top:28mm}.as div{border-top:1px solid #333;width:70mm;padding-top:2mm;font-size:10pt}
+ @page{size:A4;margin:12mm}`,
+ `<div class="p"><div style="font-size:20pt;font-weight:700">✝ ${esc(g.nome)}</div><div style="font-size:10pt;color:#555">${esc(g.end)} ${esc(g.cid)}${g.cnpj?' · CNPJ '+esc(g.cnpj):''}</div>
+ <h1>CERTIDÃO DE MEMBRO</h1><div class="t">Certificamos, para os devidos fins, que <b>${esc(m.nome)}</b>${m.cpf?', inscrito(a) no CPF sob o nº '+esc(m.cpf):''}${m.nasc?', nascido(a) em '+dBR(m.nasc):''},
+ é membro ${m.status==='Ativo'?'ativo e em plena comunhão':'('+esc(m.status)+')'} desta igreja${m.desde?', desde '+dBR(m.desde):''}${m.batismo?', tendo sido batizado(a) em '+dBR(m.batismo):''},
+ exercendo a função de <b>${esc(m.funcao)}</b>${m.min?' no ministério '+esc(m.min):''}, registrado(a) sob a matrícula nº <b>${matr(m)}</b>.<br><br>Por ser expressão da verdade, firmamos a presente certidão.</div>
+ <p>${esc(g.cid)||''}${g.cid?', ':''}${hj}.</p><div class="as"><div>${esc(g.pas)?esc(g.pas)+'<br>':''}Pastor presidente</div><div>${esc(g.sec)?esc(g.sec)+'<br>':''}Secretaria</div></div></div>`)}
+function editMem(id){const m=D.mem.find(x=>x.id===id),f=$('#fMem');f.reset();for(const k in m)if(f[k]&&f[k].type!=='file')f[k].value=m[k];scrollTo(0,0)}
 function delMem(id){if(confirm('Excluir membro?')){D.mem=D.mem.filter(m=>m.id!==id);save()}}
 $('#mBusca').oninput=render;
 const idade=n=>n?Math.floor((Date.now()-new Date(n))/3.15576e10):'';
@@ -270,7 +307,7 @@ function render(){
  $('#tLanc').innerHTML=tabelaLanc(fl,1)+`<tr><td colspan="5"><b>Entradas ${R(soma(fl,'E'))} · Saídas ${R(soma(fl,'S'))}</b></td><td class="n"><b>${R(soma(fl,'E')-soma(fl,'S'))}</b></td><td></td></tr>`;
  // membros
  const mb=$('#mBusca').value.toLowerCase();
- $('#tMem').innerHTML='<tr><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
+ $('#tMem').innerHTML='<tr><th>Mat.</th><th>Nome</th><th>Telefone</th><th>Idade</th><th>Função</th><th>Ministério</th><th>Status</th><th></th></tr>'+D.mem.filter(m=>!mb||JSON.stringify(m).toLowerCase().includes(mb)).sort((a,b)=>a.nome.localeCompare(b.nome)).map(m=>`<tr><td>${matr(m)}</td><td>${esc(m.nome)}</td><td>${esc(m.tel)}</td><td>${idade(m.nasc)}</td><td>${m.funcao}</td><td>${esc(m.min)}</td><td><span class="tag">${m.status}</span></td><td><button class="x" style="color:var(--pri)" onclick="editMem('${m.id}')">editar</button><button class="x" style="color:var(--pri)" onclick="carteira('${m.id}')">carteirinha</button><button class="x" style="color:var(--pri)" onclick="certidao('${m.id}')">certidão</button><button class="x" onclick="delMem('${m.id}')">✕</button></td></tr>`).join('');
  // relatório
  const ano=$('#rAno').value,LA=L.filter(l=>l.data.startsWith(ano));let acc=0,h='<tr><th>Mês</th><th class="n">Entradas</th><th class="n">Saídas</th><th class="n">Resultado</th><th class="n">Acumulado</th></tr>';
  const ms=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
@@ -281,13 +318,13 @@ function render(){
  $('#tDiz').innerHTML='<tr><th>Membro</th><th class="n">Total</th></tr>'+Object.entries(dz).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([k,v])=>`<tr><td>${esc(nomeMem(k))}</td><td class="n">${R(v)}</td></tr>`).join('');
  // config
  const c=D.cfg;$('#cfE').value=c.catE.join('\n');$('#cfS').value=c.catS.join('\n');$('#cfInss').value=c.inss.map(x=>x.join(';')).join('\n');
- $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;$('#cfRedLim').value=c.redLim;
+ $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;D.mem.forEach(m=>{if(!m.mat)m.mat=++D.seq});const g=c.igr;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>$('#cf'+a).value=g[b]);$('#cfRedLim').value=c.redLim;
  folha();preb();serv()}
 $('#rAno').oninput=render;
 function salvarCfg(){const c=D.cfg,ln=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
  c.catE=ln($('#cfE').value);c.catS=ln($('#cfS').value);c.inss=ln($('#cfInss').value).map(l=>l.split(';').map(Number));
  c.ir=ln($('#cfIr').value).map(l=>{const p=l.split(';');return[p[0]===''?null:+p[0],+p[1],+p[2]]});
- c.dep=+$('#cfDep').value;c.simp=+$('#cfSimp').value;c.min=+$('#cfMin').value;c.isen=+$('#cfIsen').value;c.redLim=+$('#cfRedLim').value;save();alert('Salvo!')}
+ c.dep=+$('#cfDep').value;c.simp=+$('#cfSimp').value;c.min=+$('#cfMin').value;c.isen=+$('#cfIsen').value;c.redLim=+$('#cfRedLim').value;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>c.igr[b]=$('#cf'+a).value);save();alert('Salvo!')}
 function dl(nome,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;a.click()}
 function backup(){dl(`anuncia-backup-${hoje}.json`,JSON.stringify(D,null,1),'application/json')}
 function restaurar(inp){const r=new FileReader();r.onload=()=>{try{const x=JSON.parse(r.result);if(!x.lanc||!x.mem)throw 0;D=x;save();alert('Restaurado!')}catch{alert('Arquivo inválido')}};r.readAsText(inp.files[0])}
