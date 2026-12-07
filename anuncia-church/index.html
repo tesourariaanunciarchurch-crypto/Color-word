@@ -83,9 +83,9 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
 <body>
 <div id="login"><form class="box" id="fLogin">
   <div class="lock"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></div>
-  <h2 id="lgT">Bem-vindo de volta</h2><p id="lgS">Entre com seu usuário e senha</p>
+  <h2 id="lgT">Bem-vindo de volta</h2><p id="lgS">Entre com seu e-mail e senha</p>
   <input id="lgNome" placeholder="Seu nome completo" class="hide">
-  <input id="lgU" placeholder="Usuário" autocomplete="username" required>
+  <input id="lgU" type="email" placeholder="E-mail" autocomplete="email" required>
   <input id="lgP" type="password" placeholder="Senha" autocomplete="current-password" required>
   <input id="lgP2" type="password" placeholder="Confirme a senha" class="hide">
   <div class="err" id="lgE"></div>
@@ -312,7 +312,7 @@ th{color:var(--mut);font-weight:500;font-size:12px}td.n,th.n{text-align:right;fo
    <div class="tools" style="margin-top:12px"><input id="novoPerf" placeholder="Novo cargo (ex.: Conselho fiscal)" style="max-width:280px"><button class="b s" onclick="addPerf()">Adicionar cargo</button><button class="b" onclick="salvarPerm()">Salvar permissões</button></div></div>
   <div class="card" id="cfgUsers"><h2>Usuários e acesso</h2>
    <form class="row" id="fUser">
-    <div style="grid-column:span 2"><label>Membro (cadastro na aba Membros)</label><select name="mem" id="selUMem" required></select></div><div><label>Usuário</label><input name="u" required></div>
+    <div style="grid-column:span 2"><label>Membro (cadastro na aba Membros)</label><select name="mem" id="selUMem" required></select></div><div><label>E-mail de acesso</label><input name="u" type="email" required></div>
     <div><label>Senha</label><input name="p" type="password" required></div>
     <div><label>Cargo / perfil</label><select name="perfil" id="selPerf"></select></div>
     <div><button class="b">Adicionar usuário</button></div></form>
@@ -532,10 +532,10 @@ const perfN=k=>(D.perfis[k]||{n:'(cargo removido)'}).n;
 let U=null;const pode=k=>{if(!U)return false;if(U.perfil==='admin')return true;k={fin:'fin_e',mem:'mem_e'}[k]||k;return!!((D.perfis[U.perfil]||{}).p||{})[k]};
 async function hash(t){t='anuncia::'+t;if(crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return'f'+h}
 function telaLogin(){const novo=!D.users.length;$('#login').classList.remove('hide');$('#lgNome').classList.toggle('hide',!novo);$('#lgP2').classList.toggle('hide',!novo);
- $('#lgT').textContent=novo?'Primeiro acesso':'Bem-vindo de volta';$('#lgS').textContent=novo?'Crie o usuário administrador':'Entre com seu usuário e senha';$('#lgB').textContent=novo?'Criar e entrar':'Entrar';$('#lgP').value='';$('#lgE').textContent=''}
+ $('#lgT').textContent=novo?'Primeiro acesso':'Bem-vindo de volta';$('#lgS').textContent=novo?'Crie o usuário administrador':'Entre com seu e-mail e senha';$('#lgB').textContent=novo?'Criar e entrar':'Entrar';$('#lgP').value='';$('#lgE').textContent=''}
 $('#fLogin').onsubmit=async e=>{e.preventDefault();const u=$('#lgU').value.trim().toLowerCase(),h=await hash($('#lgP').value);
  if(!D.users.length){if($('#lgP').value.length<4)return $('#lgE').textContent='Senha com pelo menos 4 caracteres';if($('#lgP').value!==$('#lgP2').value)return $('#lgE').textContent='As senhas não conferem';D.users.push({u,nome:$('#lgNome').value||u,h,perfil:'admin'});localStorage.setItem('anuncia',JSON.stringify(D))}
- const x=D.users.find(y=>y.u===u&&y.h===h);if(!x)return $('#lgE').textContent='Usuário ou senha incorretos';if(x.perfil!=='admin'&&!membroOk(x))return $('#lgE').textContent='Acesso bloqueado: cadastro de membro inativo ou não vinculado. Fale com o administrador.';entrar(x)};
+ const x=D.users.find(y=>y.u===u&&y.h===h);if(!x)return $('#lgE').textContent='E-mail ou senha incorretos';if(x.perfil!=='admin'&&!membroOk(x))return $('#lgE').textContent='Acesso bloqueado: cadastro de membro inativo ou não vinculado. Fale com o administrador.';entrar(x)};
 function entrar(x){U=x;sessionStorage.setItem('anuncia_u',x.u);$('#login').classList.add('hide');aplicarPerm();
  const t=[...document.querySelectorAll('nav button')].find(b=>!b.classList.contains('hide'));if(t)t.click();else{alert('Seu cargo ainda não tem permissão para ver nenhuma área. Fale com o administrador.');sair()}}
 function aplicarPerm(){const tab={painel:'painel',financeiro:'fin_v',membros:'mem_v',documentos:'doc_v'};
@@ -555,11 +555,14 @@ function rPerm(){const ks=Object.keys(D.perfis);
  const sp=$('#selPerf'),v=sp.value;sp.innerHTML=ks.map(k=>`<option value="${k}">${esc(D.perfis[k].n)}</option>`).join('');if(v)sp.value=v}
 function sair(){sessionStorage.removeItem('anuncia_u');U=null;telaLogin()}
 $('#fUser').onsubmit=async e=>{e.preventDefault();if(!U||U.perfil!=='admin')return alert('Só o administrador cria acessos.');const f=Object.fromEntries(new FormData(e.target));f.u=f.u.trim().toLowerCase();
- const m=D.mem.find(x=>x.id===f.mem);if(!m)return alert('Escolha o membro.');if(D.users.some(x=>x.mem===f.mem))return alert('Esse membro já tem acesso.');if(D.users.some(x=>x.u===f.u))return alert('Usuário já existe');
+ const m=D.mem.find(x=>x.id===f.mem);if(!m)return alert('Escolha o membro.');if(D.users.some(x=>x.mem===f.mem))return alert('Esse membro já tem acesso.');if(D.users.some(x=>x.u===f.u))return alert('Esse e-mail já tem acesso');
  if(f.p.length<4)return alert('Senha com pelo menos 4 caracteres');f.nome=m.nome;f.h=await hash(f.p);delete f.p;D.users.push(f);e.target.reset();save()};
 function linkUser(u,mid){const x=D.users.find(y=>y.u===u);if(mid&&D.users.some(y=>y.mem===mid&&y!==x))return alert('Esse membro já tem acesso.'),render();x.mem=mid||'';const m=D.mem.find(y=>y.id===mid);if(m)x.nome=m.nome;save()}
 const membroOk=x=>{const m=D.mem.find(y=>y.id===x.mem);return m&&m.status==='Ativo'};
 function mudaPerf(u,k){if(u===U.u&&k!=='admin')return alert('Você não pode tirar seu próprio acesso de administrador.'),render();D.users.find(x=>x.u===u).perfil=k;save()}
+function mudaEmail(u){const n=(prompt('Novo e-mail de acesso:',u)||'').trim().toLowerCase();if(!n||n===u)return;if(!/^\S+@\S+\.\S+$/.test(n))return alert('E-mail inválido');if(D.users.some(x=>x.u===n))return alert('Esse e-mail já tem acesso');
+ D.users.find(x=>x.u===u).u=n;if(U.u===u){U.u=n;sessionStorage.setItem('anuncia_u',n)}save()}
+$('#selUMem').onchange=()=>{const m=D.mem.find(x=>x.id===$('#selUMem').value);if(m&&m.email)$('#fUser').u.value=m.email};
 async function resetSenha(u){const n=prompt('Nova senha para '+u+' (mín. 4):');if(!n||n.length<4)return;D.users.find(x=>x.u===u).h=await hash(n);save();alert('Senha redefinida!')}
 function delUser(u){if(u===U.u)return alert('Você não pode excluir a si mesmo.');if(confirm('Excluir usuário?')){D.users=D.users.filter(x=>x.u!==u);save()}}
 async function trocarSenha(){const a=prompt('Senha atual:');if(a===null)return;if(await hash(a)!==U.h)return alert('Senha atual incorreta');const n=prompt('Nova senha (mín. 4):');if(!n||n.length<4)return;U.h=await hash(n);save();alert('Senha alterada!')}
@@ -630,10 +633,10 @@ function render(){
  $('#cfIr').value=c.ir.map(x=>[x[0]??'',x[1],x[2]].join(';')).join('\n');$('#cfDep').value=c.dep;$('#cfSimp').value=c.simp;$('#cfMin').value=c.min;$('#cfIsen').value=c.isen;D.mem.forEach(m=>{if(!m.mat)m.mat=++D.seq});const g=c.igr;[['Nome','nome'],['Cnpj','cnpj'],['End','end'],['Cid','cid'],['Pas','pas'],['Sec','sec'],['Val','val']].forEach(([a,b])=>$('#cf'+a).value=g[b]);$('#cfRedLim').value=c.redLim;
  const livres=D.mem.filter(m=>m.status==='Ativo'&&!D.users.some(x=>x.mem===m.id)).sort((a,b)=>a.nome.localeCompare(b.nome));
  {const sm=$('#selUMem'),v=sm.value;sm.innerHTML='<option value="">Selecione o membro...</option>'+livres.map(m=>`<option value="${m.id}">${esc(m.nome)} — ${esc(m.funcao)}</option>`).join('');sm.value=v}
- $('#tUsers').innerHTML='<tr><th>Membro vinculado</th><th>Usuário</th><th>Cargo</th><th>Situação</th><th></th></tr>'+D.users.map(x=>{const m=D.mem.find(y=>y.id===x.mem);
+ $('#tUsers').innerHTML='<tr><th>Membro vinculado</th><th>E-mail de acesso</th><th>Cargo</th><th>Situação</th><th></th></tr>'+D.users.map(x=>{const m=D.mem.find(y=>y.id===x.mem);
   const sel=`<select onchange="linkUser('${x.u}',this.value)" style="margin:0;padding:5px;max-width:220px"><option value="">— não vinculado —</option>${D.mem.filter(y=>y.id===x.mem||!D.users.some(z=>z.mem===y.id)).map(y=>`<option value="${y.id}" ${y.id===x.mem?'selected':''}>${esc(y.nome)}</option>`).join('')}</select>`;
   const st=!m?'<span class="neg">Sem cadastro de membro</span>':m.status!=='Ativo'?`<span class="neg">Membro ${esc(m.status.toLowerCase())}</span>`:'<span class="pos">Ativo</span>';
-  return`<tr><td>${sel}</td><td>${esc(x.u)}</td><td><select onchange="mudaPerf('${x.u}',this.value)" style="margin:0;padding:5px;max-width:180px">${Object.keys(D.perfis).map(k=>`<option value="${k}" ${k===x.perfil?'selected':''}>${esc(D.perfis[k].n)}</option>`).join('')}</select></td><td>${st}${x.perfil!=='admin'&&!membroOk(x)?'<br><small class="note">login bloqueado</small>':''}</td><td><button class="x" style="color:var(--pri)" onclick="resetSenha('${x.u}')">nova senha</button><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`}).join('');
+  return`<tr><td>${sel}</td><td>${esc(x.u)} <button class="x" style="color:var(--pri)" onclick="mudaEmail('${x.u}')">alterar</button></td><td><select onchange="mudaPerf('${x.u}',this.value)" style="margin:0;padding:5px;max-width:180px">${Object.keys(D.perfis).map(k=>`<option value="${k}" ${k===x.perfil?'selected':''}>${esc(D.perfis[k].n)}</option>`).join('')}</select></td><td>${st}${x.perfil!=='admin'&&!membroOk(x)?'<br><small class="note">login bloqueado</small>':''}</td><td><button class="x" style="color:var(--pri)" onclick="resetSenha('${x.u}')">nova senha</button><button class="x" onclick="delUser('${x.u}')">✕</button></td></tr>`}).join('');
  if(document.activeElement!==$('#cfGrp'))$('#cfGrp').value=[...D.cfg.catE,...D.cfg.catS].map(c=>c+' = '+grupo(c,D.cfg.catE.includes(c)?'E':'S')).join('\n');
  rPerm();folha();preb();serv()}
 $('#rAno').oninput=render;
