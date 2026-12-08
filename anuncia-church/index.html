@@ -1240,6 +1240,10 @@ html.escuro body.publico :is(input,select,textarea){background:#071a31;color:var
 .acesso-card .legal-mini button{background:none;border:0;color:#c0e6fd;font-size:.78rem;text-decoration:underline;cursor:pointer;padding:0}
 body.so-restrito.publico #tabbar.ig{display:none!important}
 body.so-restrito .lp-links,body.so-restrito .lp-cta .insta-ic:not(.tema-ic){display:none}
+.grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:12px}
+.grid2 label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-style:italic;color:var(--muted)}
+.grid2 :is(input,select){border:1px solid var(--line);border-radius:14px;background:#f5f8fb;color:var(--ink);padding:11px 14px;font-size:1rem;font-style:normal;width:100%}
+.grid2 :is(input,select):focus{border-color:#80aad3;background:#fff;outline:3px solid #e6f4fe}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -1560,6 +1564,7 @@ function bancoDemo(){
     switch (t){
       case 'avisos': return acao==='select' || tem('secretaria');
       case 'campanha': return acao==='select' || tem('social');
+      case 'contas': return tem('tesouraria');
       case 'lancamentos': return tem('tesouraria') || (acao==='insert' && row.status==='pendente' && row.tipo==='entrada');
       case 'membros': return acao==='select' ? (tem('membros') || tem('setores') || tem('lgpd')) : (tem('membros') || tem('lgpd'));
       case 'nucleos': return acao==='select' ? (tem('membros') || tem('setores') || tem('lgpd')) : tem('membros');
@@ -1689,7 +1694,7 @@ function rotasPermitidas(){
 
 async function carregar(){
   const ts = ['avisos','campanha','ministerios','categorias','fotos','conteudo'];
-  if (tem('tesouraria')) ts.push('lancamentos','bens','obrigacoes');
+  if (tem('tesouraria')) ts.push('lancamentos','bens','obrigacoes','contas');
   if (tem('membros') || tem('setores')) ts.push('membros','nucleos');
   if (equipe()) ts.push('compras','centros','cargos');
   if (tem('compras') || tem('tesouraria')) ts.push('fornecedores');
@@ -1825,7 +1830,7 @@ function evCard(a, gerir){
   </article>`;
 }
 const lancItem = (e, extra='') => `<div class="item ${e.status==='ok'?'tap':''}" ${e.status==='ok' ? `onclick="formLanc(${e.id})"` : ''}>${tile(e.data)}
-  <div class="t"><b>${esc(e.descricao || e.categoria)}${e.comprovante ? ` <span class="clip" title="Tem comprovante">${SVG(IC.clipe)}</span>` : ''}</b><small>${esc(e.categoria)}${e.centro_id && ccRotulo(e.centro_id) ? ' · ' + esc(ccRotulo(e.centro_id)) : ''}</small>${extra}</div>
+  <div class="t"><b>${esc(e.descricao || e.categoria)}${e.comprovante ? ` <span class="clip" title="Tem comprovante">${SVG(IC.clipe)}</span>` : ''}</b><small>${esc(e.categoria)}${e.centro_id && ccRotulo(e.centro_id) ? ' · ' + esc(ccRotulo(e.centro_id)) : ''}${e.conta_id && D.contas.length ? ' · ' + esc(contaNome(e.conta_id)) : ''}</small>${extra}</div>
   <span class="v ${e.tipo==='entrada'?'in':'out'}">${e.tipo==='entrada'?'+':'−'} ${R(e.valor)}</span></div>`;
 
 /* gráfico de barras: entradas x saídas por mês */
@@ -3136,9 +3141,10 @@ function formLanc(id){
       { id:'valor', label:'Valor (R$)', type:'number', step:'0.01', min:'0.01', value:e.valor },
       { id:'data', label:'Data', type:'date', value:e.data || hojeISO() },
       { id:'cc', label:'Centro de custo', type:'select', options:ccOpcoes(), value: e.centro_id ? ccRotulo(e.centro_id) : CC_NENHUM },
+      ...(D.contas.length ? [{ id:'conta', label:'Conta / caixa', type:'select', options:['(sem conta)', ...D.contas.map(c => c.nome).sort()], value: e.conta_id ? contaNome(e.conta_id) : (D.contas.length === 1 ? D.contas[0].nome : '(sem conta)') }] : []),
       { id:'arq', label:'Comprovante (foto ou PDF, opcional)', type:'file', req:false } ],
     salvar: async v => { tamanhoOk(v.arq);
-      const row = { tipo: v.tipo==='Entrada' ? 'entrada' : 'saida', categoria:v.cat, descricao:v.desc, valor:valor(v.valor), data:v.data, centro_id: ccDoRotulo(v.cc) };
+      const row = { tipo: v.tipo==='Entrada' ? 'entrada' : 'saida', categoria:v.cat, descricao:v.desc, valor:valor(v.valor), data:v.data, centro_id: ccDoRotulo(v.cc) }; if (v.conta !== undefined) row.conta_id = contaDoNome(v.conta);
       if (v.arq){ row.comprovante = await db.enviarArquivo(v.arq, 'comprovantes'); if (e.comprovante) db.excluirArquivo(e.comprovante, 'comprovantes'); }
       if (id) await db.alterar('lancamentos', id, row); else await db.inserir('lancamentos', { ...row, status:'ok' }); await atualizar(); toast('Lançamento salvo'); },
     excluir: id ? async () => { await db.excluir('lancamentos', id); if (e.comprovante) db.excluirArquivo(e.comprovante, 'comprovantes'); await atualizar(); toast('Lançamento excluído'); } : null });
@@ -3237,7 +3243,7 @@ function formMembro(id, situacao, familiaPre){
   const nucs = D.nucleos.slice().sort((a, b) => a.nome.localeCompare(b.nome)), nucDe = i => { const n = nucs.find(x => String(x.id) === String(i)); return n ? n.nome : '(nenhuma)'; };
   const SE = 'faixa=' + CRIANCA_TXT;
   folha({ titulo: id ? 'Editar cadastro' : (situacao === 'Visitante' ? 'Novo visitante' : 'Cadastrar membro'),
-    topo: (id && m.situacao === 'Ativo' ? `<div class="row" style="justify-content:flex-start"><button type="button" class="btn sm ghost" onclick="verCartao(${id})">Ver carteirinha</button></div>` : '') + (m.consentimento_em ? `<p class="note">Autorização de uso dos dados registrada em ${dtBR(m.consentimento_em)}.</p>` : '') + (id && EU && EU.geral && perfilDoMembro(id) ? blocoAcesso(id) : ''),
+    topo: (id && m.situacao === 'Ativo' ? `<div class="row" style="justify-content:flex-start"><button type="button" class="btn sm ghost" onclick="verCartao(${id})">Ver carteirinha</button><button type="button" class="btn sm ghost" onclick="certidao(${id})">Certidão</button></div>` : '') + (m.consentimento_em ? `<p class="note">Autorização de uso dos dados registrada em ${dtBR(m.consentimento_em)}.</p>` : '') + (id && EU && EU.geral && perfilDoMembro(id) ? blocoAcesso(id) : ''),
     campos:[ { id:'nome', label:'Nome completo', value:m.nome },
       { id:'faixa', label:'Adulto ou criança?', type:'select', options:['Adulto', CRIANCA_TXT], value: faixaDe(m) === 'Criança' ? CRIANCA_TXT : 'Adulto' },
       { id:'pai', label:'Pai ou responsável (já cadastrado)', type:'select', options:['(nenhum)', ...ads.map(a => a.r)], value:rotDe(m.pai_id), req:false, se:SE },
@@ -4124,6 +4130,185 @@ const removerMinhaFoto = () => { if (!confirm('Remover a sua foto?')) return; te
 /* =============================================================
    Início
    ============================================================= */
+/* =============================================================
+   Extensões: Contas e caixas · Impostos e folha · Certidão de membro
+   ============================================================= */
+SITES.tesouraria.subs.splice(2, 0, { k:'contas', n:'Contas e caixas', d:'Saldo de cada conta, caixa e as transferências entre elas' });
+SITES.tesouraria.subs.push({ k:'impostos', n:'Impostos e folha', d:'INSS, IRRF, prebenda pastoral e retenções de serviços' });
+SITES.membros.subs.push({ k:'certidoes', n:'Certidões', d:'Certidão de membro para imprimir ou salvar em PDF' });
+D.contas = [];
+
+/* ---------- Contas e caixas ---------- */
+const TIPOS_CONTA = ['Banco', 'Caixa (dinheiro)', 'Poupança / aplicação', 'Cofre', 'Fundo específico'];
+const contaNome = id => (D.contas.find(c => c.id === id) || {}).nome || '';
+const contaDoNome = n => { const c = D.contas.find(x => x.nome === n); return c ? c.id : null; };
+const movConta = e => e.status === 'ok' || e.status === 'transferencia';
+function saldoConta(id){ return soma(D.lancamentos.filter(e => movConta(e) && (id == null ? !e.conta_id && e.status === 'ok' : e.conta_id === id)), e => e.tipo === 'entrada' ? e.valor : -e.valor); }
+function transferencias(){
+  const g = {}; D.lancamentos.filter(e => e.status === 'transferencia' && e.transferencia).forEach(e => (g[e.transferencia] = g[e.transferencia] || {})[e.tipo] = e);
+  return Object.entries(g).map(([k, p]) => ({ k, de:p.saida, para:p.entrada, data:(p.saida || p.entrada).data, valor:(p.saida || p.entrada).valor, desc:(p.saida || p.entrada).descricao })).sort((a, b) => b.data.localeCompare(a.data));
+}
+V['tesouraria-contas'] = () => {
+  const semN = lancOk().filter(e => !e.conta_id).length, semS = saldoConta(null), tr = transferencias().slice(0, 15);
+  const card = (nome, tipo, s, acao) => `<div class="item ${acao ? 'tap' : ''}" ${acao ? `onclick="${acao}"` : ''}><div class="t"><b>${esc(nome)}</b><small>${esc(tipo)}</small></div><span class="v ${s < 0 ? 'out' : ''}">${R(s)}</span></div>`;
+  return `${cab('tesouraria', 'contas', `<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="formTransf()">Transferir</button><button class="btn" onclick="formConta()">+ Nova conta</button></div>`)}
+    <div class="stats"><div class="stat main"><span>Saldo total (todas as contas)</span><b>${R(saldoAtual())}</b></div>
+      <div class="stat"><span>Contas e caixas</span><b>${D.contas.length}</b></div>
+      <div class="stat"><span>Lançamentos sem conta</span><b class="${semN ? 'wn' : 'in'}">${semN}</b></div></div>
+    <div class="list">${D.contas.length ? D.contas.slice().sort((a, b) => a.nome.localeCompare(b.nome)).map(c => card(c.nome, c.tipo, saldoConta(c.id), `formConta(${c.id})`)).join('') : vazio('Nenhuma conta cadastrada. Cadastre o banco, o caixa de dinheiro e o que mais a igreja usar.')}
+      ${semN ? card('Sem conta definida', semN + ' lançamento(s) sem conta', semS, '') : ''}</div>
+    ${semN && D.contas.length ? `<div class="row" style="justify-content:flex-start"><button class="btn sm ghost" onclick="formAtribuir()">Definir a conta dos ${semN} lançamento(s) sem conta</button></div>` : ''}
+    <div class="card"><h3 class="sub" style="margin:0 0 6px">Transferências recentes</h3>
+      ${tr.length ? `<div class="list">${tr.map(t => `<div class="item tap" onclick="formDelTransf('${esc(t.k)}')">${tile(t.data)}<div class="t"><b>${esc(contaNome(t.de && t.de.conta_id) || '?')} → ${esc(contaNome(t.para && t.para.conta_id) || '?')}</b><small>${esc(t.desc || 'Transferência entre contas')}</small></div><span class="v">${R(t.valor)}</span></div>`).join('')}</div>` : vazio('Nenhuma transferência ainda.')}</div>
+    <p class="note">Transferências (ex.: depositar no banco o dinheiro das ofertas) mudam o saldo de cada conta, mas não contam como entrada nem saída: ficam fora do fluxo de caixa, da DRE e da transparência pública. Ao lançar, escolha a conta no campo "Conta / caixa".</p>`;
+};
+function formConta(id){
+  const c = D.contas.find(x => x.id === id) || { tipo:'Banco' };
+  folha({ titulo: id ? 'Editar conta' : 'Nova conta ou caixa',
+    topo: id ? `<p class="note">Saldo atual: <b>${R(saldoConta(id))}</b></p>` : '',
+    campos:[ { id:'nome', label:'Nome', value:c.nome, ph:'Ex.: Banco do Brasil, Caixa da secretaria' },
+      { id:'tipo', label:'Tipo', type:'select', options:TIPOS_CONTA, value:c.tipo },
+      ...(id ? [] : [{ id:'saldo', label:'Saldo que existe hoje nesta conta (R$, opcional)', type:'number', step:'0.01', min:'0', req:false, ph:'0,00' }]) ],
+    salvar: async v => {
+      if (!v.nome) throw new Error('Informe o nome da conta.');
+      if (D.contas.some(x => x.nome.toLowerCase() === v.nome.toLowerCase() && x.id !== id)) throw new Error('Já existe uma conta com esse nome.');
+      if (id){ await db.alterar('contas', id, { nome:v.nome, tipo:v.tipo }); }
+      else {
+        const r = await db.inserir('contas', { nome:v.nome, tipo:v.tipo });
+        const s = Number(String(v.saldo || '').replace(',', '.'));
+        if (s > 0 && r) await db.inserir('lancamentos', { data:hojeISO(), tipo:'entrada', categoria:'Saldo inicial', descricao:'Saldo inicial · ' + v.nome, valor:Math.round(s * 100) / 100, status:'ok', conta_id:r.id }, { retornar:false });
+      }
+      await atualizar(); toast('Conta salva'); },
+    excluir: id ? async () => { if (D.lancamentos.some(e => e.conta_id === id)) throw new Error('Esta conta tem lançamentos. Mude a conta deles antes de excluir.'); await db.excluir('contas', id); await atualizar(); toast('Conta excluída'); } : null });
+}
+function formTransf(){
+  if (D.contas.length < 2){ toast('Cadastre pelo menos duas contas para transferir.'); return; }
+  const ns = D.contas.map(c => c.nome).sort();
+  folha({ titulo:'Transferência entre contas',
+    campos:[ { id:'de', label:'Sai da conta', type:'select', options:ns, value:ns[0] }, { id:'para', label:'Entra na conta', type:'select', options:ns, value:ns[1] },
+      { id:'valor', label:'Valor (R$)', type:'number', step:'0.01', min:'0.01' }, { id:'data', label:'Data', type:'date', value:hojeISO() },
+      { id:'desc', label:'Descrição', req:false, ph:'Ex.: Depósito das ofertas de domingo' } ],
+    salvar: async v => {
+      if (v.de === v.para) throw new Error('Escolha contas diferentes.');
+      const val = valor(v.valor), k = 'T' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), desc = v.desc || 'Transferência entre contas';
+      const base = { data:v.data, categoria:'Transferência', descricao:desc, valor:val, status:'transferencia', transferencia:k };
+      await db.inserir('lancamentos', { ...base, tipo:'saida', conta_id:contaDoNome(v.de) }, { retornar:false });
+      await db.inserir('lancamentos', { ...base, tipo:'entrada', conta_id:contaDoNome(v.para) }, { retornar:false });
+      await atualizar(); toast('Transferência registrada'); } });
+}
+function formDelTransf(k){
+  const t = transferencias().find(x => x.k === k); if (!t) return;
+  folha({ titulo:'Transferência', topo:`<p>${esc(contaNome(t.de && t.de.conta_id))} → ${esc(contaNome(t.para && t.para.conta_id))}<br><b>${R(t.valor)}</b> em ${dtBR(t.data)}<br><span class="note">${esc(t.desc || '')}</span></p>`,
+    excluir: async () => { for (const e of D.lancamentos.filter(x => x.transferencia === k)) await db.excluir('lancamentos', e.id); await atualizar(); toast('Transferência excluída'); } });
+}
+function formAtribuir(){
+  const l = lancOk().filter(e => !e.conta_id), ns = D.contas.map(c => c.nome).sort();
+  folha({ titulo:'Definir conta', topo:`<p class="note">${l.length} lançamento(s) sem conta vão para a conta escolhida.</p>`,
+    campos:[ { id:'c', label:'Conta', type:'select', options:ns, value:ns[0] } ],
+    salvar: async v => { const id = contaDoNome(v.c); for (const e of l) await db.alterar('lancamentos', e.id, { conta_id:id }); await atualizar(); toast('Contas definidas'); } });
+}
+
+/* ---------- Impostos e folha ---------- */
+const IMP0 = { inss:[[1621.00, 7.5], [2902.84, 9], [4354.27, 12], [8475.55, 14]], ir:[[2428.80, 0, 0], [2826.65, 7.5, 182.16], [3751.05, 15, 394.16], [4664.68, 22.5, 675.49], [null, 27.5, 908.73]],
+  dep:189.59, simp:607.20, min:1621.00, isen:5000, redLim:7350 };
+const impT = () => ({ ...IMP0, ...conteudoDe('impostos') });
+const r2 = v => Math.round(v * 100) / 100;
+function inssEmp(b){ let t = 0, ant = 0; for (const [teto, a] of impT().inss){ if (b <= ant) break; t += (Math.min(b, teto) - ant) * a / 100; ant = teto; } return r2(t); }
+function irrfDe(bruto, base){ const T = impT(); let ir = 0;
+  for (const [ate, a, d] of T.ir) if (ate === null || base <= ate){ ir = Math.max(0, base * a / 100 - d); break; }
+  if (bruto <= T.isen) ir = 0; else if (bruto <= T.redLim) ir = Math.max(0, ir - Math.max(0, 978.62 - 0.133145 * bruto));
+  return r2(ir); }
+function calcIR(bruto, inss, dep){ const T = impT(), leg = bruto - inss - dep * T.dep, simp = bruto - T.simp, base = Math.max(0, Math.min(leg, simp));
+  return { base:r2(base), ir:irrfDe(bruto, base), modo: simp < leg ? 'desconto simplificado' : 'deduções legais' }; }
+const impLinha = (l, v, c = '') => `<tr><td>${l}</td><td class="${c}" style="text-align:right;white-space:nowrap">${R(v)}</td></tr>`;
+const impIn = (id, l, v, extra = '') => `<label for="${id}">${l}<input id="${id}" type="number" step="0.01" value="${v}" oninput="impCalc()" ${extra}></label>`;
+V['tesouraria-impostos'] = () => { setTimeout(impCalc, 0); const T = impT();
+  return `${cab('tesouraria', 'impostos', EU && EU.geral ? '<button class="btn ghost" onclick="formTabelas()">Editar tabelas</button>' : '')}
+    <div class="card"><h3 class="sub" style="margin:0 0 10px">Funcionário com carteira assinada (CLT)</h3>
+      <div class="grid2">${impIn('i_sal', 'Salário bruto (R$)', 3000)}${impIn('i_dep', 'Dependentes (IR)', 0, 'step="1" min="0"')}${impIn('i_rat', 'RAT × FAP (%)', 1)}${impIn('i_ter', 'Terceiros (%)', 5.8)}</div>
+      <div id="r_folha"></div>
+      <p class="note">Igreja sem certificação CEBAS paga o INSS patronal de 20%. Com CEBAS, a cota patronal pode ser isenta: nesse caso desconsidere essa linha. Recolhimentos: DCTFWeb (INSS e IRRF) e FGTS Digital.</p></div>
+    <div class="card"><h3 class="sub" style="margin:0 0 10px">Prebenda pastoral (côngrua)</h3>
+      <div class="grid2">${impIn('p_val', 'Valor mensal (R$)', 5000)}${impIn('p_dep', 'Dependentes (IR)', 0, 'step="1" min="0"')}
+        <label for="p_inss">O pastor recolhe INSS como contribuinte individual?<select id="p_inss" onchange="impCalc()"><option value="20">Sim · 20% (plano normal)</option><option value="11">Sim · 11% (plano simplificado)</option><option value="0">Não</option></select></label></div>
+      <div id="r_preb"></div>
+      <p class="note">A prebenda paga ao ministro em razão do ofício não gera INSS patronal para a igreja (Lei 8.212/91, art. 22, §13), desde que não dependa da arrecadação e seja igual para ministros na mesma condição. Para o pastor, é rendimento tributável de IR.</p></div>
+    <div class="card"><h3 class="sub" style="margin:0 0 10px">Retenções sobre serviços contratados</h3>
+      <div class="grid2">${impIn('s_val', 'Valor da nota (R$)', 2000)}
+        <label for="s_tipo">Prestador<select id="s_tipo" onchange="impCalc()"><option value="pf">Pessoa física (autônomo / RPA)</option><option value="pj">Pessoa jurídica</option></select></label>
+        ${impIn('s_iss', 'ISS do município (%)', 5)}
+        <label for="s_ret">Reter ISS?<select id="s_ret" onchange="impCalc()"><option value="1">Sim</option><option value="0">Não</option></select></label></div>
+      <div id="r_serv"></div></div>
+    <p class="note"><b>Importante:</b> templos têm imunidade de impostos sobre patrimônio, renda e serviços ligados às suas finalidades (Constituição, art. 150, VI, "b"): por isso dízimos e ofertas não pagam imposto. Mas a igreja continua obrigada a recolher INSS patronal e FGTS de funcionários, reter IRRF e INSS de salários e autônomos e entregar eSocial, EFD-Reinf, DCTFWeb e ECD. Tabelas usadas: INSS até ${R(T.inss[T.inss.length - 1][0])}, isenção de IR até ${R(T.isen)}. Confira os valores vigentes com o contador.</p>`;
+};
+function impCalc(){
+  const n = id => +($('#' + id) || {}).value || 0; if (!$('#r_folha')) return;
+  const s = n('i_sal'), dep = n('i_dep'), rat = n('i_rat'), ter = n('i_ter'), inss = inssEmp(s), I = calcIR(s, inss, dep);
+  const pat = s * .2, rv = s * rat / 100, tv = s * ter / 100, fg = s * .08, prov = (s / 12 * 4 / 3 + s / 12) * (1 + .2 + rat / 100 + ter / 100 + .08);
+  $('#r_folha').innerHTML = `<div class="grid2"><table class="tbl"><thead><tr><th>Para o funcionário</th><th></th></tr></thead><tbody>${impLinha('Salário bruto', s)}${impLinha('(−) INSS descontado', -inss, 'out')}${impLinha(`(−) IRRF (base ${R(I.base)}, ${I.modo})`, -I.ir, 'out')}${impLinha('<b>Salário líquido</b>', s - inss - I.ir, 'in')}</tbody></table>
+    <table class="tbl"><thead><tr><th>Custo para a igreja</th><th></th></tr></thead><tbody>${impLinha('INSS patronal (20%)', pat)}${impLinha('RAT × FAP', rv)}${impLinha('Terceiros', tv)}${impLinha('FGTS (8%)', fg)}${impLinha('Reserva de férias + 1/3 e 13º com encargos', prov)}${impLinha('<b>Custo mensal total</b>', s + pat + rv + tv + fg + prov)}</tbody></table></div>`;
+  const v = n('p_val'), pd = n('p_dep'), op = +$('#p_inss').value, T = impT(), teto = T.inss[T.inss.length - 1][0];
+  const pin = op === 20 ? r2(Math.min(v, teto) * .2) : op === 11 ? r2(T.min * .11) : 0, P = calcIR(v, pin, pd);
+  $('#r_preb').innerHTML = `<table class="tbl"><tbody>${impLinha('Prebenda bruta', v)}${impLinha('INSS do pastor (ele mesmo recolhe; abate do IR)', -pin, 'out')}${impLinha(`IRRF que a igreja retém (base ${R(P.base)}, ${P.modo})`, -P.ir, 'out')}${impLinha('<b>Valor líquido pago ao pastor</b>', v - P.ir, 'in')}${impLinha('INSS patronal da igreja', 0)}</tbody></table>`;
+  const sv = n('s_val'), pf = $('#s_tipo').value === 'pf', iss = $('#s_ret').value === '1' ? sv * n('s_iss') / 100 : 0;
+  if (pf){ const si = r2(Math.min(sv, teto) * .11), S = calcIR(sv, si, 0), sp = sv * .2;
+    $('#r_serv').innerHTML = `<table class="tbl"><tbody>${impLinha('Valor do serviço', sv)}${impLinha('(−) INSS retido do autônomo (11%)', -si, 'out')}${impLinha('(−) IRRF retido', -S.ir, 'out')}${impLinha('(−) ISS retido', -iss, 'out')}${impLinha('<b>Líquido ao prestador</b>', sv - si - S.ir - iss, 'in')}${impLinha('INSS patronal 20% (custo da igreja)', sp)}${impLinha('<b>Custo total para a igreja</b>', sv + sp)}</tbody></table>`; }
+  else { const cs = sv > 215.05 ? sv * .0465 : 0, ir = sv * .015 > 10 ? sv * .015 : 0;
+    $('#r_serv').innerHTML = `<table class="tbl"><tbody>${impLinha('Valor da nota', sv)}${impLinha('(−) IRRF 1,5% (serviços profissionais, se for o caso)', -ir, 'out')}${impLinha('(−) PIS, COFINS e CSLL (4,65%)', -cs, 'out')}${impLinha('(−) ISS retido', -iss, 'out')}${impLinha('<b>Líquido a pagar ao fornecedor</b>', sv - ir - cs - iss, 'in')}</tbody></table><p class="note">As retenções de empresas dependem do tipo de serviço. Fornecedor do Simples Nacional normalmente fica dispensado. Confirme com o contador.</p>`; }
+}
+function formTabelas(){
+  const T = impT(), j = a => a.map(x => x.map(y => y === null ? '' : y).join(';')).join(' | ');
+  folha({ titulo:'Tabelas de impostos',
+    topo:'<p class="note">Faixas separadas por " | ". INSS: teto;alíquota. IRRF: até;alíquota;dedução (a última faixa fica com o "até" vazio).</p>',
+    campos:[ { id:'inss', label:'INSS do empregado (progressivo)', value:j(T.inss) }, { id:'ir', label:'IRRF mensal', value:j(T.ir) },
+      { id:'dep', label:'Dedução por dependente (R$)', type:'number', step:'0.01', value:T.dep }, { id:'simp', label:'Desconto simplificado do IR (R$)', type:'number', step:'0.01', value:T.simp },
+      { id:'min', label:'Salário mínimo (R$)', type:'number', step:'0.01', value:T.min }, { id:'isen', label:'IR: isento até (R$)', type:'number', step:'0.01', value:T.isen },
+      { id:'red', label:'IR: redução parcial até (R$)', type:'number', step:'0.01', value:T.redLim } ],
+    salvar: async v => {
+      const p = (s, k) => s.split('|').map(x => x.trim()).filter(Boolean).map(l => l.split(';').map((y, i) => y.trim() === '' && i === 0 ? null : Number(y.replace(',', '.'))).slice(0, k));
+      const inss = p(v.inss, 2), ir = p(v.ir, 3);
+      if (!inss.length || !ir.length || inss.flat().some(x => isNaN(x)) || ir.flat().some(x => x !== null && isNaN(x))) throw new Error('Confira o formato das faixas.');
+      await salvarConteudo('impostos', { inss, ir, dep:+v.dep, simp:+v.simp, min:+v.min, isen:+v.isen, redLim:+v.red }); await atualizar(); toast('Tabelas salvas'); } });
+}
+
+/* ---------- Certidão de membro ---------- */
+V['membros-certidoes'] = () => {
+  const l = D.membros.filter(m => m.situacao === 'Ativo').sort((a, b) => a.nome.localeCompare(b.nome));
+  return `${cab('membros', 'certidoes')}
+    <div class="list">${l.length ? l.map(m => `<div class="item tap" onclick="certidao(${m.id})"><div class="av">${m.foto ? `<img src="${esc(m.foto)}" alt="">` : ini(m.nome)}</div><div class="t"><b>${esc(m.nome)}</b><small>${esc(cargosDe(m).join(' · '))}${m.membro_desde ? ' · membro desde ' + dtBR(m.membro_desde) : ''}</small></div><span class="btn sm ghost">Certidão</span></div>`).join('') : vazio('Nenhum membro ativo.')}</div>
+    <p class="note">A certidão abre numa página própria, pronta para imprimir ou salvar em PDF. Os dados vêm do cadastro do membro: confira nome, nascimento e "membro desde" antes de emitir.</p>`;
+};
+function certidao(id){
+  const m = D.membros.find(x => x.id === id); if (!m) return;
+  const quem = c => (D.membros.find(x => x.situacao === 'Ativo' && cargosDe(x).includes(c)) || {}).nome || '';
+  const pres = quem('Presidente Eclesiástico'), sec = quem('Secretário(a)'), nomeIg = CFG.nomeIgreja || 'Igreja';
+  const hoje = new Date().toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' });
+  const cargos = cargosLider(m), num = String(m.id).padStart(5, '0');
+  const w = window.open('', '_blank'); if (!w){ toast('Permita abrir janelas para emitir a certidão.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Certidão de membro · ${esc(m.nome)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600&display=swap">
+<style>@page{size:A4;margin:12mm}body{margin:0;background:#f4efe7;font-family:Montserrat,Arial,sans-serif;color:#1d2421;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bar{text-align:center;padding:14px}.bar button{font:inherit;background:#b8955a;color:#fff;border:0;padding:10px 22px;cursor:pointer}
+.pg{max-width:186mm;margin:0 auto 20px;background:#fbf8f2;border:1px solid #b8955a;outline:6px solid #fbf8f2;box-shadow:0 0 0 7px #1b2723;padding:16mm 18mm;min-height:250mm;box-sizing:border-box;text-align:center;position:relative}
+.logo{width:84px;height:84px;margin:0 auto 6px;background:#1b2723;-webkit-mask:url("${LOGO_SRC}") center/contain no-repeat;mask:url("${LOGO_SRC}") center/contain no-repeat}
+.ig{font-family:"Cormorant Garamond",Georgia,serif;font-size:26pt;font-weight:600;letter-spacing:.02em}.sub{font-style:italic;color:#6f716b;font-size:10pt}.dados{font-size:8.5pt;color:#6f716b;margin-top:4px}
+.fio{width:60px;height:1px;background:#b8955a;margin:18px auto}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:30pt;letter-spacing:.14em;margin:6px 0 2px;color:#1b2723}.num{font-size:9pt;color:#9c7a42;letter-spacing:.2em;text-transform:uppercase}
+.tx{text-align:justify;font-size:12pt;line-height:2;margin:14mm 4mm 10mm;text-indent:2.2em}.tx b{font-family:"Cormorant Garamond",Georgia,serif;font-size:14.5pt}
+.dt{text-align:right;font-style:italic;margin:0 4mm}
+.as{display:flex;justify-content:space-around;gap:20px;margin-top:30mm}.as div{flex:1;max-width:72mm;border-top:1px solid #1d2421;padding-top:6px;font-size:9.5pt}.as small{display:block;color:#6f716b;font-style:italic}
+@media print{.bar{display:none}body{background:#fff}.pg{margin:0 auto}}</style></head><body>
+<div class="bar"><button onclick="print()">Imprimir ou salvar em PDF</button></div>
+<div class="pg"><div class="logo"></div><div class="ig">${esc(nomeIg)}</div>${CFG.subtitulo ? `<div class="sub">${esc(CFG.subtitulo)}</div>` : ''}
+<div class="dados">${CFG.cnpj ? 'CNPJ ' + esc(CFG.cnpj) + ' · ' : ''}${esc(CFG.endereco || '')}</div>
+<div class="fio"></div><h1>CERTIDÃO DE MEMBRO</h1><div class="num">Matrícula nº ${num}</div>
+<p class="tx">Certificamos, para os devidos fins, que <b>${esc(m.nome)}</b>${m.nascimento ? ', nascido(a) em ' + dtBR(m.nascimento) : ''}, é membro ativo e em plena comunhão da ${esc(nomeIg)}${m.membro_desde ? ', desde ' + dtBR(m.membro_desde) : ''}${cargos.length ? `, exercendo ${cargos.length > 1 ? 'os cargos de' : 'o cargo de'} <b>${esc(cargos.join(', '))}</b>` : ''}${m.ministerio && m.ministerio !== 'Nenhum' ? ` e servindo no ministério ${esc(m.ministerio)}` : ''}. Por ser expressão da verdade, firmamos a presente certidão.</p>
+<p class="dt">${esc(CFG.cidade || '')}${CFG.cidade ? ', ' : ''}${hoje}.</p>
+<div class="as"><div>${esc(pres) || '&nbsp;'}<small>Presidente Eclesiástico</small></div><div>${esc(sec) || '&nbsp;'}<small>Secretaria</small></div></div></div>
+</body></html>`);
+  w.document.close();
+}
+
 (async function iniciar(){
   const nome = CFG.nomeIgreja || 'Igreja';
   document.title = nome;
