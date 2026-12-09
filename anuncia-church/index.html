@@ -1303,6 +1303,10 @@ html.escuro .hx-tile b,html.escuro .hx-t b,html.escuro .hx-sh b,html.escuro .hx-
 html.escuro .hx-seg{background:#0b1f38}html.escuro .hx-seg button[aria-selected=true]{background:#5b86b6}
 html.escuro .hx-barra,html.escuro .hx-cat i{background:#12294a}
 @media (max-width:899px){html.escuro body.restrito #tabbar.ig{background:#0b1f38;border-color:#1f3a5c}html.escuro body.restrito #tabbar.ig button[aria-current="page"] .tb-ic{background:#5b86b6}}
+
+#side .menu-tema .hx-tema span.on,#side .menu-tema .hx-tema span.on *{color:#14294a!important;stroke:#14294a!important}
+.menu-tema{display:flex;align-items:center;gap:8px;padding:6px 12px;color:inherit}.menu-tema>span{display:flex;align-items:center;gap:12px;font-size:.92rem}.menu-tema>span svg{width:20px;height:20px}
+.menu-tema .hx-tema{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}.menu-tema .hx-tema span{width:28px;height:28px;color:rgba(255,255,255,.7)}.menu-tema .hx-tema span.on{background:#fff;color:#14294a}.menu-tema .hx-tema{padding:3px!important;width:auto!important;margin:0 0 0 auto!important}.menu-tema .hx-tema svg{display:block!important;width:16px!important;height:16px!important;stroke:currentColor!important;opacity:1!important}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -3559,7 +3563,7 @@ function render(){
   let menu = '';
   if (EU){
     /* só aparece o que esta pessoa pode acessar (as regras do banco garantem o mesmo) */
-    menu += `<div class="grp-t">${SVG(IC.cadeado).replace('<svg','<svg width="12" height="12"')} Área restrita</div>${item('painel','Painel','painel')}${item('perfil','Meu perfil','perfil')}`;
+    menu += `<div class="grp-t">${SVG(IC.cadeado).replace('<svg','<svg width="12" height="12"')} Área restrita</div>${item('painel','Painel','painel')}${item('perfil','Meu perfil','perfil')}<div class="menu-tema"><span>${SVG(escuro() ? IC.lua : IC.sol)}<span>${escuro() ? 'Modo noite' : 'Modo dia'}</span></span>${chaveTema()}</div>`;
     setoresVisiveis().forEach(s => {
       const aberto = sec === s;
       menu += item(s, SITES[s].nome, SITES[s].ic, aberto ? 0 : pendSetor(s), aberto && !sub ? '' : (aberto ? 'open' : ''));
