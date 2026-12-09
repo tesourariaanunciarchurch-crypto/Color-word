@@ -3387,6 +3387,8 @@ function formMembro(id, situacao, familiaPre){
       { id:'min', label:'Ministério', type:'select', options:minis(), value:m.ministerio || (situacao==='Visitante' ? 'Nenhum' : '') }, { id:'sit', label:'Situação', type:'select', options:['Ativo','Visitante','Inativo'], value:m.situacao },
       { id:'saida_em', label:'Data em que saiu da igreja', type:'date', value:m.saida_em || '', req:false, se:'sit=Inativo' },
       { id:'saida_motivo', label:'Motivo da saída', type:'select', options:MOTIVOS_SAIDA, value:m.saida_motivo || '', req:false, se:'sit=Inativo' },
+      { id:'batizado', label:'É batizado(a)?', type:'select', options:['Não informado','Sim','Não'], value: m.batizado === true ? 'Sim' : m.batizado === false ? 'Não' : 'Não informado', req:false },
+      { id:'batismo_em', label:'Data do batismo (se souber)', type:'date', value:m.batismo_em || '', req:false, se:'batizado=Sim' },
       { id:'nasc', label:'Data de nascimento', type:'date', value:m.nascimento || '', req:false },
       { id:'desde', label:'Membro desde', type:'date', value:m.membro_desde || '', req:false },
       { id:'foto', label: m.foto ? 'Trocar foto da carteirinha' : 'Foto da carteirinha (opcional)', type:'file', accept:'image/*', req:false },
@@ -3398,7 +3400,7 @@ function formMembro(id, situacao, familiaPre){
       const sel = [v.cargo, v.cargo2, v.cargo3].filter(c => c && c !== '(nenhum)');
       if (new Set(sel).size !== sel.length) throw new Error('Escolha cargos diferentes em cada campo.');
       let cs = sel.filter(c => c !== 'Membro'); if (!cs.length) cs = ['Membro'];
-      const row = { nome:v.nome, telefone:v.tel, cargo:cs[0], cargo2:cs[1] || '', cargo3:cs[2] || '', ministerio:v.min, situacao:v.sit, nascimento:v.nasc || null, membro_desde:v.desde || null };
+      const row = { nome:v.nome, telefone:v.tel, cargo:cs[0], cargo2:cs[1] || '', cargo3:cs[2] || '', ministerio:v.min, situacao:v.sit, nascimento:v.nasc || null, membro_desde:v.desde || null, batizado: v.batizado === 'Sim' ? true : v.batizado === 'Não' ? false : null, batismo_em: v.batizado === 'Sim' ? (v.batismo_em || null) : null };
       if (v.sit === 'Inativo'){ row.saida_em = v.saida_em || (m.situacao !== 'Inativo' ? hojeISO() : (m.saida_em || null)); row.saida_motivo = v.saida_motivo || ''; } else { row.saida_em = null; row.saida_motivo = ''; }
       const crianca = v.faixa === CRIANCA_TXT, idDe = r => { const f = ads.find(a => a.r === r); return f ? f.id : null; };
       row.faixa = crianca ? 'Criança' : 'Adulto';
@@ -4502,7 +4504,7 @@ function relMembros(){
   const fx = l.reduce((o, m) => { const i = idadeDe(m.nascimento); const k = i == null ? 'Não informada' : i < 12 ? 'Crianças (0–11)' : i < 18 ? 'Adolescentes (12–17)' : i < 30 ? 'Jovens (18–29)' : i < 60 ? 'Adultos (30–59)' : 'Idosos (60+)'; o[k] = (o[k] || 0) + 1; return o; }, {});
   const ordemFx = ['Crianças (0–11)', 'Adolescentes (12–17)', 'Jovens (18–29)', 'Adultos (30–59)', 'Idosos (60+)', 'Não informada'];
   const ano = new Date().getFullYear(), novos = l.filter(m => (m.membro_desde || '').startsWith(String(ano))).length;
-  const corpo = `<div class="kpis"><div class="kpi"><span>Membros ativos</span><b>${l.length}</b><small>${vis} visitante${vis === 1 ? '' : 's'} em acompanhamento</small></div><div class="kpi"><span>Com cargo</span><b>${l.filter(temCargo).length}</b><small>${l.length - l.filter(temCargo).length} só membros</small></div><div class="kpi"><span>Em famílias</span><b>${l.filter(m => m.familia_id).length}</b><small>${D.nucleos.length} famílias cadastradas</small></div><div class="kpi"><span>Entraram em ${ano}</span><b>${novos}</b><small>pela data "membro desde"</small></div></div>
+  const corpo = `<div class="kpis"><div class="kpi"><span>Membros ativos</span><b>${l.length}</b><small>${vis} visitante${vis === 1 ? '' : 's'} em acompanhamento</small></div><div class="kpi"><span>Batizados</span><b>${l.filter(m => m.batizado === true).length}</b><small>${l.filter(m => m.batizado === false).length} não batizados</small></div><div class="kpi"><span>Com cargo</span><b>${l.filter(temCargo).length}</b><small>${l.length - l.filter(temCargo).length} só membros</small></div><div class="kpi"><span>Em famílias</span><b>${l.filter(m => m.familia_id).length}</b><small>${D.nucleos.length} famílias cadastradas</small></div><div class="kpi"><span>Entraram em ${ano}</span><b>${novos}</b><small>pela data "membro desde"</small></div></div>
 <h2>Lista de membros</h2>
 <table><thead><tr><th>Nº</th><th>Nome</th><th>Cargo(s)</th><th>Idade</th><th>Telefone</th><th>Membro desde</th><th>Ministério</th><th>Família</th></tr></thead>
 <tbody>${l.map(m => `<tr><td>${matricula(m)}</td><td><b>${esc(m.nome)}</b></td><td>${esc(cargosDe(m).join(', '))}</td><td>${idadeTxt(m)}</td><td>${esc(m.telefone || '—')}</td><td>${m.membro_desde ? dtBR(m.membro_desde) : '—'}</td><td>${esc(m.ministerio && m.ministerio !== 'Nenhum' ? m.ministerio : '—')}</td><td>${esc(famDe(m) || '—')}</td></tr>`).join('')}</tbody>
