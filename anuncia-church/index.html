@@ -1269,7 +1269,7 @@ body.so-restrito .lp-links,body.so-restrito .lp-cta .insta-ic:not(.tema-ic){disp
 .hx-sub{font-size:.8rem;opacity:.85}.up{color:#5ad19a}.dn{color:#ff7b86}.hx-hero .dn{color:#ffb3b9}
 .hx-graf{width:100%;height:110px;display:block;margin-top:10px}.hx-eixo{display:flex;justify-content:space-between;font-size:.68rem;opacity:.6;padding:2px 4px}.hx-eixo .hj{opacity:1;background:#fff;color:#14294a;border-radius:99px;padding:1px 8px;font-weight:700}
 .hx-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
-.hx-tile{background:#fff;border:1px solid #e3eaf2;border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer}.hx-tile span{font-size:.72rem;color:#6b7f95}.hx-tile b{font-size:1.35rem;color:#14294a}
+.hx-tile{background:#fff;border:1px solid #e3eaf2;border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer}.hx-tile span{font-size:.72rem;color:#6b7f95}.hx-tile b{font-size:1.35rem;color:#14294a}.hx-tile small{font-size:.66rem;color:#6b7f95}.hx-tile small.up{color:#1f8a5a}.hx-tile small.dn{color:#c0573a}
 .hx-sec{margin-bottom:16px}.hx-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.hx-sh b{color:#14294a}.hx-sh button{border:0;background:none;color:#3f6593;font-weight:600;cursor:pointer}.hx-sh>span{font-size:.8rem;color:#6b7f95}
 .hx-lista{background:#fff;border:1px solid #e3eaf2;border-radius:20px;overflow:hidden}
 .hx-it{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid #eef2f6;background:none;padding:12px 14px;text-align:left;cursor:pointer}.hx-it:last-child{border-bottom:0}
@@ -1309,6 +1309,7 @@ html.escuro .hx-barra,html.escuro .hx-cat i{background:#12294a}
 .menu-tema .hx-tema{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2)}.menu-tema .hx-tema span{width:28px;height:28px;color:rgba(255,255,255,.7)}.menu-tema .hx-tema span.on{background:#fff;color:#14294a}.menu-tema .hx-tema{padding:3px!important;width:auto!important;margin:0 0 0 auto!important}.menu-tema .hx-tema svg{display:block!important;width:16px!important;height:16px!important;stroke:currentColor!important;opacity:1!important}
 .chip.bat{background:#e3f1fd;color:#1d5f99}.chip.nbat{background:#f3f0e8;color:#8a6d2b}html.escuro .chip.bat{background:#12365c;color:#c0e6fd}html.escuro .chip.nbat{background:#3a3220;color:#f0d9a0}
 #listaM .item .t{flex:1;min-width:0}#listaM .item .t b{display:block;word-break:normal;overflow-wrap:anywhere}.mchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.mchips .chip{margin:0;white-space:nowrap;font-size:.72rem}
+.hx-tiles.fin .hx-tile{min-width:0}.hx-tiles.fin .hx-tile b{font-size:1.1rem;white-space:nowrap}@media (max-width:560px){.hx-tiles.fin{grid-template-columns:1fr 1fr}.hx-tiles.fin .hx-tile:last-child{grid-column:1/-1}}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -2263,7 +2264,7 @@ V.painel = () => {
 
 V.setor = sec => {
   const S = SITES[sec];
-  return migalha(sec) + ttl('Setor', S.nome) + `<p class="note" style="margin-top:-14px">${S.desc}</p>
+  return migalha(sec) + ttl('Setor', S.nome) + `<p class="note" style="margin-top:-14px">${S.desc}</p>${sec === 'tesouraria' ? resumoTesouraria() : ''}
     <div class="tiles">${S.subs.map(x => { const n = pend(sec, x.k); return `<button class="tilecard" onclick="go('${sec}-${x.k}')">
       <span class="tc-h"><b>${x.n}</b>${n ? `<span class="count">${n}</span>` : ''}</span>
       <em>${x.d}</em><span class="tc-k">${esc(kpi(sec, x.k))}</span><span class="tc-go">Abrir ›</span></button>`; }).join('')}</div>`;
@@ -5078,5 +5079,18 @@ V['tesouraria-resumo'] = () => {
 };
 
 function chaveTema(){ const e = escuro(); return `<button class="hx-tema" onclick="alternarTema();render()" role="switch" aria-checked="${e}" aria-label="Modo noite" title="${e ? 'Mudar para modo dia' : 'Mudar para modo noite'}"><span class="${e ? '' : 'on'}">${SVG(IC.sol)}</span><span class="${e ? 'on' : ''}">${SVG(IC.lua)}</span></button>`; }
+
+function resumoTesouraria(){
+  const m = mesAtual(), cur = doMes(m), ant = doMes(addMes(m, -1)), f = folego(), pe = pct(cur.ent, ant.ent), ps = pct(cur.sai, ant.sai);
+  const var_ = (v, bomSubir) => v == null ? '<small>sem mês anterior</small>' : `<small class="${(v >= 0) === bomSubir ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}% vs. ${MESES[(new Date().getMonth() + 11) % 12]}</small>`;
+  const ms = ultimosMeses(6), ds = ms.map(doMes), mx = Math.max(1, ...ds.flatMap(d => [d.ent, d.sai]));
+  return `<div class="hx-hero" role="button" tabindex="0" onclick="go('tesouraria-resumo')" style="margin-top:6px"><div class="hx-h1"><span>Saldo em caixa hoje</span><span class="hx-pill ${folegoCor(f)}">Caixa aguenta ${esc(folegoTxt(f))}</span></div>
+    <div class="hx-val"><small>R$</small>${R(f.saldo).replace(/^-?R\$\s?/, m => m.startsWith('-') ? '-' : '')}</div><div class="hx-sub">Resumo de ${MESES[new Date().getMonth()]} · toque para ver o resumo completo</div></div>
+  <div class="hx-tiles fin"><div class="hx-tile"><span>Entradas do mês</span><b class="up" style="color:#1f8a5a">${R(cur.ent)}</b>${var_(pe, true)}</div>
+    <div class="hx-tile"><span>Saídas do mês</span><b style="color:#c0573a">${R(cur.sai)}</b>${var_(ps, false)}</div>
+    <div class="hx-tile"><span>${cur.res >= 0 ? 'Sobra do mês' : 'Falta do mês'}</span><b>${R(Math.abs(cur.res))}</b><small>${cur.ent ? Math.round(cur.res / cur.ent * 100) + '% das entradas' : '—'}</small></div></div>
+  <div class="hx-card hx-big"><div class="hx-sh"><b>Entradas x saídas · 6 meses</b><span class="hx-leg"><i style="background:#3f6593"></i>Entradas <i style="background:#e8b04b"></i>Saídas</span></div>
+    <div class="hx-bars" style="height:130px">${ds.map((d, i) => `<div class="hx-col" title="${MESES[+ms[i].slice(5) - 1]}: entradas ${R(d.ent)} · saídas ${R(d.sai)}"><div class="hx-par"><i style="height:${d.ent / mx * 100}%;background:#3f6593"></i><i style="height:${d.sai / mx * 100}%;background:#e8b04b"></i></div><span>${MES3[+ms[i].slice(5) - 1].toLowerCase()}</span></div>`).join('')}</div></div>`;
+}
 </script>
 </body></html>
