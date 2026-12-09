@@ -4204,7 +4204,7 @@ V['secretaria-cultos'] = () => {
   const meses = [...new Set([hojeISO().slice(0, 7), ...todos.map(c => c.data.slice(0, 7))])].sort().reverse();
   const nomeMes = ym => MESES[+ym.slice(5) - 1] + ' de ' + ym.slice(0, 4);
   const media = l.length ? Math.round((t('membros') + t('visitantes')) / l.length) : 0;
-  return `${cab('secretaria', 'cultos', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="relatorioCultos()" ${l.length ? '' : 'disabled'}>Relatório do mês (PDF)</button><button class="btn" onclick="formCulto()">+ Registrar culto</button></div>`)}
+  return `${cab('secretaria', 'cultos', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="relatorioCultos()" ${l.length ? '' : 'disabled'}>Relatório do mês (PDF)</button><button class="btn ghost" onclick="relatorioAnualCultos()" ${todos.some(c => c.data.slice(0, 4) === mesCulto.slice(0, 4)) ? '' : 'disabled'}>Relatório do ano (PDF)</button><button class="btn" onclick="formCulto()">+ Registrar culto</button></div>`)}
     <div class="filtrobar"><select onchange="mesCulto=this.value;render()" aria-label="Mês">${meses.map(m => `<option value="${m}" ${m === mesCulto ? 'selected' : ''}>${nomeMes(m)}</option>`).join('')}</select></div>
     <div class="grid2">
       <div class="card"><span class="note">Cultos no mês</span><b style="font-size:1.6rem">${l.length}</b></div>
@@ -4216,6 +4216,22 @@ V['secretaria-cultos'] = () => {
     <p class="note">Registre cada culto logo depois da contagem. Quem tem acesso à Tesouraria pode marcar para lançar os dízimos e as ofertas no caixa automaticamente.</p>`;
 };
 
+const CSS_REL = () => `@page{size:A4;margin:12mm}body{margin:0;background:#eef3f8;font-family:Montserrat,Arial,sans-serif;color:#000f22;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}${CSS_BARRA}
+.bar{background:#eef3f8}.bar button{background:#3f6593}.bar .vol{background:#1b3554}
+.pg{max-width:190mm;margin:0 auto 24px;background:#fff;padding:12mm 12mm 10mm;box-sizing:border-box;box-shadow:0 4px 20px rgba(27,53,84,.12);position:relative}
+.pg::before{content:'';position:absolute;inset:0 0 auto;height:4mm;background:linear-gradient(90deg,#1b3554,#3f6593,#80aad3)}
+.top{display:flex;align-items:center;gap:12px;border-bottom:1px solid #c9d7e6;padding:4mm 0 4mm}.logo{width:48px;height:48px;flex:none;background:#1b3554;-webkit-mask:url("${LOGO_SRC}") center/contain no-repeat;mask:url("${LOGO_SRC}") center/contain no-repeat}
+.top h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:20pt;margin:0;color:#1b3554}.top p{margin:2px 0 0;color:#6b7f95;font-size:9pt}.top .per{margin-left:auto;text-align:right}.top .per b{display:block;font-size:12pt;color:#3f6593}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:5mm 0}.kpi{background:#eef3f8;border-radius:3mm;padding:3mm 3.5mm}.kpi span{display:block;font-size:8pt;color:#6b7f95}.kpi b{font-size:14pt;color:#1b3554}.kpi small{display:block;font-size:7.5pt;color:#6b7f95;margin-top:1mm}
+h2{font-size:10.5pt;color:#1b3554;margin:6mm 0 2mm;text-transform:uppercase;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;font-size:8.5pt}th{background:#1b3554;color:#fff;text-align:left;padding:2mm;font-weight:600}td{padding:1.8mm 2mm;border-bottom:1px solid #e3eaf2;vertical-align:top}.n{text-align:right;white-space:nowrap}
+tr:nth-child(even) td{background:#f7fafd}tr.obs td{font-style:italic;color:#6b7f95;font-size:8pt;padding-top:0}tfoot td{font-weight:600;background:#e6f4fe!important;border-top:2px solid #3f6593}
+.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm}.cols ul{list-style:none;margin:0;padding:0}.cols li{display:flex;justify-content:space-between;gap:8px;padding:1.4mm 0;border-bottom:1px dotted #c9d7e6;font-size:9pt}.cols li b{color:#3f6593;font-weight:600;white-space:nowrap}.vz{color:#6b7f95;font-size:9pt}
+.dest{margin-top:4mm;font-size:9pt;color:#1b3554;background:#e6f4fe;border-left:3px solid #3f6593;padding:2.5mm 3.5mm}
+.as{display:flex;gap:14mm;margin-top:16mm}.as div{flex:1;border-top:1px solid #1b3554;padding-top:4px;text-align:center;font-size:9pt}.as b{color:#1b3554}.as small{display:block;color:#6b7f95;font-style:italic}
+.rod{margin-top:6mm;font-size:7.5pt;color:#6b7f95;text-align:center}
+@media print{body{background:#fff}.pg{box-shadow:none;margin:0;max-width:none;padding:6mm 2mm 0}thead{display:table-header-group}tr{break-inside:avoid}}
+@media (max-width:700px){.kpis,.cols{grid-template-columns:1fr 1fr}.pg{padding:16px}table{font-size:7.5pt}}`;
 function relatorioCultos(){
   const l = (D.cultos || []).filter(c => c.data.slice(0, 7) === mesCulto).sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
   if (!l.length){ toast('Nenhum culto neste mês.'); return; }
@@ -4234,22 +4250,7 @@ function relatorioCultos(){
   const w = window.open('', '_blank'); if (!w){ toast('Permita abrir janelas para gerar o relatório.'); return; }
   w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório de cultos · ${esc(nomeMes)}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600&display=swap">
-<style>@page{size:A4;margin:12mm}body{margin:0;background:#eef3f8;font-family:Montserrat,Arial,sans-serif;color:#000f22;font-size:10pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}${CSS_BARRA}
-.bar{background:#eef3f8}.bar button{background:#3f6593}.bar .vol{background:#1b3554}
-.pg{max-width:190mm;margin:0 auto 24px;background:#fff;padding:12mm 12mm 10mm;box-sizing:border-box;box-shadow:0 4px 20px rgba(27,53,84,.12);position:relative}
-.pg::before{content:'';position:absolute;inset:0 0 auto;height:4mm;background:linear-gradient(90deg,#1b3554,#3f6593,#80aad3)}
-.top{display:flex;align-items:center;gap:12px;border-bottom:1px solid #c9d7e6;padding:4mm 0 4mm}.logo{width:48px;height:48px;flex:none;background:#1b3554;-webkit-mask:url("${LOGO_SRC}") center/contain no-repeat;mask:url("${LOGO_SRC}") center/contain no-repeat}
-.top h1{font-family:"Cormorant Garamond",Georgia,serif;font-size:20pt;margin:0;color:#1b3554}.top p{margin:2px 0 0;color:#6b7f95;font-size:9pt}.top .per{margin-left:auto;text-align:right}.top .per b{display:block;font-size:12pt;color:#3f6593}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:3mm;margin:5mm 0}.kpi{background:#eef3f8;border-radius:3mm;padding:3mm 3.5mm}.kpi span{display:block;font-size:8pt;color:#6b7f95}.kpi b{font-size:14pt;color:#1b3554}.kpi small{display:block;font-size:7.5pt;color:#6b7f95;margin-top:1mm}
-h2{font-size:10.5pt;color:#1b3554;margin:6mm 0 2mm;text-transform:uppercase;letter-spacing:.08em}
-table{width:100%;border-collapse:collapse;font-size:8.5pt}th{background:#1b3554;color:#fff;text-align:left;padding:2mm;font-weight:600}td{padding:1.8mm 2mm;border-bottom:1px solid #e3eaf2;vertical-align:top}.n{text-align:right;white-space:nowrap}
-tr:nth-child(even) td{background:#f7fafd}tr.obs td{font-style:italic;color:#6b7f95;font-size:8pt;padding-top:0}tfoot td{font-weight:600;background:#e6f4fe!important;border-top:2px solid #3f6593}
-.cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5mm}.cols ul{list-style:none;margin:0;padding:0}.cols li{display:flex;justify-content:space-between;gap:8px;padding:1.4mm 0;border-bottom:1px dotted #c9d7e6;font-size:9pt}.cols li b{color:#3f6593;font-weight:600;white-space:nowrap}.vz{color:#6b7f95;font-size:9pt}
-.dest{margin-top:4mm;font-size:9pt;color:#1b3554;background:#e6f4fe;border-left:3px solid #3f6593;padding:2.5mm 3.5mm}
-.as{display:flex;gap:14mm;margin-top:16mm}.as div{flex:1;border-top:1px solid #1b3554;padding-top:4px;text-align:center;font-size:9pt}.as b{color:#1b3554}.as small{display:block;color:#6b7f95;font-style:italic}
-.rod{margin-top:6mm;font-size:7.5pt;color:#6b7f95;text-align:center}
-@media print{body{background:#fff}.pg{box-shadow:none;margin:0;max-width:none;padding:6mm 2mm 0}thead{display:table-header-group}tr{break-inside:avoid}}
-@media (max-width:700px){.kpis,.cols{grid-template-columns:1fr 1fr}.pg{padding:16px}table{font-size:7.5pt}}</style></head><body>
+<style>${CSS_REL()}</style></head><body>
 ${BARRA_JANELA('Imprimir ou salvar em PDF')}
 <div class="pg"><div class="top"><div class="logo"></div><div><h1>${esc(nomeIg)}</h1><p>Relatório mensal de cultos</p></div><div class="per"><p>Período</p><b>${esc(nomeMes)}</b></div></div>
 <div class="kpis"><div class="kpi"><span>Cultos realizados</span><b>${l.length}</b></div><div class="kpi"><span>Presença total</span><b>${tm + tv}</b><small>${tm} membros · ${tv} visitantes</small></div><div class="kpi"><span>Média por culto</span><b>${Math.round((tm + tv) / l.length)}</b><small>${Math.round(tm / l.length)} membros · ${Math.round(tv / l.length)} visitantes</small></div><div class="kpi"><span>Dízimos + ofertas</span><b>${R(td + to)}</b><small>Dízimos ${R(td)} · Ofertas ${R(to)}</small></div></div>
@@ -4259,6 +4260,49 @@ ${BARRA_JANELA('Imprimir ou salvar em PDF')}
 <div class="dest">Culto com maior presença: <b>${esc(maior.tipo)} de ${dtBR(maior.data)}</b>, com ${maior.membros + maior.visitantes} pessoas (${maior.visitantes} visitantes).</div>
 <div class="cols"><div><h2>Ministrantes</h2>${lista(minis, 'culto')}</div><div><h2>Escala de diáconos</h2>${lista(diac, 'culto')}</div><div><h2>Tipos de culto</h2>${lista(tipos, 'culto')}</div></div>
 <div class="as"><div><b>${esc(sec) || '&nbsp;'}</b><small>Secretaria</small></div><div><b>${esc(adm) || '&nbsp;'}</b><small>Presidente Administrativo</small></div></div>
+<p class="rod">Gerado em ${new Date().toLocaleString('pt-BR')} por ${esc(EU && EU.nome || '')} · ${esc(nomeIg)}</p></div>
+</body></html>`);
+  w.document.close();
+}
+
+function relatorioAnualCultos(){
+  const ano = mesCulto.slice(0, 4);
+  const l = (D.cultos || []).filter(c => c.data.slice(0, 4) === ano).sort((a, b) => a.data.localeCompare(b.data));
+  if (!l.length){ toast('Nenhum culto registrado em ' + ano + '.'); return; }
+  const nomeIg = CFG.nomeIgreja || 'Igreja';
+  const soma = (arr, k) => arr.reduce((n, c) => n + (+c[k] || 0), 0);
+  const conta = arr => { const o = {}; arr.forEach(x => { if (x) o[x] = (o[x] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+  const meses = MESES.map((nm, i) => { const k = ano + '-' + String(i + 1).padStart(2, '0'), cs = l.filter(c => c.data.slice(0, 7) === k);
+    const m = soma(cs, 'membros'), v = soma(cs, 'visitantes'); return { nm, n:cs.length, m, v, med: cs.length ? Math.round((m + v) / cs.length) : 0, d:soma(cs, 'dizimos'), o:soma(cs, 'ofertas') }; });
+  const tm = soma(l, 'membros'), tv = soma(l, 'visitantes'), td = soma(l, 'dizimos'), to = soma(l, 'ofertas');
+  const maxMed = Math.max(1, ...meses.map(x => x.med)), maxDin = Math.max(1, ...meses.map(x => x.d + x.o));
+  const ativos = meses.filter(x => x.n), melhorPres = ativos.reduce((a, x) => x.med > a.med ? x : a, ativos[0]), melhorDin = ativos.reduce((a, x) => x.d + x.o > a.d + a.o ? x : a, ativos[0]);
+  const maior = l.reduce((a, c) => (c.membros + c.visitantes > a.membros + a.visitantes ? c : a), l[0]);
+  const lista = (arr, suf, max = 12) => arr.length ? `<ul>${arr.slice(0, max).map(([n, q]) => `<li><span>${esc(n)}</span><b>${q} ${suf}${q === 1 ? '' : 's'}</b></li>`).join('')}</ul>${arr.length > max ? `<p class="vz">+ ${arr.length - max} outros</p>` : ''}` : '<p class="vz">Não informado.</p>';
+  const sem = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const quem = re => (D.membros.find(x => x.situacao === 'Ativo' && cargosDe(x).some(c => re.test(sem(c)))) || {}).nome || '';
+  const barras = (val, max, fmt, cor) => `<div class="graf">${meses.map(x => `<div class="gc"><span class="gv">${val(x) ? fmt(val(x)) : ''}</span><i style="height:${Math.round(val(x) / max * 100)}%;background:${cor}"></i><span class="gm">${x.nm.slice(0, 3)}</span></div>`).join('')}</div>`;
+  const k = v => v >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits:1 }) + ' mil' : Math.round(v).toLocaleString('pt-BR');
+  const w = window.open('', '_blank'); if (!w){ toast('Permita abrir janelas para gerar o relatório.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Relatório anual de cultos · ${ano}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600&display=swap">
+<style>${CSS_REL()}
+.graf{display:grid;grid-template-columns:repeat(12,1fr);gap:2mm;height:30mm;align-items:end;border-bottom:1px solid #c9d7e6;padding-top:5mm}.gc{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.gc i{display:block;width:70%;min-height:1px;border-radius:1.5mm 1.5mm 0 0}.gv{font-size:6.5pt;color:#1b3554;margin-bottom:1mm;white-space:nowrap}.gm{font-size:7pt;color:#6b7f95;margin-top:1mm;position:relative;top:4mm}
+.graf+.leg{margin-top:6mm}.dois{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.leg{font-size:8pt;color:#6b7f95}tr.zero td{color:#a9b8c8}
+.anual td{padding:1.2mm 2mm}.anual .kpis{margin:4mm 0}.anual h2{margin:4mm 0 2mm}.fim{break-inside:avoid;page-break-inside:avoid}.anual .as{margin-top:12mm}
+@media (max-width:700px){.dois{grid-template-columns:1fr}}</style></head><body>
+${BARRA_JANELA('Imprimir ou salvar em PDF')}
+<div class="pg anual"><div class="top"><div class="logo"></div><div><h1>${esc(nomeIg)}</h1><p>Relatório anual de cultos</p></div><div class="per"><p>Ano</p><b>${ano}</b></div></div>
+<div class="kpis"><div class="kpi"><span>Cultos realizados</span><b>${l.length}</b><small>${ativos.length} ${ativos.length === 1 ? 'mês' : 'meses'} com registro</small></div><div class="kpi"><span>Presença no ano</span><b>${(tm + tv).toLocaleString('pt-BR')}</b><small>${tm.toLocaleString('pt-BR')} membros · ${tv.toLocaleString('pt-BR')} visitantes</small></div><div class="kpi"><span>Média por culto</span><b>${Math.round((tm + tv) / l.length)}</b><small>${Math.round(tm / l.length)} membros · ${Math.round(tv / l.length)} visitantes</small></div><div class="kpi"><span>Dízimos + ofertas</span><b>${R(td + to)}</b><small>Dízimos ${R(td)} · Ofertas ${R(to)}</small></div></div>
+<div class="dois"><div><h2>Presença média por culto</h2>${barras(x => x.med, maxMed, v => v, '#3f6593')}</div><div><h2>Dízimos + ofertas por mês</h2>${barras(x => x.d + x.o, maxDin, k, '#80aad3')}</div></div>
+<h2 style="margin-top:9mm">Resumo mês a mês</h2>
+<table><thead><tr><th>Mês</th><th class="n">Cultos</th><th class="n">Membros</th><th class="n">Visitantes</th><th class="n">Média/culto</th><th class="n">Dízimos</th><th class="n">Ofertas</th><th class="n">Total</th></tr></thead>
+<tbody>${meses.map(x => `<tr class="${x.n ? '' : 'zero'}"><td>${x.nm}</td><td class="n">${x.n}</td><td class="n">${x.m}</td><td class="n">${x.v}</td><td class="n">${x.med}</td><td class="n">${R(x.d)}</td><td class="n">${R(x.o)}</td><td class="n">${R(x.d + x.o)}</td></tr>`).join('')}</tbody>
+<tfoot><tr><td>Total ${ano}</td><td class="n">${l.length}</td><td class="n">${tm}</td><td class="n">${tv}</td><td class="n">${Math.round((tm + tv) / l.length)}</td><td class="n">${R(td)}</td><td class="n">${R(to)}</td><td class="n">${R(td + to)}</td></tr></tfoot></table>
+<div class="dest">Maior presença média: <b>${melhorPres.nm}</b> (${melhorPres.med} por culto) · Maior arrecadação: <b>${melhorDin.nm}</b> (${R(melhorDin.d + melhorDin.o)}) · Culto mais cheio: <b>${esc(maior.tipo)} de ${dtBR(maior.data)}</b> (${maior.membros + maior.visitantes} pessoas).</div>
+<div class="fim"><div class="cols"><div><h2>Ministrantes</h2>${lista(conta(l.map(c => c.ministrante)), 'culto')}</div><div><h2>Diáconos de trabalho</h2>${lista(conta(l.flatMap(c => String(c.diaconos || '').split(',').map(x => x.trim()))), 'culto')}</div><div><h2>Tipos de culto</h2>${lista(conta(l.map(c => c.tipo)), 'culto')}</div></div>
+<div class="as"><div><b>${esc(quem(/^secretari/)) || '&nbsp;'}</b><small>Secretaria</small></div><div><b>${esc(quem(/presidente eclesiastico/)) || '&nbsp;'}</b><small>Presidente Eclesiástico</small></div><div><b>${esc(quem(/presidente administrativo/)) || '&nbsp;'}</b><small>Presidente Administrativo</small></div></div></div>
 <p class="rod">Gerado em ${new Date().toLocaleString('pt-BR')} por ${esc(EU && EU.nome || '')} · ${esc(nomeIg)}</p></div>
 </body></html>`);
   w.document.close();
