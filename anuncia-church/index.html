@@ -1497,6 +1497,7 @@ function bancoSupabase(){
     },
     urlFoto(p){ return /^data:/.test(p) ? p : sb.storage.from('fotos').getPublicUrl(p).data.publicUrl; },
     async excluirFoto(p){ try { await sb.storage.from('fotos').remove([p]); } catch(e){} },
+    async diaconos(){ return ok(await sb.rpc('lista_diaconos')) || []; },
     async transparencia(ano){ return ok(await sb.rpc('transparencia', { p_ano: ano })) || { mostrar:false }; }
   };
 }
@@ -1596,6 +1597,7 @@ function bancoDemo(){
       case 'centros': return acao==='select' ? equipe() : (tem('tesouraria') || tem('setores'));
       case 'documentos': return tem('secretaria');
       case 'pedidos_senha': return !!u && u.geral;
+      case 'escala_diaconos': case 'diaconia_itens': return tem('diaconia');
       case 'permissoes_cargo': return !!u && u.geral;
       case 'cultos': return tem('secretaria') || tem('tesouraria');
       case 'perfis': if (acao==='select') return !!u && (u.geral || row.id===u.id); if (acao==='update') return !!u && (u.geral || row.id===u.id); return false;
@@ -1671,6 +1673,7 @@ function bancoDemo(){
     async enviarFoto(blob){ if (!tem('membros')) negar(); return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('Não consegui ler a foto.')); r.readAsDataURL(blob); }); },
     urlFoto(p){ return p; },
     async excluirFoto(){ },
+    async diaconos(){ return espera((S.membros || []).filter(m => m.situacao === 'Ativo' && [m.cargo, m.cargo2, m.cargo3].some(c => /diacon|obreir/i.test(String(c || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')))).map(m => ({ id:m.id, nome:m.nome, cargo:m.cargo })).sort((a, b) => a.nome.localeCompare(b.nome))); },
     async transparencia(ano){
       const cfg = (() => { try { return JSON.parse((S.conteudo.find(c => c.chave === 'transparencia') || {}).valor || '{}'); } catch(e){ return {}; } })();
       if (cfg.mostrar === false) return espera({ mostrar:false });
@@ -1724,10 +1727,12 @@ async function carregar(){
   if (tem('lgpd')) ts.push('solicitacoes','auditoria','membros','familias','alimentos');
   if (EU && EU.geral) ts.push('perfis','pedidos_senha','permissoes_cargo');
   if (tem('secretaria') || tem('tesouraria')) ts.push('cultos');
+  if (tem('diaconia')) ts.push('escala_diaconos','diaconia_itens');
   for (const k in D) D[k] = [];
   const uts = [...new Set(ts)];
   const res = await Promise.all(uts.map(t => db.listar(t).catch(e => { console.warn(t, e); return []; })));
   uts.forEach((t,i) => D[t] = res[i]);
+  if (typeof tem === 'function' && SITES.diaconia && tem('diaconia')) D.diaconos = await db.diaconos().catch(() => []);
 }
 async function atualizar(){ await carregar(); render(); }
 
@@ -2534,7 +2539,7 @@ V['tesouraria-relatorio'] = () => {
 /* ---------- MEMBROS ---------- */
 V['membros-cadastro'] = () => {
   const ativos = D.membros.filter(m => m.situacao==='Ativo').length, vis = D.membros.filter(m => m.situacao==='Visitante').length;
-  return `${cab('membros','cadastro','<button class="btn" onclick="formMembro()">+ Cadastrar</button>')}
+  return `${cab('membros','cadastro','<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="menuRelMembros()">Relatórios (PDF)</button><button class="btn" onclick="formMembro()">+ Cadastrar</button></div>')}
     <div class="stats"><div class="stat"><span>Cadastrados</span><b>${D.membros.length}</b></div><div class="stat"><span>Ativos</span><b>${ativos}</b></div><div class="stat"><span>Visitantes</span><b>${vis}</b></div><div class="stat"><span>Crianças</span><b>${D.membros.filter(m => faixaDe(m) === 'Criança').length}</b></div></div>
     ${(() => { const n = criancasSemResp().length; return filtro === 'semresp' ? `<div class="banner">Mostrando só as crianças sem pai ou responsável informado. <button class="lnk" onclick="setF('todos')">Mostrar todos</button></div>` : (n ? `<div class="banner">${n} criança${n === 1 ? '' : 's'} sem pai ou responsável informado. Abra o cadastro e preencha. <button class="lnk" onclick="setF('semresp')">Ver só ${n === 1 ? 'ela' : 'elas'}</button></div>` : ''); })()}
     <input class="search" id="busca" type="search" placeholder="Buscar por nome, ministério ou telefone" value="${esc(busca)}" oninput="busca=this.value;listaMembros()">
@@ -2867,7 +2872,7 @@ V['membros-nucleos'] = () => {
     return `<article class="site"><header style="cursor:default"><span class="ico cod">${l.length}</span><div><h3>${esc(n.nome)}</h3><em>${esc([n.bairro, n.telefone].filter(Boolean).join(' · ') || 'sem endereço ou telefone')}</em></div></header>
       <ul>${l.length ? l.map(m => `<li><button onclick="formMembro(${m.id})"><span style="flex:1;min-width:0;text-align:left">${esc(m.nome)}<span class="note" style="display:block;margin-top:1px">${esc([m.parentesco, faixaDe(m) === 'Criança' ? 'criança' : '', faixaDe(m) === 'Criança' && paisTxt(m) ? 'filho(a) de ' + paisTxt(m) : ''].filter(Boolean).join(' · '))}</span></span><i>›</i></button></li>`).join('') : '<li class="note" style="padding:9px 20px">Ninguém nesta família ainda.</li>'}</ul>
       <footer><button class="lnk" onclick="addNaFamilia(${n.id})">+ Adicionar pessoa</button><button class="lnk" onclick="formNucleo(${n.id})">Editar</button></footer></article>`; };
-  return `${cab('membros', 'nucleos', '<button class="btn" onclick="formNucleo()">+ Nova família</button>')}
+  return `${cab('membros', 'nucleos', '<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="relFamilias()">Relatório de famílias (PDF)</button><button class="btn" onclick="formNucleo()">+ Nova família</button></div>')}
     <div class="stats"><div class="stat main"><span>Famílias</span><b>${nuc.length}</b></div><div class="stat"><span>Pessoas em famílias</span><b>${emFam.length}</b></div><div class="stat"><span>Crianças</span><b>${emFam.filter(m => faixaDe(m) === 'Criança').length}</b></div><div class="stat"><span>Sem família</span><b class="${sem ? 'wn' : ''}">${sem}</b></div></div>
     <div class="sites">${nuc.length ? nuc.map(card).join('') : vazio('Nenhuma família cadastrada ainda. Toque em "+ Nova família" e depois adicione as pessoas.')}</div>
     ${sem && nuc.length ? `<p class="note">${sem} pessoa${sem === 1 ? ' ainda está' : 's ainda estão'} sem família. Use "+ Adicionar pessoa" na família ou escolha a família no cadastro da pessoa.</p>` : ''}`;
@@ -3330,6 +3335,8 @@ function formMembro(id, situacao, familiaPre){
       { id:'cargo2', label:'Segundo cargo (opcional)', type:'select', options:['(nenhum)', ...cargosNomes().filter(n => n !== 'Membro')], value:m.cargo2 || '(nenhum)', req:false },
       { id:'cargo3', label:'Terceiro cargo (opcional)', type:'select', options:['(nenhum)', ...cargosNomes().filter(n => n !== 'Membro')], value:m.cargo3 || '(nenhum)', req:false },
       { id:'min', label:'Ministério', type:'select', options:minis(), value:m.ministerio || (situacao==='Visitante' ? 'Nenhum' : '') }, { id:'sit', label:'Situação', type:'select', options:['Ativo','Visitante','Inativo'], value:m.situacao },
+      { id:'saida_em', label:'Data em que saiu da igreja', type:'date', value:m.saida_em || '', req:false, se:'sit=Inativo' },
+      { id:'saida_motivo', label:'Motivo da saída', type:'select', options:MOTIVOS_SAIDA, value:m.saida_motivo || '', req:false, se:'sit=Inativo' },
       { id:'nasc', label:'Data de nascimento', type:'date', value:m.nascimento || '', req:false },
       { id:'desde', label:'Membro desde', type:'date', value:m.membro_desde || '', req:false },
       { id:'foto', label: m.foto ? 'Trocar foto da carteirinha' : 'Foto da carteirinha (opcional)', type:'file', accept:'image/*', req:false },
@@ -3342,6 +3349,7 @@ function formMembro(id, situacao, familiaPre){
       if (new Set(sel).size !== sel.length) throw new Error('Escolha cargos diferentes em cada campo.');
       let cs = sel.filter(c => c !== 'Membro'); if (!cs.length) cs = ['Membro'];
       const row = { nome:v.nome, telefone:v.tel, cargo:cs[0], cargo2:cs[1] || '', cargo3:cs[2] || '', ministerio:v.min, situacao:v.sit, nascimento:v.nasc || null, membro_desde:v.desde || null };
+      if (v.sit === 'Inativo'){ row.saida_em = v.saida_em || (m.situacao !== 'Inativo' ? hojeISO() : (m.saida_em || null)); row.saida_motivo = v.saida_motivo || ''; } else { row.saida_em = null; row.saida_motivo = ''; }
       const crianca = v.faixa === CRIANCA_TXT, idDe = r => { const f = ads.find(a => a.r === r); return f ? f.id : null; };
       row.faixa = crianca ? 'Criança' : 'Adulto';
       row.pai_id = crianca ? idDe(v.pai) : null; row.mae_id = crianca ? idDe(v.mae) : null; row.outro_resp = crianca ? (v.outro || '') : '';
@@ -4407,6 +4415,223 @@ function formCulto(id){
     },
     excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os lançamentos na Tesouraria continuam lá.' : ''))) throw new Error('Cancelado.'); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
 }
+
+/* ---------- Relatórios de membros ---------- */
+const MOTIVOS_SAIDA = ['', 'Mudou de cidade', 'Transferido para outra igreja', 'Afastou-se', 'Pediu desligamento', 'Disciplina', 'Falecimento', 'Outro'];
+const idadeTxt = m => { const i = idadeDe(m.nascimento); return i == null ? '—' : i + ' anos'; };
+const famDe = m => (D.nucleos.find(n => String(n.id) === String(m.familia_id)) || {}).nome || '';
+function janelaRel(titulo, subtitulo, periodo, corpo, extraCss = ''){
+  const nomeIg = CFG.nomeIgreja || 'Igreja';
+  const w = window.open('', '_blank'); if (!w){ toast('Permita abrir janelas para gerar o relatório.'); return; }
+  w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(titulo)}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Montserrat:wght@400;500;600&display=swap">
+<style>${CSS_REL()}${extraCss}.grp{margin-top:5mm;break-inside:avoid}.grp h3{font-size:10pt;color:#1b3554;margin:0 0 1.5mm;display:flex;justify-content:space-between;border-bottom:2px solid #3f6593;padding-bottom:1mm}.grp h3 small{font-weight:400;color:#6b7f95;font-size:8.5pt}</style></head><body>
+${BARRA_JANELA('Imprimir ou salvar em PDF')}
+<div class="pg"><div class="top"><div class="logo"></div><div><h1>${esc(nomeIg)}</h1><p>${esc(subtitulo)}</p></div><div class="per"><p>${esc(periodo[0])}</p><b>${esc(periodo[1])}</b></div></div>
+${corpo}
+<p class="rod">Gerado em ${new Date().toLocaleString('pt-BR')} por ${esc(EU && EU.nome || '')} · ${esc(nomeIg)} · Documento com dados pessoais: guarde com cuidado (LGPD).</p></div></body></html>`);
+  w.document.close();
+}
+const assinaturasRel = () => { const sem = x => String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const quem = re => (D.membros.find(x => x.situacao === 'Ativo' && cargosDe(x).some(c => re.test(sem(c)))) || {}).nome || '';
+  return `<div class="as"><div><b>${esc(quem(/^secretari/)) || '&nbsp;'}</b><small>Secretaria</small></div><div><b>${esc(quem(/presidente eclesiastico/)) || '&nbsp;'}</b><small>Presidente Eclesiástico</small></div><div><b>${esc(quem(/presidente administrativo/)) || '&nbsp;'}</b><small>Presidente Administrativo</small></div></div>`; };
+const listaQtd = (arr, suf) => arr.length ? `<ul>${arr.map(([n, q]) => `<li><span>${esc(n)}</span><b>${q}${suf ? ' ' + suf : ''}</b></li>`).join('')}</ul>` : '<p class="vz">—</p>';
+const contaPor = arr => { const o = {}; arr.forEach(x => { x = x || 'Não informado'; o[x] = (o[x] || 0) + 1; }); return Object.entries(o).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+function menuRelMembros(){
+  const at = D.membros.filter(m => m.situacao === 'Ativo').length, sa = D.membros.filter(m => m.situacao === 'Inativo').length;
+  folha({ titulo:'Relatórios de membros',
+    topo:`<div class="list">
+      <div class="item tap" onclick="fechar();relMembros()"><div class="t"><b>Membros registrados</b><small>${at} membro${at === 1 ? '' : 's'} ativo${at === 1 ? '' : 's'}: lista completa com cargo, idade, contato, família e resumos</small></div><span class="btn sm">Gerar</span></div>
+      <div class="item tap" onclick="fechar();formRelSaidas()"><div class="t"><b>Membros que saíram</b><small>${sa} desligado${sa === 1 ? '' : 's'}: data, motivo e tempo de igreja, com filtro por período</small></div><span class="btn sm">Gerar</span></div>
+      <div class="item tap" onclick="fechar();relFamilias()"><div class="t"><b>Famílias</b><small>${D.nucleos.length} família${D.nucleos.length === 1 ? '' : 's'} com os membros e o parentesco de cada um</small></div><span class="btn sm">Gerar</span></div></div>` });
+}
+function relMembros(){
+  const l = D.membros.filter(m => m.situacao === 'Ativo').sort((a, b) => a.nome.localeCompare(b.nome));
+  if (!l.length){ toast('Nenhum membro ativo.'); return; }
+  const vis = D.membros.filter(m => m.situacao === 'Visitante').length;
+  const fx = l.reduce((o, m) => { const i = idadeDe(m.nascimento); const k = i == null ? 'Não informada' : i < 12 ? 'Crianças (0–11)' : i < 18 ? 'Adolescentes (12–17)' : i < 30 ? 'Jovens (18–29)' : i < 60 ? 'Adultos (30–59)' : 'Idosos (60+)'; o[k] = (o[k] || 0) + 1; return o; }, {});
+  const ordemFx = ['Crianças (0–11)', 'Adolescentes (12–17)', 'Jovens (18–29)', 'Adultos (30–59)', 'Idosos (60+)', 'Não informada'];
+  const ano = new Date().getFullYear(), novos = l.filter(m => (m.membro_desde || '').startsWith(String(ano))).length;
+  const corpo = `<div class="kpis"><div class="kpi"><span>Membros ativos</span><b>${l.length}</b><small>${vis} visitante${vis === 1 ? '' : 's'} em acompanhamento</small></div><div class="kpi"><span>Com cargo</span><b>${l.filter(temCargo).length}</b><small>${l.length - l.filter(temCargo).length} só membros</small></div><div class="kpi"><span>Em famílias</span><b>${l.filter(m => m.familia_id).length}</b><small>${D.nucleos.length} famílias cadastradas</small></div><div class="kpi"><span>Entraram em ${ano}</span><b>${novos}</b><small>pela data "membro desde"</small></div></div>
+<h2>Lista de membros</h2>
+<table><thead><tr><th>Nº</th><th>Nome</th><th>Cargo(s)</th><th>Idade</th><th>Telefone</th><th>Membro desde</th><th>Ministério</th><th>Família</th></tr></thead>
+<tbody>${l.map(m => `<tr><td>${matricula(m)}</td><td><b>${esc(m.nome)}</b></td><td>${esc(cargosDe(m).join(', '))}</td><td>${idadeTxt(m)}</td><td>${esc(m.telefone || '—')}</td><td>${m.membro_desde ? dtBR(m.membro_desde) : '—'}</td><td>${esc(m.ministerio && m.ministerio !== 'Nenhum' ? m.ministerio : '—')}</td><td>${esc(famDe(m) || '—')}</td></tr>`).join('')}</tbody>
+<tfoot><tr><td colspan="8">Total: ${l.length} membro${l.length === 1 ? '' : 's'} ativo${l.length === 1 ? '' : 's'}</td></tr></tfoot></table>
+<div class="fim"><div class="cols"><div><h2>Por cargo</h2>${listaQtd(contaPor(l.flatMap(cargosDe)))}</div><div><h2>Por faixa etária</h2>${listaQtd(ordemFx.filter(k => fx[k]).map(k => [k, fx[k]]))}</div><div><h2>Por ministério</h2>${listaQtd(contaPor(l.map(m => m.ministerio && m.ministerio !== 'Nenhum' ? m.ministerio : 'Nenhum')))}</div></div>
+${assinaturasRel()}</div>`;
+  janelaRel('Relatório de membros', 'Relatório de membros registrados', ['Posição em', new Date().toLocaleDateString('pt-BR')], corpo);
+}
+function formRelSaidas(){
+  const anos = [...new Set(D.membros.filter(m => m.situacao === 'Inativo').map(m => (m.saida_em || '').slice(0, 4)).filter(Boolean))].sort().reverse();
+  folha({ titulo:'Membros que saíram', ok:'Gerar relatório',
+    campos:[ { id:'per', label:'Período', type:'select', options:['Todos', ...anos.map(a => 'Ano de ' + a), 'Sem data de saída'], value:'Todos' } ],
+    salvar: async v => { relSaidas(v.per); } });
+}
+function relSaidas(per = 'Todos'){
+  let l = D.membros.filter(m => m.situacao === 'Inativo');
+  if (/^Ano de /.test(per)) l = l.filter(m => (m.saida_em || '').startsWith(per.slice(7)));
+  if (per === 'Sem data de saída') l = l.filter(m => !m.saida_em);
+  l.sort((a, b) => (b.saida_em || '').localeCompare(a.saida_em || '') || a.nome.localeCompare(b.nome));
+  if (!l.length){ toast('Nenhum membro desligado nesse período.'); return; }
+  const tempo = m => { if (!m.membro_desde || !m.saida_em) return '—'; const a = new Date(m.membro_desde + 'T00:00:00'), b = new Date(m.saida_em + 'T00:00:00'); const meses = (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); return meses < 12 ? Math.max(0, meses) + ' meses' : Math.floor(meses / 12) + ' ano' + (meses >= 24 ? 's' : '') + (meses % 12 ? ' e ' + meses % 12 + ' m' : ''); };
+  const comData = l.filter(m => m.saida_em), porAno = contaPor(comData.map(m => m.saida_em.slice(0, 4))).sort((a, b) => b[0].localeCompare(a[0]));
+  const corpo = `<div class="kpis"><div class="kpi"><span>Desligados no período</span><b>${l.length}</b></div><div class="kpi"><span>Membros ativos hoje</span><b>${D.membros.filter(m => m.situacao === 'Ativo').length}</b></div><div class="kpi"><span>Motivo mais comum</span><b style="font-size:10.5pt">${esc(contaPor(l.map(m => m.saida_motivo))[0][0])}</b></div><div class="kpi"><span>Com cargo ao sair</span><b>${l.filter(temCargo).length}</b></div></div>
+<h2>Membros desligados</h2>
+<table><thead><tr><th>Nome</th><th>Cargo(s)</th><th>Membro desde</th><th>Saiu em</th><th>Tempo de igreja</th><th>Motivo</th><th>Telefone</th></tr></thead>
+<tbody>${l.map(m => `<tr><td><b>${esc(m.nome)}</b></td><td>${esc(cargosDe(m).join(', '))}</td><td>${m.membro_desde ? dtBR(m.membro_desde) : '—'}</td><td>${m.saida_em ? dtBR(m.saida_em) : '—'}</td><td>${tempo(m)}</td><td>${esc(m.saida_motivo || 'Não informado')}</td><td>${esc(m.telefone || '—')}</td></tr>`).join('')}</tbody>
+<tfoot><tr><td colspan="7">Total: ${l.length}</td></tr></tfoot></table>
+<div class="fim"><div class="cols"><div><h2>Por motivo</h2>${listaQtd(contaPor(l.map(m => m.saida_motivo)))}</div><div><h2>Por ano de saída</h2>${listaQtd(porAno)}</div><div><h2>Observação</h2><p class="vz">Para registrar a saída, abra o cadastro, mude a situação para <b>Inativo</b> e informe a data e o motivo.</p></div></div>
+${assinaturasRel()}</div>`;
+  janelaRel('Membros que saíram', 'Relatório de membros que saíram da igreja', ['Período', per], corpo);
+}
+function relFamilias(){
+  const fs = D.nucleos.slice().sort((a, b) => a.nome.localeCompare(b.nome));
+  if (!fs.length){ toast('Nenhuma família cadastrada.'); return; }
+  const ordemPar = p => { const i = PARENTESCOS.indexOf(p); return i < 0 ? 99 : i; };
+  const membrosDe = n => D.membros.filter(m => String(m.familia_id) === String(n.id) && m.situacao !== 'Inativo').sort((a, b) => ordemPar(a.parentesco) - ordemPar(b.parentesco) || (a.nascimento || '').localeCompare(b.nascimento || ''));
+  const tot = fs.reduce((n, f) => n + membrosDe(f).length, 0), semFam = D.membros.filter(m => m.situacao === 'Ativo' && !m.familia_id).length;
+  const criancas = fs.reduce((n, f) => n + membrosDe(f).filter(m => faixaDe(m) === 'Criança').length, 0);
+  const corpo = `<div class="kpis"><div class="kpi"><span>Famílias</span><b>${fs.length}</b></div><div class="kpi"><span>Pessoas nas famílias</span><b>${tot}</b><small>média de ${(tot / fs.length).toLocaleString('pt-BR', { maximumFractionDigits:1 })} por família</small></div><div class="kpi"><span>Crianças</span><b>${criancas}</b></div><div class="kpi"><span>Membros sem família</span><b>${semFam}</b><small>ativos sem família ligada</small></div></div>
+${fs.map(f => { const ms = membrosDe(f); return `<div class="grp"><h3><span>${esc(f.nome)}</span><small>${[f.telefone, f.bairro].filter(Boolean).map(esc).join(' · ') || 'sem contato'} · ${ms.length} pessoa${ms.length === 1 ? '' : 's'}</small></h3>
+${ms.length ? `<table><thead><tr><th>Nome</th><th>Parentesco</th><th>Idade</th><th>Situação</th><th>Cargo(s)</th><th>Telefone</th></tr></thead><tbody>${ms.map(m => `<tr><td><b>${esc(m.nome)}</b></td><td>${esc(m.parentesco || '—')}</td><td>${idadeTxt(m)}</td><td>${esc(m.situacao)}</td><td>${esc(cargosLider(m).join(', ') || 'Membro')}</td><td>${esc(m.telefone || '—')}</td></tr>`).join('')}</tbody></table>` : '<p class="vz">Ninguém ligado a esta família ainda.</p>'}
+${f.observacao ? `<p class="vz" style="margin:1mm 0 0">Obs.: ${esc(f.observacao)}</p>` : ''}</div>`; }).join('')}
+<div class="fim">${assinaturasRel()}</div>`;
+  janelaRel('Relatório de famílias', 'Relatório de famílias da igreja', ['Posição em', new Date().toLocaleDateString('pt-BR')], corpo);
+}
+
+/* ---------- Diaconia ---------- */
+IC.diaconia = '<path d="M7 11V7a2 2 0 1 1 4 0v4"/><path d="M11 10V5a2 2 0 1 1 4 0v6"/><path d="M15 9a2 2 0 1 1 4 0v5a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-3.4L3 14.5a1.8 1.8 0 0 1 3-2l1 1.5"/>';
+SITES.diaconia = { nome:'Diaconia', desc:'Escala dos diáconos, funções, vestimentas e orientações', ic:'diaconia', subs:[
+  { k:'escala', n:'Escala', d:'Quem serve em cada culto, em qual função e com qual vestimenta' },
+  { k:'equipe', n:'Equipe e funções', d:'Diáconos da igreja e as funções do serviço' },
+  { k:'vestimentas', n:'Vestimentas', d:'Padrões de roupa usados na escala' },
+  { k:'orientacoes', n:'Orientações', d:'Regras e combinados da equipe de diáconos' } ] };
+SETORES.diaconia = 'Diaconia';
+D.escala_diaconos = []; D.diaconia_itens = []; D.diaconos = [];
+let mesEsc = hojeISO().slice(0, 7);
+const itensDiac = tipo => (D.diaconia_itens || []).filter(x => x.tipo === tipo).sort((a, b) => (a.ordem - b.ordem) || a.titulo.localeCompare(b.titulo));
+const funcoesDiac = () => itensDiac('funcao').map(x => x.titulo);
+const nomesDiac = () => (D.diaconos || []).map(d => d.nome);
+const meuNome = () => { const m = EU && D.membros.find(x => String(x.id) === String(EU.membro_id)); return (m && m.nome) || (EU && EU.nome) || ''; };
+const nomeMesEsc = ym => MESES[+ym.slice(5) - 1] + ' de ' + ym.slice(0, 4);
+const DIAS_SEM = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const diaSem = iso => DIAS_SEM[new Date(iso + 'T12:00:00').getDay()];
+async function padraoDiaconiaDemo(){
+  if (!db.demo || (D.diaconia_itens || []).length || padraoDiaconiaDemo.rodando) return; padraoDiaconiaDemo.rodando = true;
+  const base = [['funcao','Portaria','Recepcionar quem chega, abrir e fechar portas'],['funcao','Recepção de visitantes','Acolher visitantes e entregar o cartão de visitante'],['funcao','Ofertório','Recolher dízimos e ofertas e levar à tesouraria'],['funcao','Santa Ceia','Preparar e servir os elementos da Ceia'],['funcao','Organização do templo','Acomodar pessoas, manter a ordem e o silêncio'],['vestimenta','Terno escuro e gravata','Terno preto ou azul-marinho, camisa branca e gravata'],['vestimenta','Camisa social','Camisa social clara e calça social escura'],['vestimenta','Camiseta da diaconia','Camiseta oficial da diaconia e calça escura'],['orientacao','Chegue 30 minutos antes','Esteja no templo 30 minutos antes do início do culto para a oração da equipe.'],['orientacao','Avise se não puder servir','Se não puder comparecer, avise o responsável com antecedência e combine uma troca.']];
+  let i = 0; for (const [tipo, titulo, descricao] of base) await db.inserir('diaconia_itens', { tipo, titulo, descricao, ordem: ++i }, { retornar:false });
+  await carregar(); render();
+}
+V['diaconia-escala'] = () => {
+  setTimeout(padraoDiaconiaDemo, 0);
+  const todas = (D.escala_diaconos || []).slice().sort((a, b) => a.data.localeCompare(b.data) || a.id - b.id);
+  const l = todas.filter(e => e.data.slice(0, 7) === mesEsc), eu = meuNome();
+  const meses = [...new Set([hojeISO().slice(0, 7), ...todas.map(e => e.data.slice(0, 7))])].sort().reverse();
+  const minhas = todas.filter(e => e.data >= hojeISO() && (e.escalados || []).some(x => x.nome === eu)).slice(0, 3);
+  const vagas = l.reduce((n, e) => n + funcoesDiac().filter(f => !(e.escalados || []).some(x => x.funcao === f)).length, 0);
+  return `${cab('diaconia', 'escala', `<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost" onclick="pdfEscala()" ${l.length ? '' : 'disabled'}>Escala do mês (PDF)</button><button class="btn ghost" onclick="formAutoEscala()">Montar mês automático</button><button class="btn" onclick="formEscala()">+ Nova escala</button></div>`)}
+    ${minhas.length ? `<div class="banner" style="background:#e6f4fe;color:var(--ink)"><b>Suas próximas escalas:</b> ${minhas.map(e => `${dtBR(e.data)} (${esc(diaSem(e.data))}) · ${esc((e.escalados.find(x => x.nome === eu) || {}).funcao || '')}${e.vestimenta ? ' · ' + esc(e.vestimenta) : ''}`).join(' &nbsp;|&nbsp; ')}</div>` : ''}
+    <div class="filtrobar"><select onchange="mesEsc=this.value;render()" aria-label="Mês">${meses.map(m => `<option value="${m}" ${m === mesEsc ? 'selected' : ''}>${nomeMesEsc(m)}</option>`).join('')}</select></div>
+    <div class="grid2"><div class="card"><span class="note">Cultos com escala</span><b style="font-size:1.6rem">${l.length}</b></div><div class="card"><span class="note">Diáconos na equipe</span><b style="font-size:1.6rem">${nomesDiac().length}</b></div><div class="card"><span class="note">Funções sem ninguém</span><b style="font-size:1.6rem">${vagas}</b><span class="note">no mês</span></div></div>
+    <div class="list">${l.length ? l.map(e => `<div class="item tap top" onclick="formEscala(${e.id})">${tile(e.data)}<div class="t"><b>${esc(e.culto)} · ${esc(diaSem(e.data))}</b><small>${e.vestimenta ? '👔 ' + esc(e.vestimenta) : 'Vestimenta não definida'}</small>
+      <div class="filters wrap" style="margin-top:6px">${(e.escalados || []).length ? e.escalados.map(x => `<span class="chip${x.nome === eu ? ' ok' : ''}">${esc(x.funcao)}: <b>${esc(x.nome)}</b></span>`).join('') : '<span class="chip">Ninguém escalado</span>'}</div>${e.obs ? `<small>${esc(e.obs)}</small>` : ''}</div></div>`).join('') : vazio('Nenhuma escala em ' + nomeMesEsc(mesEsc) + '. Use "Montar mês automático" para gerar o rodízio de uma vez.')}</div>`;
+};
+function formEscala(id, pre){
+  const e = (D.escala_diaconos || []).find(x => x.id === id) || pre || { data:hojeISO(), culto:'Culto de domingo', escalados:[], vestimenta:'', obs:'' };
+  const fs = [...new Set([...funcoesDiac(), ...(e.escalados || []).map(x => x.funcao)])], nomes = nomesDiac();
+  if (!fs.length){ toast('Cadastre as funções em Diaconia › Equipe e funções.'); return; }
+  const de = (f, i) => ((e.escalados || []).filter(x => x.funcao === f)[i] || {}).nome || '(ninguém)';
+  folha({ titulo: id ? 'Escala de ' + dtBR(e.data) : 'Nova escala', ok:'Salvar',
+    topo: nomes.length ? '' : '<p class="note">Nenhum diácono encontrado. Os nomes vêm dos membros ativos com cargo de Diácono, Diaconisa ou Obreiro. Você também pode digitar nomes em "Outros".</p>',
+    campos:[ { id:'data', label:'Data', type:'date', value:e.data },
+      { id:'culto', label:'Culto', type:'select', options:TIPOS_CULTO, value:e.culto },
+      { id:'vest', label:'Vestimenta do dia', type:'select', options:['', ...itensDiac('vestimenta').map(x => x.titulo)], value:e.vestimenta, req:false },
+      ...fs.flatMap((f, fi) => [0, 1].map(i => ({ id:`fn${fi}_${i}`, label: i ? f + ' (2ª pessoa, opcional)' : f, type:'select', options:['(ninguém)', ...nomes], value:de(f, i), req:false }))),
+      { id:'outros', label:'Outros escalados (Nome - Função, um por linha)', type:'textarea', req:false, value:(e.escalados || []).filter(x => !nomes.includes(x.nome)).map(x => x.nome + ' - ' + x.funcao).join('\n'), ph:'Ex.: João - Portaria' },
+      { id:'obs', label:'Observações', type:'textarea', value:e.obs, req:false } ],
+    salvar: async v => {
+      if (!v.data) throw new Error('Informe a data.');
+      const esc2 = [];
+      fs.forEach((f, fi) => [0, 1].forEach(i => { const n = v[`fn${fi}_${i}`]; if (n && n !== '(ninguém)') esc2.push({ nome:n, funcao:f }); }));
+      String(v.outros || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(l => { const [n, ...r] = l.split(/\s+-\s+/); if (n) esc2.push({ nome:n.trim().slice(0, 120), funcao:(r.join(' - ') || 'Apoio').trim().slice(0, 80) }); });
+      const rep = esc2.map(x => x.nome).filter((n, i, a) => a.indexOf(n) !== i);
+      if (rep.length) throw new Error(`${rep[0]} está em mais de uma função no mesmo culto.`);
+      const row = { data:v.data, culto:v.culto, vestimenta:v.vest || '', escalados:esc2, obs:String(v.obs || '').slice(0, 1000) };
+      if (id) await db.alterar('escala_diaconos', id, row); else await db.inserir('escala_diaconos', row, { retornar:false });
+      mesEsc = v.data.slice(0, 7); await atualizar(); toast('Escala salva'); },
+    excluir: id ? async () => { await db.excluir('escala_diaconos', id); await atualizar(); toast('Escala excluída'); } : null });
+}
+function formAutoEscala(){
+  const nomes = nomesDiac(), fs = funcoesDiac();
+  if (!nomes.length){ toast('Nenhum diácono cadastrado: cadastre membros com o cargo Diácono ou Diaconisa.'); return; }
+  if (!fs.length){ toast('Cadastre as funções em Diaconia › Equipe e funções.'); return; }
+  const prox = mesEsc;
+  folha({ titulo:'Montar escala do mês', ok:'Montar escala',
+    topo:'<p class="note">O site distribui os diáconos em rodízio, sem repetir a mesma pessoa duas vezes no mesmo culto e alternando as funções. Datas que já têm escala não são alteradas. Depois você pode ajustar cada dia.</p>',
+    campos:[ { id:'mes', label:'Mês', type:'month', value:prox },
+      ...[0, 3, 6].map(d => ({ id:'d' + d, type:'check', req:false, value: d === 0 || d === 3, label:'Toda(o) ' + DIAS_SEM[d].toLowerCase() })),
+      ...[1, 2, 4, 5].map(d => ({ id:'d' + d, type:'check', req:false, value:false, label:'Toda(o) ' + DIAS_SEM[d].toLowerCase() })),
+      { id:'vest', label:'Vestimenta padrão', type:'select', options:['', ...itensDiac('vestimenta').map(x => x.titulo)], value:(itensDiac('vestimenta')[0] || {}).titulo || '', req:false },
+      ...fs.map((f, i) => ({ id:'qf' + i, label:`Pessoas em "${f}"`, type:'select', options:['0', '1', '2'], value:'1', req:false })) ],
+    salvar: async v => {
+      if (!/^\d{4}-\d{2}$/.test(v.mes || '')) throw new Error('Escolha o mês.');
+      const dias = [0, 1, 2, 3, 4, 5, 6].filter(d => v['d' + d]); if (!dias.length) throw new Error('Marque pelo menos um dia da semana.');
+      const [y, mo] = v.mes.split('-').map(Number), ult = new Date(y, mo, 0).getDate(), ja = new Set((D.escala_diaconos || []).map(e => e.data));
+      const tipoDe = d => d === 0 ? 'Culto de domingo' : d === 3 ? 'Culto de quarta' : TIPOS_CULTO.includes('Culto de ' + DIAS_SEM[d].toLowerCase()) ? 'Culto de ' + DIAS_SEM[d].toLowerCase() : 'Culto de oração';
+      const vezes = Object.fromEntries(nomes.map(n => [n, 0])), ultimaFn = {};
+      (D.escala_diaconos || []).filter(e => e.data.slice(0, 7) === v.mes).forEach(e => (e.escalados || []).forEach(x => { if (x.nome in vezes) vezes[x.nome]++; }));
+      let n = 0;
+      for (let dd = 1; dd <= ult; dd++){
+        const iso = `${v.mes}-${String(dd).padStart(2, '0')}`, wd = new Date(iso + 'T12:00:00').getDay();
+        if (!dias.includes(wd) || ja.has(iso)) continue;
+        const usados = new Set(), esc2 = [];
+        fs.forEach((f, fi) => { for (let k = 0; k < +(v['qf' + fi] || 0); k++){
+          const cand = nomes.filter(x => !usados.has(x)).sort((a, b) => (vezes[a] - vezes[b]) || ((ultimaFn[a] === f) - (ultimaFn[b] === f)) || a.localeCompare(b));
+          if (!cand.length) break; const p = cand[0]; usados.add(p); vezes[p]++; ultimaFn[p] = f; esc2.push({ nome:p, funcao:f }); } });
+        await db.inserir('escala_diaconos', { data:iso, culto:tipoDe(wd), vestimenta:v.vest || '', escalados:esc2, obs:'' }, { retornar:false }); n++;
+      }
+      mesEsc = v.mes; await atualizar(); toast(n ? `${n} culto${n === 1 ? '' : 's'} escalado${n === 1 ? '' : 's'}` : 'Todas as datas desse mês já tinham escala');
+    } });
+}
+function pdfEscala(){
+  const l = (D.escala_diaconos || []).filter(e => e.data.slice(0, 7) === mesEsc).sort((a, b) => a.data.localeCompare(b.data));
+  if (!l.length){ toast('Nenhuma escala neste mês.'); return; }
+  const fs = [...new Set([...funcoesDiac(), ...l.flatMap(e => (e.escalados || []).map(x => x.funcao))])];
+  const quantas = contaPor(l.flatMap(e => (e.escalados || []).map(x => x.nome)));
+  const vs = itensDiac('vestimenta'), os = itensDiac('orientacao');
+  const corpo = `<h2>Escala de ${esc(nomeMesEsc(mesEsc))}</h2>
+<table class="esc"><thead><tr><th>Data</th><th>Culto</th>${fs.map(f => `<th>${esc(f)}</th>`).join('')}<th>Vestimenta</th></tr></thead>
+<tbody>${l.map(e => `<tr><td><b>${dtBR(e.data).slice(0, 5)}</b><br><small>${esc(diaSem(e.data))}</small></td><td>${esc(e.culto)}</td>${fs.map(f => `<td>${(e.escalados || []).filter(x => x.funcao === f).map(x => esc(x.nome)).join('<br>') || '—'}</td>`).join('')}<td>${esc(e.vestimenta || '—')}</td></tr>${e.obs ? `<tr class="obs"><td></td><td colspan="${fs.length + 2}">${esc(e.obs)}</td></tr>` : ''}`).join('')}</tbody></table>
+<div class="fim"><div class="cols"><div><h2>Quantas vezes cada um serve</h2>${listaQtd(quantas, 'x')}</div><div><h2>Vestimentas</h2>${vs.length ? `<ul>${vs.map(x => `<li style="display:block"><b style="color:#1b3554">${esc(x.titulo)}</b>${x.descricao ? `<br><span class="vz">${esc(x.descricao)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="vz">—</p>'}</div><div><h2>Orientações</h2>${os.length ? `<ul>${os.map(x => `<li style="display:block"><b style="color:#1b3554">${esc(x.titulo)}</b>${x.descricao ? `<br><span class="vz">${esc(x.descricao)}</span>` : ''}</li>`).join('')}</ul>` : '<p class="vz">—</p>'}</div></div></div>`;
+  janelaRel('Escala de diáconos · ' + nomeMesEsc(mesEsc), 'Escala da diaconia', ['Mês', nomeMesEsc(mesEsc)], corpo, '.esc th,.esc td{font-size:8pt}.esc td small{color:#6b7f95}');
+}
+const TIPO_DIAC = { funcao:['Funções do serviço', 'função', 'Ex.: Portaria'], vestimenta:['Vestimentas', 'vestimenta', 'Ex.: Terno preto e gravata azul'], orientacao:['Orientações', 'orientação', 'Ex.: Chegue 30 minutos antes'] };
+function listaItensDiac(tipo){
+  const l = itensDiac(tipo), [tit, nome] = TIPO_DIAC[tipo];
+  return `<div class="row" style="justify-content:space-between;align-items:center;margin:14px 0 8px"><h3 style="margin:0">${tit}</h3><button class="btn sm" onclick="formItemDiac('${tipo}')">+ Nova ${nome}</button></div>
+    <div class="list">${l.length ? l.map(x => `<div class="item tap" onclick="formItemDiac('${tipo}', ${x.id})"><div class="t"><b>${esc(x.titulo)}</b>${x.descricao ? `<small>${esc(x.descricao)}</small>` : ''}</div><span class="btn sm ghost">Editar</span></div>`).join('') : vazio('Nada cadastrado ainda.')}</div>`;
+}
+function formItemDiac(tipo, id){
+  const x = (D.diaconia_itens || []).find(i => i.id === id) || { titulo:'', descricao:'', ordem: itensDiac(tipo).length + 1 }, [, nome, ph] = TIPO_DIAC[tipo];
+  folha({ titulo: (id ? 'Editar ' : 'Nova ') + nome, ok:'Salvar',
+    campos:[ { id:'titulo', label:'Nome', value:x.titulo, ph }, { id:'descricao', label: tipo === 'vestimenta' ? 'Detalhes (peças, cores, quando usar)' : 'Descrição', type:'textarea', value:x.descricao, req:false }, { id:'ordem', label:'Ordem na lista', type:'number', min:0, step:1, value:x.ordem, req:false } ],
+    salvar: async v => { const row = { tipo, titulo:v.titulo.slice(0, 120), descricao:String(v.descricao || '').slice(0, 2000), ordem: Math.round(+v.ordem || 0) };
+      if (id) await db.alterar('diaconia_itens', id, row); else await db.inserir('diaconia_itens', row, { retornar:false }); await atualizar(); toast('Salvo'); },
+    excluir: id ? async () => { await db.excluir('diaconia_itens', id); await atualizar(); toast('Excluído'); } : null });
+}
+V['diaconia-equipe'] = () => {
+  setTimeout(padraoDiaconiaDemo, 0);
+  const ds = D.diaconos || [], mes = hojeISO().slice(0, 7);
+  const vezes = n => (D.escala_diaconos || []).filter(e => e.data.slice(0, 7) === mes && (e.escalados || []).some(x => x.nome === n)).length;
+  const prox = n => (D.escala_diaconos || []).filter(e => e.data >= hojeISO() && (e.escalados || []).some(x => x.nome === n)).sort((a, b) => a.data.localeCompare(b.data))[0];
+  return `${cab('diaconia', 'equipe')}
+    <h3 style="margin:6px 0 8px">Diáconos (${ds.length})</h3>
+    <div class="list">${ds.length ? ds.map(d => { const p = prox(d.nome); return `<div class="item"><div class="av">${ini(d.nome)}</div><div class="t"><b>${esc(d.nome)}</b><small>${esc(d.cargo || '')} · ${vezes(d.nome)} escala${vezes(d.nome) === 1 ? '' : 's'} neste mês${p ? ' · próxima: ' + dtBR(p.data) + ' (' + esc((p.escalados.find(x => x.nome === d.nome) || {}).funcao || '') + ')' : ''}</small></div></div>`; }).join('') : vazio('Nenhum diácono. Cadastre membros com o cargo Diácono, Diaconisa ou Obreiro em Membros.')}</div>
+    <p class="note">A equipe vem do cadastro de membros: quem está ativo com cargo de Diácono, Diaconisa ou Obreiro aparece aqui automaticamente.</p>
+    ${listaItensDiac('funcao')}`;
+};
+V['diaconia-vestimentas'] = () => { setTimeout(padraoDiaconiaDemo, 0); return `${cab('diaconia', 'vestimentas')}<p class="note">Cadastre os padrões de roupa. Na escala, cada culto recebe uma vestimenta, e ela aparece para os diáconos e no PDF.</p>${listaItensDiac('vestimenta')}`; };
+V['diaconia-orientacoes'] = () => { setTimeout(padraoDiaconiaDemo, 0); return `${cab('diaconia', 'orientacoes')}<p class="note">Regras e combinados da equipe: horários, postura, como pedir troca, cuidados na Santa Ceia. Saem também no PDF da escala.</p>${listaItensDiac('orientacao')}`; };
 
 /* ---------- Pedidos de nova senha (só administrador geral) ---------- */
 const pedidosSenha = () => (EU && EU.geral) ? (D.pedidos_senha || []).filter(x => x.status === 'pendente') : [];
