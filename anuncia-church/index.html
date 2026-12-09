@@ -1258,6 +1258,41 @@ body.so-restrito .lp-links,body.so-restrito .lp-cta .insta-ic:not(.tema-ic){disp
 .grid2 label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-style:italic;color:var(--muted)}
 .grid2 :is(input,select){border:1px solid var(--line);border-radius:14px;background:#f5f8fb;color:var(--ink);padding:11px 14px;font-size:1rem;font-style:normal;width:100%}
 .grid2 :is(input,select):focus{border-color:#80aad3;background:#fff;outline:3px solid #e6f4fe}
+
+/* painel novo + resumo financeiro */
+.hx-top{display:flex;align-items:center;gap:12px;margin:4px 0 16px}.hx-top b{display:block;font-size:1.25rem;color:#1b3554}.hx-top span{font-size:.8rem;color:#6b7f95;text-transform:capitalize}
+.hx-av{width:46px;height:46px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(135deg,#5b86b6,#1b3554);color:#fff;font-weight:700;flex:none}.hx-av img{width:100%;height:100%;object-fit:cover}
+.hx-hero{background:radial-gradient(120% 90% at 100% 0,#2c5785 0,#14294a 55%,#0d1c33 100%);color:#fff;border-radius:26px;padding:18px 18px 10px;box-shadow:0 18px 40px -18px rgba(13,28,51,.7);cursor:pointer;margin-bottom:14px}
+.hx-h1{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.78rem;opacity:.9;flex-wrap:wrap}
+.hx-pill{padding:4px 10px;border-radius:99px;font-size:.7rem;font-weight:600;background:rgba(255,255,255,.14)}.hx-pill.bad{background:#ff5d6c}.hx-pill.warn{background:#e8b04b;color:#1b2a3a}
+.hx-val{font-size:2.4rem;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px}.hx-val small{font-size:1rem;opacity:.7;margin-right:4px;font-weight:500}
+.hx-sub{font-size:.8rem;opacity:.85}.up{color:#5ad19a}.dn{color:#ff7b86}.hx-hero .dn{color:#ffb3b9}
+.hx-graf{width:100%;height:110px;display:block;margin-top:10px}.hx-eixo{display:flex;justify-content:space-between;font-size:.68rem;opacity:.6;padding:2px 4px}.hx-eixo .hj{opacity:1;background:#fff;color:#14294a;border-radius:99px;padding:1px 8px;font-weight:700}
+.hx-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.hx-tile{background:#fff;border:1px solid #e3eaf2;border-radius:18px;padding:12px;text-align:left;display:flex;flex-direction:column;gap:6px;cursor:pointer}.hx-tile span{font-size:.72rem;color:#6b7f95}.hx-tile b{font-size:1.35rem;color:#14294a}
+.hx-sec{margin-bottom:16px}.hx-sh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}.hx-sh b{color:#14294a}.hx-sh button{border:0;background:none;color:#3f6593;font-weight:600;cursor:pointer}.hx-sh>span{font-size:.8rem;color:#6b7f95}
+.hx-lista{background:#fff;border:1px solid #e3eaf2;border-radius:20px;overflow:hidden}
+.hx-it{display:flex;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid #eef2f6;background:none;padding:12px 14px;text-align:left;cursor:pointer}.hx-it:last-child{border-bottom:0}
+.hx-q{flex:none;min-width:58px;font-size:.72rem;color:#6b7f95;font-weight:600}.hx-t{flex:1;min-width:0}.hx-t b{display:block;font-size:.88rem;color:#14294a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hx-t small{color:#6b7f95;font-size:.74rem}
+.hx-st{flex:none;font-size:.68rem;font-weight:700;padding:4px 10px;border-radius:99px;background:#e6f6ee;color:#1f8a5a}.hx-st.warn{background:#fdf1dc;color:#a46b0f}
+.hx-seg{display:inline-flex;background:#eef2f7;border-radius:99px;padding:4px;margin-bottom:14px}.hx-seg button{border:0;background:none;padding:8px 16px;border-radius:99px;font-weight:600;color:#6b7f95;cursor:pointer}.hx-seg button[aria-selected=true]{background:#14294a;color:#fff}
+.hx-duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.hx-card{background:#fff;border:1px solid #e3eaf2;border-radius:20px;padding:14px;margin-bottom:12px;min-width:0}.hx-duo .hx-card{margin:0}.hx-card>span{font-size:.76rem;color:#6b7f95}.hx-card>b{display:block;font-size:1.6rem;color:#14294a;margin:4px 0}.hx-card>small{font-size:.74rem;color:#6b7f95}
+.hx-leg{font-size:.72rem!important}.hx-leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin:0 4px 0 8px}
+.hx-bars{display:flex;align-items:flex-end;gap:6px;height:170px;padding-top:16px}.hx-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}.hx-col>span{font-size:.62rem;color:#6b7f95;margin-top:4px}
+.hx-par{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:2px}.hx-par i{width:42%;max-width:16px;border-radius:5px 5px 2px 2px;position:relative;min-height:2px}.hx-par em{display:none}
+.hx-fol .hx-sh>span{font-weight:700;color:#1f8a5a}.hx-fol.warn .hx-sh>span{color:#a46b0f}.hx-fol.bad .hx-sh>span{color:#d0344a}
+.hx-barra{display:block;height:12px;border-radius:99px;background:#eef2f7;overflow:hidden}.hx-barra em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#3f6593,#5ad19a)}.hx-fol.warn .hx-barra em{background:#e8b04b}.hx-fol.bad .hx-barra em{background:#ff5d6c}
+.hx-cat{margin-bottom:10px}.hx-cat div{display:flex;justify-content:space-between;gap:6px;font-size:.8rem}.hx-cat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hx-cat i{display:block;height:7px;background:#eef2f7;border-radius:99px;margin-top:4px}.hx-cat em{display:block;height:100%;border-radius:99px}
+@media (max-width:560px){.hx-duo{grid-template-columns:1fr}.hx-val{font-size:2rem}}
+@media (max-width:899px){
+  body.restrito #tabbar.ig{background:#fff;border:1px solid #e3eaf2;box-shadow:0 16px 36px -14px rgba(13,28,51,.45);backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:34px}
+  body.restrito #tabbar.ig button{color:#8a9bb0;text-shadow:none}
+  body.restrito #tabbar.ig .tb-ic svg{filter:none}
+  body.restrito #tabbar.ig button[aria-current="page"]{background:none;color:#fff}
+  body.restrito #tabbar.ig button[aria-current="page"] .tb-ic{width:48px;height:48px;border-radius:50%;background:#14294a;box-shadow:0 8px 18px -8px rgba(13,28,51,.8)}
+  body.restrito #tabbar.ig button[aria-current="page"] .tb-ic svg{width:22px;height:22px}
+}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -2200,7 +2235,8 @@ V.painel = () => {
   let h = ttl(EU.cargo || 'Área restrita', `${sauda}, ${esc(primeiro(EU.nome) || 'bem-vindo')}!`);
   const vis = setoresVisiveis();
   if (!vis.length) return h + `<div class="banner">Sua conta foi criada. Peça ao administrador para liberar os setores que você vai usar. Depois, saia e entre de novo.</div>`;
-  h += painelDados();
+  h = painelNovo();
+  { const pd = painelDados(), a = pd.match(/^<div class="atalhos">[\s\S]*?<\/div>/); if (a) h += a[0]; }
   const pends = [];
   vis.forEach(s => SITES[s].subs.forEach(x => { const n = pend(s, x.k); if (n) pends.push(`<button class="pchip" onclick="go('${s}-${x.k}')"><b>${n}</b> ${esc(x.n)} <i>· ${SITES[s].nome}</i></button>`); }));
   { const sr = tem('membros') ? criancasSemResp().length : 0; if (sr) pends.push(`<button class="pchip" onclick="go('membros-cadastro','semresp')"><b>${sr}</b> Criança${sr === 1 ? '' : 's'} sem responsável <i>· Membros</i></button>`); }
@@ -4945,5 +4981,82 @@ function checarNovas(){
   if (false) navigator.serviceWorker.register('sw.js').catch(() => {});
 })();
 
+/* ---------- Painel novo (cartão principal, números e "Hoje") + Resumo financeiro ---------- */
+SITES.tesouraria.subs.unshift({ k:'resumo', n:'Resumo financeiro', d:'Entradas x saídas, sobra, categorias e quantos meses o caixa aguenta' });
+const fmtK = v => { const a = Math.abs(v); return (v < 0 ? '-' : '') + (a >= 1e6 ? (a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits:1 }) + ' mi' : a >= 1e3 ? (a / 1e3).toLocaleString('pt-BR', { maximumFractionDigits:1 }) + ' mil' : Math.round(a).toLocaleString('pt-BR')); };
+const pct = (a, b) => b ? Math.round((a - b) / Math.abs(b) * 100) : null;
+function saldoFimDe(ym){ // saldo no fim do mês = saldo de hoje menos o resultado dos meses seguintes
+  let s = saldoAtual(), m = mesAtual(); while (m > ym){ s -= doMes(m).res; m = addMes(m, -1); } return s; }
+function folego(){ // quantos meses o caixa cobre, pelo gasto médio dos últimos 3 meses fechados
+  const ms = [1, 2, 3].map(i => doMes(addMes(mesAtual(), -i)).sai).filter(v => v > 0);
+  const media = ms.length ? ms.reduce((a, b) => a + b, 0) / ms.length : doMes(mesAtual()).sai;
+  const saldo = saldoAtual(); return { media, saldo, meses: media > 0 ? saldo / media : null };
+}
+const folegoTxt = f => f.meses == null ? 'sem gastos para medir' : f.meses < 0 ? 'caixa negativo' : f.meses >= 24 ? 'mais de 2 anos' : f.meses >= 1 ? f.meses.toLocaleString('pt-BR', { maximumFractionDigits:1 }) + ' meses' : Math.round(f.meses * 30) + ' dias';
+const folegoCor = f => f.meses == null ? 'ok' : f.meses < 1 ? 'bad' : f.meses < 3 ? 'warn' : 'ok';
+function linhaSvg(vals, W = 320, H = 110, cor = '#c0e6fd'){
+  if (vals.length < 2) vals = [vals[0] || 0, vals[0] || 0];
+  const mn = Math.min(...vals), mx = Math.max(...vals), r = (mx - mn) || 1, px = i => 6 + i * (W - 12) / (vals.length - 1), py = v => H - 10 - (v - mn) / r * (H - 26);
+  const pts = vals.map((v, i) => `${px(i).toFixed(1)},${py(v).toFixed(1)}`), ult = vals.length - 1;
+  return `<svg viewBox="0 0 ${W} ${H}" class="hx-graf" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hxg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity=".45"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>
+    ${[0.25, 0.5, 0.75].map(f => `<line x1="0" x2="${W}" y1="${(H * f).toFixed(0)}" y2="${(H * f).toFixed(0)}" stroke="rgba(255,255,255,.08)"/>`).join('')}
+    <polygon points="${px(0)},${H} ${pts.join(' ')} ${px(ult)},${H}" fill="url(#hxg)"/><polyline points="${pts.join(' ')}" fill="none" stroke="${cor}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>
+    <line x1="${px(ult)}" x2="${px(ult)}" y1="${py(vals[ult])}" y2="${H}" stroke="${cor}" stroke-dasharray="3 3" opacity=".6"/><circle cx="${px(ult)}" cy="${py(vals[ult])}" r="5" fill="#fff" stroke="${cor}" stroke-width="3"/></svg>`;
+}
+function painelNovo(){
+  const hr = new Date().getHours(), sauda = hr < 12 ? 'Bom dia' : (hr < 18 ? 'Boa tarde' : 'Boa noite');
+  const nomeIg = CFG.nomeIgreja || 'Igreja', hojeTxt = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+  let h = `<div class="hx-top"><div class="hx-av">${EU.foto ? `<img src="${esc(EU.foto)}" alt="">` : esc(ini(EU.nome || EU.email))}</div><div><b>${sauda}, ${esc(primeiro(EU.nome) || 'bem-vindo')}</b><span>${esc(nomeIg)} · ${esc(hojeTxt)}</span></div></div>`;
+  if (tem('tesouraria') && D.lancamentos.length){
+    const meses = ultimosMeses(6), vals = meses.map(saldoFimDe), cur = doMes(mesAtual()), ant = doMes(addMes(mesAtual(), -1));
+    const f = folego(), v = pct(vals[vals.length - 1], vals[vals.length - 2]);
+    h += `<div class="hx-hero" role="button" tabindex="0" onclick="go('tesouraria-resumo')"><div class="hx-h1"><span>Caixa da igreja · hoje</span><span class="hx-pill ${folegoCor(f)}">Caixa aguenta ${esc(folegoTxt(f))}</span></div>
+      <div class="hx-val"><small>R$</small>${R(f.saldo).replace(/^-?R\$\s?/, (m) => m.startsWith('-') ? '-' : '')}</div>
+      <div class="hx-sub">${v == null ? '' : `<b class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</b> vs. fim do mês passado · `}${cur.res >= 0 ? 'sobra' : 'falta'} de ${R(Math.abs(cur.res))} em ${MESES[new Date().getMonth()]}</div>
+      ${linhaSvg(vals)}<div class="hx-eixo">${meses.map((m, i) => `<span${i === meses.length - 1 ? ' class="hj"' : ''}>${i === meses.length - 1 ? 'Hoje' : MES3[+m.slice(5) - 1].slice(0, 3).toLowerCase()}</span>`).join('')}</div></div>`;
+  }
+  const at = D.membros.filter(m => m.situacao === 'Ativo').length, mesC = mesAtual();
+  const cultosMes = (D.cultos || []).filter(c => c.data.slice(0, 7) === mesC).length;
+  const nPend = totDemandas(demandas());
+  const tiles = [];
+  if (tem('membros') || tem('setores') || tem('lgpd')) tiles.push(['Membros', at, "go('membros-cadastro')"]);
+  if (tem('secretaria') || tem('tesouraria')) tiles.push(['Cultos no mês', cultosMes, "go('secretaria-cultos')"]);
+  if (tem('tesouraria')) tiles.push(['Entradas no mês', fmtK(doMes(mesC).ent), "go('tesouraria-resumo')"]);
+  if (tem('diaconia')) tiles.push(['Escalas no mês', (D.escala_diaconos || []).filter(e => e.data.slice(0, 7) === mesC).length, "go('diaconia-escala')"]);
+  tiles.push(['Pendências', nPend, 'verNotificacoes()']);
+  h += `<div class="hx-tiles">${tiles.slice(0, 3).map(([t, v, js]) => `<button class="hx-tile" onclick="${js}"><span>${t}</span><b>${v}</b></button>`).join('')}</div>`;
+  // Hoje / próximos
+  const itens = [], eu = (typeof meuNome === 'function') ? meuNome() : '';
+  (D.escala_diaconos || []).filter(e => e.data >= hojeISO() && (e.escalados || []).some(x => x.nome === eu)).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 2)
+    .forEach(e => itens.push({ q: e.data === hojeISO() ? 'Hoje' : dtBR(e.data).slice(0, 5), t:'Sua escala · ' + (e.escalados.find(x => x.nome === eu) || {}).funcao, s: e.culto + (e.vestimenta ? ' · ' + e.vestimenta : ''), st:['Escalado', 'ok'], js:"go('diaconia-escala')" }));
+  demandas().slice(0, 4).forEach(d => itens.push({ q: d.g, t: d.t, s: 'Precisa de atenção', st:['Pendente', 'warn'], js: d.js }));
+  if (tem('secretaria') || tem('tesouraria')){ const u = (D.cultos || []).slice().sort((a, b) => b.data.localeCompare(a.data))[0]; if (u) itens.push({ q: dtBR(u.data).slice(0, 5), t:'Último culto · ' + u.tipo, s:`${u.membros + u.visitantes} pessoas · ${R((+u.dizimos || 0) + (+u.ofertas || 0))}`, st:['Registrado', 'ok'], js:"go('secretaria-cultos')" }); }
+  h += `<div class="hx-sec"><div class="hx-sh"><b>Hoje e próximos</b>${nPend ? '<button onclick="verNotificacoes()">Ver tudo</button>' : ''}</div>
+    <div class="hx-lista">${itens.length ? itens.slice(0, 5).map(x => `<button class="hx-it" onclick="${x.js}"><span class="hx-q">${esc(x.q)}</span><span class="hx-t"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></span><span class="hx-st ${x.st[1]}">${x.st[0]}</span></button>`).join('') : '<p class="note" style="padding:14px">Nada pendente. Tudo em dia! 🙌</p>'}</div></div>`;
+  return h;
+}
+let perResumo = 'ano';
+V['tesouraria-resumo'] = () => {
+  const fim = mesAtual(), n = perResumo === 'ano' ? 12 : perResumo === 'tri' ? 3 : 6;
+  const ms = Array.from({ length:n }, (_, i) => addMes(fim, i - n + 1)), msAnt = ms.map(m => addMes(m, -n));
+  const dados = ms.map(doMes), ent = dados.reduce((a, d) => a + d.ent, 0), sai = dados.reduce((a, d) => a + d.sai, 0), res = ent - sai;
+  const entA = msAnt.map(doMes).reduce((a, d) => a + d.ent, 0), resA = msAnt.map(doMes).reduce((a, d) => a + d.res, 0);
+  const pE = pct(ent, entA), marg = ent ? Math.round(res / ent * 100) : 0, f = folego();
+  const mx = Math.max(1, ...dados.flatMap(d => [d.ent, d.sai]));
+  const doPer = D.lancamentos.filter(e => e.status === 'ok' && ms.includes(String(e.data).slice(0, 7)));
+  const porCat = tipo => { const o = {}; doPer.filter(e => e.tipo === tipo).forEach(e => { o[e.categoria || 'Outros'] = (o[e.categoria || 'Outros'] || 0) + (+e.valor || 0); }); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
+  const lista = (arr, cor) => { const m = Math.max(1, ...arr.map(x => x[1])); return arr.length ? arr.slice(0, 8).map(([c, v]) => `<div class="hx-cat"><div><span>${esc(c)}</span><b>${R(v)}</b></div><i><em style="width:${Math.max(2, v / m * 100)}%;background:${cor}"></em></i></div>`).join('') : '<p class="note">Nada no período.</p>'; };
+  const fol = f.meses == null ? 0 : Math.max(0, Math.min(1, f.meses / 12));
+  return `${cab('tesouraria', 'resumo', '<button class="btn" onclick="formLanc()">+ Lançamento</button>')}
+    <div class="hx-seg" role="tablist">${[['ano', '12 meses'], ['sem', '6 meses'], ['tri', 'Trimestre']].map(([k, t]) => `<button role="tab" aria-selected="${perResumo === k}" onclick="perResumo='${k}';render()">${t}</button>`).join('')}</div>
+    <div class="hx-duo"><div class="hx-card"><span>Entradas</span><b>${fmtK(ent)}</b><small class="${pE == null ? '' : pE >= 0 ? 'up' : 'dn'}">${pE == null ? 'sem período anterior' : (pE >= 0 ? '▲ ' : '▼ ') + Math.abs(pE) + '% vs. período anterior'}</small></div>
+      <div class="hx-card"><span>${res >= 0 ? 'Sobra' : 'Falta'}</span><b class="${res >= 0 ? '' : 'dn'}">${fmtK(res)}</b><small>${marg}% das entradas${resA ? ' · antes: ' + fmtK(resA) : ''}</small></div></div>
+    <div class="hx-card hx-big"><div class="hx-sh"><b>Entradas x saídas</b><span class="hx-leg"><i style="background:#3f6593"></i>Entradas <i style="background:#e8b04b"></i>Saídas</span></div>
+      <div class="hx-bars">${dados.map((d, i) => `<div class="hx-col" title="${MESES[+ms[i].slice(5) - 1]}: entradas ${R(d.ent)} · saídas ${R(d.sai)}"><div class="hx-par"><i style="height:${d.ent / mx * 100}%;background:#3f6593"><em>${d.ent ? fmtK(d.ent) : ''}</em></i><i style="height:${d.sai / mx * 100}%;background:#e8b04b"></i></div><span>${MES3[+ms[i].slice(5) - 1].slice(0, 3).toLowerCase()}</span></div>`).join('')}</div></div>
+    <div class="hx-card hx-fol ${folegoCor(f)}"><div class="hx-sh"><b>Quanto tempo o caixa aguenta</b><span>${esc(folegoTxt(f))}</span></div>
+      <i class="hx-barra"><em style="width:${fol * 100}%"></em></i>
+      <p class="note">Com <b>${R(f.saldo)}</b> em caixa e gasto médio de <b>${R(f.media)}</b> por mês (últimos 3 meses), a igreja consegue pagar as despesas por <b>${esc(folegoTxt(f))}</b> mesmo se as entradas parassem. ${f.meses != null && f.meses < 3 ? 'O ideal é ter reserva para pelo menos 3 meses.' : 'Reserva saudável: acima de 3 meses.'}</p></div>
+    <div class="hx-duo"><div class="hx-card"><div class="hx-sh"><b>Entradas por categoria</b></div>${lista(porCat('entrada'), '#3f6593')}</div><div class="hx-card"><div class="hx-sh"><b>Saídas por categoria</b></div>${lista(porCat('saida'), '#e8b04b')}</div></div>`;
+};
 </script>
 </body></html>
