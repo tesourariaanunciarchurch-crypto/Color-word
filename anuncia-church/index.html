@@ -4436,7 +4436,7 @@ function formCulto(id){
   const outrosDiac = marcados.filter(n => !diac.some(m => m.nome === n)).join(', ');
   const podeLancar = tem('tesouraria') && !c.lancado;
   folha({ titulo: id ? 'Culto de ' + dtBR(c.data) : 'Registrar culto', ok:'Salvar',
-    topo: c.lancado ? '<p class="note">Dízimos e ofertas deste culto já foram lançados na Tesouraria. Se mudar os valores aqui, corrija também o lançamento lá.</p>' : '',
+    topo: '<p class="note">Os dízimos e ofertas entram sozinhos na Tesouraria como entradas do caixa. Se mudar os valores ou excluir o culto, a Tesouraria é atualizada junto.</p>',
     campos:[
       { id:'data', label:'Data', type:'date', value:c.data },
       { id:'tipo', label:'Tipo de culto', type:'select', options:TIPOS_CULTO, value:c.tipo },
@@ -4448,7 +4448,6 @@ function formCulto(id){
       { id:'visitantes', label:'Quantidade de visitantes', type:'number', min:0, step:1, value:c.visitantes },
       { id:'dizimos', label:'Dízimos (R$)', type:'number', min:0, step:'0.01', value:c.dizimos, req:false },
       { id:'ofertas', label:'Ofertas (R$)', type:'number', min:0, step:'0.01', value:c.ofertas, req:false },
-      ...(podeLancar ? [{ id:'lancar', type:'check', req:false, value:!id, label:'Lançar dízimos e ofertas na Tesouraria (entrada no caixa)' }] : []),
       { id:'obs', label:'Observações', type:'textarea', value:c.obs, req:false, ph:'Batismos, Santa Ceia, decisões, avisos…' } ],
     salvar: async v => {
       if (!v.data) throw new Error('Informe a data do culto.');
@@ -4457,17 +4456,18 @@ function formCulto(id){
       const minist = v.ministrante === 'Outro (convidado)' ? String(v.ministrante2 || '').trim() : v.ministrante;
       const dcs = [...diac.filter(m => v['dc_' + m.id]).map(m => m.nome), ...String(v.diac_outros || '').split(',').map(x => x.trim()).filter(Boolean)];
       const row = { data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
-      if (v.lancar){
+      if (DEMO){ // no site real o banco faz isso sozinho
         const desc = `${row.tipo} de ${dtBR(row.data)}`;
         const caixa = (D.contas || []).find(x => /caixa/i.test(x.tipo || x.nome || ''));
+        if (id) for (const e of D.lancamentos.filter(e => e.culto_id === id)) await db.excluir('lancamentos', e.id);
         for (const [cat, val] of [['Dízimo', row.dizimos], ['Oferta', row.ofertas]]) if (val > 0)
-          await db.inserir('lancamentos', { data:row.data, tipo:'entrada', categoria:cat, descricao:desc, valor:val, status:'ok', comprovante:'', ...(caixa ? { conta_id:caixa.id } : {}) }, { retornar:false });
+          await db.inserir('lancamentos', { data:row.data, tipo:'entrada', categoria:cat, descricao:desc, valor:val, status:'ok', comprovante:'', culto_id:id || null, ...(caixa ? { conta_id:caixa.id } : {}) }, { retornar:false });
         row.lancado = row.dizimos > 0 || row.ofertas > 0;
       }
       if (id) await db.alterar('cultos', id, row); else await db.inserir('cultos', row, { retornar:false });
-      mesCulto = row.data.slice(0, 7); await atualizar(); toast(row.lancado && v.lancar ? 'Culto registrado e valores lançados na Tesouraria' : 'Culto registrado');
+      mesCulto = row.data.slice(0, 7); await atualizar(); toast(row.dizimos > 0 || row.ofertas > 0 ? 'Culto registrado e dízimos/ofertas lançados na Tesouraria' : 'Culto registrado');
     },
-    excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os lançamentos na Tesouraria continuam lá.' : ''))) throw new Error('Cancelado.'); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
+    excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os dízimos e ofertas dele também saem da Tesouraria.' : ''))) throw new Error('Cancelado.'); if (DEMO) for (const e of D.lancamentos.filter(e => e.culto_id === id)) await db.excluir('lancamentos', e.id); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
 }
 
 /* ---------- Relatórios de membros ---------- */
