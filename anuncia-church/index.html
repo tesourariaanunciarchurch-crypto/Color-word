@@ -2182,6 +2182,7 @@ function painelDados(){
   const sec = (icone, titulo, corpo, extra = '') => `<section class="sec"><h3 class="sec-h">${SVG(ICP[icone])}${titulo}${extra ? `<small>${extra}</small>` : ''}</h3>${corpo}</section>`;
   const comeco = (icone, titulo, texto, acao, botao) => `<div class="comeco">${ic(icone)}<div class="t"><b>${titulo}</b><p>${texto}</p></div>${acao ? `<button class="btn sm" onclick="${acao}">${botao}</button>` : ''}</div>`;
   const at = [];
+  if (tem('secretaria') || tem('tesouraria')) at.push(['formCulto()', 'Registrar culto']);
   if (tem('tesouraria')) at.push(['formLanc()', 'Novo lançamento']);
   if (tem('membros')) at.push(['formMembro()', 'Novo membro']);
   if (tem('secretaria')) at.push(['formAviso()', 'Novo aviso'], ['formDoc()', 'Novo documento']);
