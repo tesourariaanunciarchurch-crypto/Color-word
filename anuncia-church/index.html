@@ -1293,6 +1293,16 @@ body.so-restrito .lp-links,body.so-restrito .lp-cta .insta-ic:not(.tema-ic){disp
   body.restrito #tabbar.ig button[aria-current="page"] .tb-ic{width:48px;height:48px;border-radius:50%;background:#14294a;box-shadow:0 8px 18px -8px rgba(13,28,51,.8)}
   body.restrito #tabbar.ig button[aria-current="page"] .tb-ic svg{width:22px;height:22px}
 }
+
+.hx-tema{margin-left:auto;flex:none;display:flex;gap:2px;padding:3px;border-radius:99px;border:1px solid #d5e0ec;background:#eef2f7;cursor:pointer}
+.hx-tema span{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#8a9bb0}.hx-tema svg{width:18px;height:18px}
+.hx-tema span.on{background:#14294a;color:#fff}
+html.escuro .hx-tema{background:#0b1f38;border-color:#3f6593}html.escuro .hx-tema span.on{background:#c0e6fd;color:#0b1f38}
+html.escuro .hx-top b{color:#e6f4fe}html.escuro .hx-tile,html.escuro .hx-lista,html.escuro .hx-card{background:#0b1f38;border-color:#1f3a5c}
+html.escuro .hx-tile b,html.escuro .hx-t b,html.escuro .hx-sh b,html.escuro .hx-card>b{color:#e6f4fe}html.escuro .hx-it{border-color:#1f3a5c}
+html.escuro .hx-seg{background:#0b1f38}html.escuro .hx-seg button[aria-selected=true]{background:#5b86b6}
+html.escuro .hx-barra,html.escuro .hx-cat i{background:#12294a}
+@media (max-width:899px){html.escuro body.restrito #tabbar.ig{background:#0b1f38;border-color:#1f3a5c}html.escuro body.restrito #tabbar.ig button[aria-current="page"] .tb-ic{background:#5b86b6}}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -5006,7 +5016,7 @@ function linhaSvg(vals, W = 320, H = 110, cor = '#c0e6fd'){
 function painelNovo(){
   const hr = new Date().getHours(), sauda = hr < 12 ? 'Bom dia' : (hr < 18 ? 'Boa tarde' : 'Boa noite');
   const nomeIg = CFG.nomeIgreja || 'Igreja', hojeTxt = new Date().toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
-  let h = `<div class="hx-top"><div class="hx-av">${EU.foto ? `<img src="${esc(EU.foto)}" alt="">` : esc(ini(EU.nome || EU.email))}</div><div><b>${sauda}, ${esc(primeiro(EU.nome) || 'bem-vindo')}</b><span>${esc(nomeIg)} · ${esc(hojeTxt)}</span></div></div>`;
+  let h = `<div class="hx-top"><div class="hx-av">${EU.foto ? `<img src="${esc(EU.foto)}" alt="">` : esc(ini(EU.nome || EU.email))}</div><div><b>${sauda}, ${esc(primeiro(EU.nome) || 'bem-vindo')}</b><span>${esc(nomeIg)} · ${esc(hojeTxt)}</span></div>${chaveTema()}</div>`;
   if (tem('tesouraria') && D.lancamentos.length){
     const meses = ultimosMeses(6), vals = meses.map(saldoFimDe), cur = doMes(mesAtual()), ant = doMes(addMes(mesAtual(), -1));
     const f = folego(), v = pct(vals[vals.length - 1], vals[vals.length - 2]);
@@ -5058,5 +5068,7 @@ V['tesouraria-resumo'] = () => {
       <p class="note">Com <b>${R(f.saldo)}</b> em caixa e gasto médio de <b>${R(f.media)}</b> por mês (últimos 3 meses), a igreja consegue pagar as despesas por <b>${esc(folegoTxt(f))}</b> mesmo se as entradas parassem. ${f.meses != null && f.meses < 3 ? 'O ideal é ter reserva para pelo menos 3 meses.' : 'Reserva saudável: acima de 3 meses.'}</p></div>
     <div class="hx-duo"><div class="hx-card"><div class="hx-sh"><b>Entradas por categoria</b></div>${lista(porCat('entrada'), '#3f6593')}</div><div class="hx-card"><div class="hx-sh"><b>Saídas por categoria</b></div>${lista(porCat('saida'), '#e8b04b')}</div></div>`;
 };
+
+function chaveTema(){ const e = escuro(); return `<button class="hx-tema" onclick="alternarTema();render()" role="switch" aria-checked="${e}" aria-label="Modo noite" title="${e ? 'Mudar para modo dia' : 'Mudar para modo noite'}"><span class="${e ? '' : 'on'}">${SVG(IC.sol)}</span><span class="${e ? 'on' : ''}">${SVG(IC.lua)}</span></button>`; }
 </script>
 </body></html>
