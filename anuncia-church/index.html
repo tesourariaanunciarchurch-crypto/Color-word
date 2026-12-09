@@ -1250,6 +1250,10 @@ body.so-restrito .lp-links,body.so-restrito .lp-cta .insta-ic:not(.tema-ic){disp
 .selbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 12px}.selall{display:flex;align-items:center;gap:8px;font-weight:600;margin-right:auto;cursor:pointer}
 .selbar input,.selck,.selck-c input{width:20px;height:20px;accent-color:var(--gold,#b8955a);cursor:pointer;flex:none}.item .selck{margin-right:4px}
 .selck-c{display:flex;align-items:center;gap:8px;font-size:.85rem;margin-bottom:6px;cursor:pointer}.selbar .btn[disabled]{opacity:.45;pointer-events:none}
+.fotoed{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin:-4px 0 14px;padding:12px;border:1px dashed var(--line);border-radius:14px;background:var(--band,#f4f7fb)}
+.fotoed canvas{width:168px;height:210px;border-radius:10px;cursor:grab;touch-action:none;box-shadow:0 2px 10px rgba(0,0,0,.15);flex:none}.fotoed canvas:active{cursor:grabbing}
+.fe-ctl{flex:1;min-width:180px;display:flex;flex-direction:column;gap:8px}.fe-ctl label{display:flex;flex-direction:column;gap:4px;font-size:.85rem}.fe-ctl input[type=range]{width:100%;padding:0;border:0;background:none}
+.item .t .filters.wrap{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;width:100%}.item .t .filters.wrap>*{width:auto;flex:0 0 auto;margin:0}
 .grid2{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin-bottom:12px}
 .grid2 label{display:flex;flex-direction:column;gap:4px;font-size:.84rem;font-style:italic;color:var(--muted)}
 .grid2 :is(input,select){border:1px solid var(--line);border-radius:14px;background:#f5f8fb;color:var(--ink);padding:11px 14px;font-size:1rem;font-style:normal;width:100%}
@@ -1592,6 +1596,7 @@ function bancoDemo(){
       case 'centros': return acao==='select' ? equipe() : (tem('tesouraria') || tem('setores'));
       case 'documentos': return tem('secretaria');
       case 'pedidos_senha': return !!u && u.geral;
+      case 'permissoes_cargo': return !!u && u.geral;
       case 'cultos': return tem('secretaria') || tem('tesouraria');
       case 'perfis': if (acao==='select') return !!u && (u.geral || row.id===u.id); if (acao==='update') return !!u && (u.geral || row.id===u.id); return false;
     }
@@ -1599,6 +1604,10 @@ function bancoDemo(){
   };
   const aud = (acao, t, ref) => { try { (S.auditoria = S.auditoria || []).push({ id: ++S.seq, quando: new Date().toISOString(), quem: (eu() && eu().email) || 'visitante', acao, tabela: t || '', ref: ref == null ? '' : String(ref) }); if (S.auditoria.length > 1000) S.auditoria.splice(0, S.auditoria.length - 1000); } catch(e){} };
   const negar = () => { throw new Error('Você não tem permissão para fazer isso.'); };
+  const recalc = () => { (S.perfis || []).forEach(p => { if (!Array.isArray(p.setores_extra)) p.setores_extra = (p.setores || []).slice();
+      const m = (S.membros || []).find(x => x.id === p.membro_id), cs = m ? [m.cargo, m.cargo2, m.cargo3].filter(Boolean) : [];
+      const dc = (S.permissoes_cargo || []).filter(x => cs.includes(x.cargo)).flatMap(x => x.setores || []);
+      p.setores = [...new Set([...p.setores_extra, ...dc])].sort(); }); };
   const espera = v => new Promise(r => setTimeout(() => r(v), 100));
   const copia = o => JSON.parse(JSON.stringify(o));
   return {
@@ -1633,7 +1642,7 @@ function bancoDemo(){
         if (S.perfis.some(x => x.membro_id === c.membro_id)) throw new Error('Este membro já tem acesso à área restrita.');
         if (S.senhas[email]) throw new Error('Este e-mail já tem acesso. Use outro e-mail ou redefina a senha.');
         const id = 'u' + (++S.seq); S.senhas[email] = c.senha;
-        S.perfis.push({ id, nome:m.nome, email, cargo:c.cargo || '', geral:!!c.geral, setores:c.setores || [], membro_id:c.membro_id, trocar_senha:true });
+        S.perfis.push({ id, nome:m.nome, email, cargo:c.cargo || '', geral:!!c.geral, setores_extra:c.setores || [], setores:[], membro_id:c.membro_id, trocar_senha:true }); recalc();
         aud('liberou acesso', 'perfis', id); salvar(); return espera({ ok:true, id });
       }
       const pf = S.perfis.find(x => x.id === c.perfil_id); if (!pf) throw new Error('Acesso não encontrado.');
@@ -1646,17 +1655,17 @@ function bancoDemo(){
     async listar(t){ return espera(copia((S[t]||[]).filter(r => pode(t,'select',r)))); },
     async inserir(t, row, o={}){
       if (!pode(t,'insert',row)) negar();
-      const r = { id: ++S.seq, ...row }; (S[t] = S[t] || []).push(r); aud('criou', t, r.id); salvar();
+      const r = { id: ++S.seq, ...row }; (S[t] = S[t] || []).push(r); aud('criou', t, r.id); if (['perfis','permissoes_cargo','membros'].includes(t)) recalc(); salvar();
       return espera(o.retornar === false ? null : copia(r));
     },
     async alterar(t, id, patch){
       const r = (S[t]||[]).find(x => x.id === id); if (!r || !pode(t,'update',r)) negar();
-      if (t === 'perfis'){ patch = { ...patch }; delete patch.id; delete patch.email; if (!(eu() && eu().geral)){ delete patch.geral; delete patch.setores; delete patch.cargo; } }
-      Object.assign(r, patch); aud('alterou', t, id); salvar(); return espera();
+      if (t === 'perfis'){ patch = { ...patch }; delete patch.id; delete patch.email; delete patch.setores; if (!(eu() && eu().geral)){ delete patch.geral; delete patch.setores_extra; delete patch.cargo; } }
+      Object.assign(r, patch); aud('alterou', t, id); if (['perfis','permissoes_cargo','membros'].includes(t)) recalc(); salvar(); return espera();
     },
     async excluir(t, id){
       const r = (S[t]||[]).find(x => x.id === id); if (!r || !pode(t,'delete',r)) negar();
-      S[t] = S[t].filter(x => x.id !== id); aud('excluiu', t, id); salvar(); return espera();
+      S[t] = S[t].filter(x => x.id !== id); aud('excluiu', t, id); if (['perfis','permissoes_cargo','membros'].includes(t)) recalc(); salvar(); return espera();
     },
     async enviarArquivo(f){ return espera('demo:' + f.name); },
     async enviarFoto(blob){ if (!tem('membros')) negar(); return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('Não consegui ler a foto.')); r.readAsDataURL(blob); }); },
@@ -1713,7 +1722,7 @@ async function carregar(){
   if (tem('social')) ts.push('alimentos','familias');
   if (tem('secretaria')) ts.push('documentos');
   if (tem('lgpd')) ts.push('solicitacoes','auditoria','membros','familias','alimentos');
-  if (EU && EU.geral) ts.push('perfis','pedidos_senha');
+  if (EU && EU.geral) ts.push('perfis','pedidos_senha','permissoes_cargo');
   if (tem('secretaria') || tem('tesouraria')) ts.push('cultos');
   for (const k in D) D[k] = [];
   const uts = [...new Set(ts)];
@@ -3030,11 +3039,26 @@ V['secretaria-documentos'] = () => {
 };
 
 /* ---------- ACESSOS ---------- */
+const extrasDe = u => Array.isArray(u.setores_extra) ? u.setores_extra : (u.setores || []);
+const permCargo = c => ((D.permissoes_cargo || []).find(p => p.cargo === c) || {}).setores || [];
+function setoresDoCargo(membroId){ const m = D.membros.find(x => String(x.id) === String(membroId)); if (!m) return []; return [...new Set(cargosDe(m).flatMap(permCargo))].filter(k => SITES[k]); }
+async function togglePermCargo(cargo, k){
+  const row = (D.permissoes_cargo || []).find(p => p.cargo === cargo), atual = row ? row.setores || [] : [];
+  const setores = atual.includes(k) ? atual.filter(x => x !== k) : [...atual, k];
+  await tenta(() => row ? db.alterar('permissoes_cargo', row.id, { setores }) : db.inserir('permissoes_cargo', { cargo, setores }, { retornar:false }), `Permissões de ${cargo} atualizadas`);
+}
+let abaAcessos = 'pessoas';
 V.acessos = () => `${migalha()}${ttl('Administração','Acessos')}
-  <div class="banner">Para dar acesso a alguém: a pessoa abre o site, vai em <i>Área restrita › Criar conta</i>, e depois aparece aqui. Marque os setores que ela pode ver.</div>
-  <div class="list">${D.perfis.slice().sort((a,b) => (b.geral-a.geral) || String(a.nome).localeCompare(b.nome)).map(u => `<div class="item top"><div class="av">${ini(u.nome || u.email)}</div><div class="t"><b>${esc(u.nome || u.email)}</b><small>${esc(u.cargo || 'sem função')} · ${esc(u.email || '')}${u.geral ? ' · administrador geral' : ''}</small>
-    <div class="filters wrap" style="margin-top:8px">${u.geral ? '<span class="chip ok">Todos os setores</span>' : Object.entries(SETORES).map(([k,n]) => `<button aria-pressed="${(u.setores||[]).includes(k)}" onclick="toggleSetor('${u.id}','${k}')">${(u.setores||[]).includes(k) ? '✓ ' : ''}${n}</button>`).join('')}
-    <button onclick="formCargo('${u.id}')">Editar função</button></div></div></div>`).join('')}</div>
+  <div class="filters"><button aria-pressed="${abaAcessos === 'pessoas'}" onclick="abaAcessos='pessoas';render()">Pessoas com acesso</button><button aria-pressed="${abaAcessos === 'cargos'}" onclick="abaAcessos='cargos';render()">Permissões por cargo</button></div>
+  ${abaAcessos === 'cargos' ? `<div class="banner">Marque o que cada cargo pode acessar. Quem tem login e esse cargo no cadastro de membro recebe os setores <b>automaticamente</b>, na hora. Você ainda pode liberar setores extras para uma pessoa na aba <i>Pessoas com acesso</i>.</div>
+  <div class="list">${cargosNomes().map((c, ci) => { const st = permCargo(c), n = (D.perfis || []).filter(u => { const m = D.membros.find(x => String(x.id) === String(u.membro_id)); return m && cargosDe(m).includes(c); }).length;
+    return `<div class="item top"><div class="t"><b>${esc(c)}</b><small>${n ? n + (n === 1 ? ' pessoa com login tem' : ' pessoas com login têm') + ' este cargo' : 'Ninguém com login tem este cargo ainda'}</small>
+    <div class="filters wrap" style="margin-top:8px">${Object.entries(SETORES).map(([k, nm]) => `<button aria-pressed="${st.includes(k)}" onclick="togglePermCargo(cargosNomes()[${ci}],'${k}')">${st.includes(k) ? '✓ ' : ''}${nm}</button>`).join('')}</div></div></div>`; }).join('')}</div>`
+  : `<div class="banner">Os acessos são liberados pelo <b>cadastro do membro</b> (Membros › abrir a pessoa › Acesso à área restrita). Setores com 🔒 vêm do cargo da pessoa (veja a aba <i>Permissões por cargo</i>); toque nos outros para liberar ou bloquear à parte.</div>
+  <div class="list">${D.perfis.slice().sort((a,b) => (b.geral-a.geral) || String(a.nome).localeCompare(b.nome)).map(u => { const dc = setoresDoCargo(u.membro_id), ex = extrasDe(u);
+    return `<div class="item top"><div class="av">${ini(u.nome || u.email)}</div><div class="t"><b>${esc(u.nome || u.email)}</b><small>${esc(u.cargo || 'sem função')} · ${esc(u.email || '')}${u.geral ? ' · administrador geral' : ''}${u.membro_id ? '' : ' · sem cadastro de membro ligado'}</small>
+    <div class="filters wrap" style="margin-top:8px">${u.geral ? '<span class="chip ok">Todos os setores</span>' : Object.entries(SETORES).map(([k,n]) => dc.includes(k) ? `<button aria-pressed="true" disabled title="Liberado pelo cargo">🔒 ${n}</button>` : `<button aria-pressed="${ex.includes(k)}" onclick="toggleSetor('${u.id}','${k}')">${ex.includes(k) ? '✓ ' : ''}${n}</button>`).join('')}
+    <button onclick="formCargo('${u.id}')">Editar função</button></div></div></div>`; }).join('')}</div>`}
   ${db.demo ? '<button class="btn ghost" onclick="resetDemo()">Restaurar dados de exemplo</button>' : ''}`;
 
 /* =============================================================
@@ -3247,13 +3271,13 @@ function camposAcesso(se){
   return [ { id:'aemail', label:'E-mail para entrar', type:'email', req:false, se },
     { id:'asenha', label:'Senha provisória (a pessoa cria a dela no primeiro acesso)', value:senhaProvisoria(), req:false, se },
     { id:'ageral', type:'check', req:false, se, label:'<b>Administrador</b> (acesso total, inclusive liberar acessos)' },
-    ...SETORES_ACESSO().map(k => ({ id:'as_' + k, type:'check', req:false, se, label:'Setor ' + esc(SITES[k].nome) })) ];
+    ...SETORES_ACESSO().map(k => ({ id:'as_' + k, type:'check', req:false, se, label:'Setor ' + esc(SITES[k].nome) + ' <small class="note">(além do cargo)</small>' })) ];
 }
 const setoresEscolhidos = v => SETORES_ACESSO().filter(k => v['as_' + k]);
 async function liberarAcesso(membroId, nome, v){
   const email = String(v.aemail || '').trim(), setores = setoresEscolhidos(v);
   if (!email) throw new Error('Informe o e-mail para entrar na área restrita.');
-  if (!v.ageral && !setores.length) throw new Error('Marque pelo menos um setor (ou Administrador).');
+  if (!v.ageral && !setores.length && !setoresDoCargo(membroId).length) throw new Error('Marque pelo menos um setor (ou Administrador). O cargo desta pessoa não libera nenhum setor.');
   await db.acessos({ acao:'criar', membro_id:membroId, email, senha:v.asenha, setores, geral:!!v.ageral });
 }
 function mostrarDadosAcesso(nome, email, senha){
@@ -3274,9 +3298,10 @@ function formSetoresAcesso(pid, membroId){
   const pf = (D.perfis || []).find(x => x.id === pid); if (!pf) return;
   folha({ titulo:'Setores de ' + pf.nome, ok:'Salvar',
     campos:[ { id:'ageral', type:'check', req:false, value:pf.geral, label:'<b>Administrador</b> (acesso total, inclusive liberar acessos)' },
-      ...SETORES_ACESSO().map(k => ({ id:'as_' + k, type:'check', req:false, value:(pf.setores || []).includes(k), label:'Setor ' + esc(SITES[k].nome) })) ],
+      ...SETORES_ACESSO().map(k => setoresDoCargo(pf.membro_id).includes(k) ? null : ({ id:'as_' + k, type:'check', req:false, value:extrasDe(pf).includes(k), label:'Setor ' + esc(SITES[k].nome) })).filter(Boolean) ],
+    topo: (() => { const dc = setoresDoCargo(pf.membro_id); return `<p class="note">${dc.length ? 'Pelo cargo, já tem: <b>' + dc.map(k => esc(SITES[k].nome)).join(', ') + '</b>. Marque abaixo só o que quiser liberar <b>além</b> do cargo.' : 'O cargo desta pessoa não libera nenhum setor. Marque abaixo o que ela pode acessar.'}</p>`; })(),
     salvar: async v => { if (pf.id === EU.id && !v.ageral) throw new Error('Você não pode tirar o seu próprio acesso de administrador.');
-      await db.alterar('perfis', pid, { geral:!!v.ageral, setores:setoresEscolhidos(v) }); await atualizar(); toast('Setores atualizados'); setTimeout(() => formMembro(membroId), 60); } });
+      await db.alterar('perfis', pid, { geral:!!v.ageral, setores_extra:setoresEscolhidos(v) }); await atualizar(); toast('Setores atualizados'); setTimeout(() => formMembro(membroId), 60); } });
 }
 function formRedefinirSenha(pid, membroId){
   const pf = (D.perfis || []).find(x => x.id === pid); if (!pf) return;
@@ -3325,16 +3350,49 @@ function formMembro(id, situacao, familiaPre){
       const nf = nucs.find(n => n.nome === v.fam); row.familia_id = nf ? nf.id : null;
       if (!row.familia_id && crianca){ const pa = D.membros.find(x => x.id === (row.pai_id || row.mae_id)); if (pa && pa.familia_id) row.familia_id = pa.familia_id; }
       row.parentesco = v.parent === '(nenhum)' ? (crianca && row.familia_id ? 'Filho(a)' : '') : v.parent;
-      if (v.foto) row.foto = await fotoMini(v.foto);
+      if (_fotoRecorte) row.foto = _fotoRecorte; else if (v.foto) row.foto = await fotoMini(v.foto);
       if (v.consent){ row.consentimento_em = hojeISO(); row.consentimento_forma = 'Cadastro na tela'; }
       const liberar = v.acesso === 'Liberar acesso';
-      if (liberar){ if (!String(v.aemail || '').trim()) throw new Error('Informe o e-mail para entrar na área restrita.'); if (!v.ageral && !setoresEscolhidos(v).length) throw new Error('Marque pelo menos um setor (ou Administrador).'); if (!senhaForte(v.asenha)) throw new Error('A senha provisória precisa ter pelo menos 8 caracteres, com letras e números.'); }
+      if (liberar){ if (!String(v.aemail || '').trim()) throw new Error('Informe o e-mail para entrar na área restrita.'); if (!v.ageral && !setoresEscolhidos(v).length && !(D.permissoes_cargo || []).some(p => [v.cargo, v.cargo2, v.cargo3].includes(p.cargo) && (p.setores || []).length)) throw new Error('Marque pelo menos um setor (ou Administrador). O cargo desta pessoa não libera nenhum setor.'); if (!senhaForte(v.asenha)) throw new Error('A senha provisória precisa ter pelo menos 8 caracteres, com letras e números.'); }
       if (liberar){ let mid = id;
         if (id) await db.alterar('membros', id, row); else mid = (await db.inserir('membros', row)).id;
         try { await liberarAcesso(mid, row.nome, v); } catch(e){ await atualizar(); throw new Error((id ? 'Cadastro salvo, mas ' : 'Membro cadastrado, mas ') + 'o acesso não foi liberado: ' + e.message + ' Abra o cadastro para tentar de novo.'); }
         await atualizar(); mostrarDadosAcesso(row.nome, String(v.aemail).trim(), v.asenha); return false; }
       if (id) await db.alterar('membros', id, row); else await db.inserir('membros', row); await atualizar(); toast(id ? 'Cadastro atualizado' : 'Cadastro salvo'); },
     excluir: id ? async () => { await db.excluir('membros', id); await atualizar(); toast('Cadastro excluído'); } : null });
+  _fotoRecorte = null; setTimeout(() => prepararFotoMembro(m), 0);
+}
+/* ---------- Ajuste da foto (zoom e posição) ---------- */
+let _fotoRecorte = null;
+function prepararFotoMembro(m){
+  const inp = $('#f_foto'); if (!inp) return;
+  const box = document.createElement('div'); box.className = 'fotoed'; box.hidden = true;
+  box.innerHTML = `<canvas width="480" height="600" aria-label="Arraste para posicionar a foto"></canvas>
+    <div class="fe-ctl"><b>Ajuste a foto</b><span class="note">Arraste a imagem para posicionar e use o controle para aproximar ou afastar.</span>
+    <label>Tamanho <input type="range" min="1" max="4" step="0.01" value="1" data-z></label>
+    <div class="row" style="gap:6px;justify-content:flex-start;flex-wrap:wrap"><button type="button" class="btn sm ghost" data-r>↻ Girar</button><button type="button" class="btn sm ghost" data-c>Centralizar</button></div></div>`;
+  inp.closest('label').after(box);
+  if (m && m.foto && /^data:image\//.test(m.foto)){ const b = document.createElement('button'); b.type = 'button'; b.className = 'btn sm ghost'; b.textContent = 'Ajustar foto atual'; b.style.margin = '0 0 10px'; b.onclick = () => { abrir(m.foto); b.remove(); }; box.before(b); }
+  const cv = box.querySelector('canvas'), x = cv.getContext('2d'), zr = box.querySelector('[data-z]');
+  let img = null, z = 1, ox = 0, oy = 0, rot = 0, arr = null;
+  const W = cv.width, H = cv.height;
+  const dims = () => { const iw = rot % 180 ? img.height : img.width, ih = rot % 180 ? img.width : img.height, k = Math.max(W / iw, H / ih) * z; return { w: iw * k, h: ih * k, k }; };
+  const prender = () => { const d = dims(); ox = Math.min(0, Math.max(W - d.w, ox)); oy = Math.min(0, Math.max(H - d.h, oy)); };
+  const desenhar = () => { if (!img) return; prender(); const d = dims();
+    x.fillStyle = '#ece5da'; x.fillRect(0, 0, W, H); x.save(); x.translate(ox + d.w / 2, oy + d.h / 2); x.rotate(rot * Math.PI / 180);
+    const dw = img.width * d.k, dh = img.height * d.k; x.drawImage(img, -dw / 2, -dh / 2, dw, dh); x.restore();
+    const o = document.createElement('canvas'); o.width = 240; o.height = 300; o.getContext('2d').drawImage(cv, 0, 0, 240, 300); _fotoRecorte = o.toDataURL('image/jpeg', 0.85); };
+  const centralizar = () => { const d = dims(); ox = (W - d.w) / 2; oy = (H - d.h) / 2; desenhar(); };
+  function abrir(src){ const i = new Image(); i.onload = () => { img = i; z = 1; rot = 0; zr.value = 1; box.hidden = false; centralizar(); }; i.onerror = () => toast('Não consegui abrir essa imagem. Use uma foto JPG ou PNG.'); i.src = src; }
+  inp.addEventListener('change', () => { const f = inp.files[0]; _fotoRecorte = null; if (!f){ box.hidden = true; return; } const u = URL.createObjectURL(f); abrir(u); });
+  zr.addEventListener('input', () => { const d0 = dims(), cx = (W / 2 - ox) / d0.w, cy = (H / 2 - oy) / d0.h; z = +zr.value; const d = dims(); ox = W / 2 - cx * d.w; oy = H / 2 - cy * d.h; desenhar(); });
+  box.querySelector('[data-r]').onclick = () => { rot = (rot + 90) % 360; centralizar(); };
+  box.querySelector('[data-c]').onclick = centralizar;
+  const esc2 = cv.width / cv.getBoundingClientRect().width || 1;
+  cv.addEventListener('pointerdown', e => { if (!img) return; arr = { x:e.clientX, y:e.clientY, ox, oy }; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (!arr) return; const k = cv.width / cv.getBoundingClientRect().width; ox = arr.ox + (e.clientX - arr.x) * k; oy = arr.oy + (e.clientY - arr.y) * k; desenhar(); });
+  ['pointerup','pointercancel'].forEach(t => cv.addEventListener(t, () => { arr = null; }));
+  cv.addEventListener('wheel', e => { if (!img) return; e.preventDefault(); zr.value = Math.min(4, Math.max(1, +zr.value - e.deltaY * 0.002)); zr.dispatchEvent(new Event('input')); }, { passive:false });
 }
 const tornarMembro = id => tenta(() => db.alterar('membros', id, { situacao:'Ativo' }), 'Agora é membro ativo');
 
@@ -3418,8 +3476,8 @@ function abrirArq(id){ const d = D.documentos.find(x => x.id === id); if (d) abr
 /* --- acessos --- */
 async function toggleSetor(uid, k){
   const u = D.perfis.find(p => String(p.id) === String(uid)); if (!u) return;
-  const setores = (u.setores||[]).includes(k) ? u.setores.filter(x => x !== k) : [...(u.setores||[]), k];
-  await tenta(() => db.alterar('perfis', u.id, { setores }), `Acesso de ${primeiro(u.nome) || u.email} atualizado`);
+  const ex = extrasDe(u), setores_extra = ex.includes(k) ? ex.filter(x => x !== k) : [...ex, k];
+  await tenta(() => db.alterar('perfis', u.id, { setores_extra }), `Acesso de ${primeiro(u.nome) || u.email} atualizado`);
 }
 function formCargo(uid){
   const u = D.perfis.find(p => String(p.id) === String(uid)); if (!u) return;
@@ -4187,7 +4245,7 @@ const removerMinhaFoto = () => { if (!confirm('Remover a sua foto?')) return; te
 SITES.tesouraria.subs.splice(2, 0, { k:'contas', n:'Contas e caixas', d:'Saldo de cada conta, caixa e as transferências entre elas' });
 SITES.tesouraria.subs.push({ k:'impostos', n:'Impostos e folha', d:'INSS, IRRF, prebenda pastoral e retenções de serviços' });
 SITES.membros.subs.push({ k:'certidoes', n:'Certidões', d:'Certidão de membro para imprimir ou salvar em PDF' });
-D.contas = []; D.pedidos_senha = [];
+D.contas = []; D.pedidos_senha = []; D.permissoes_cargo = [];
 
 
 /* ---------- Registro de cultos ---------- */
