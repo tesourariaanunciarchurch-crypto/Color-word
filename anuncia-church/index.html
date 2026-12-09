@@ -4353,8 +4353,9 @@ function marcar(set, id, on){ if (on) set.add(id); else set.delete(id); render()
 function marcarTodos(set, ids, on){ ids.forEach(id => on ? set.add(id) : set.delete(id)); render(); }
 const certidao = id => abrirCertidoes([id]);
 function paginaCertidao(m){
-  const quem = c => (D.membros.find(x => x.situacao === 'Ativo' && cargosDe(x).includes(c)) || {}).nome || '';
-  const pres = quem('Presidente Eclesiástico'), sec = quem('Secretário(a)'), nomeIg = CFG.nomeIgreja || 'Igreja';
+  const sem = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const quem = re => (D.membros.find(x => x.situacao === 'Ativo' && cargosDe(x).some(c => re.test(sem(c)))) || {}).nome || '';
+  const pres = quem(/presidente eclesiastico/), adm = quem(/presidente administrativo/), sec = quem(/^secretari/), nomeIg = CFG.nomeIgreja || 'Igreja';
   const hoje = new Date().toLocaleDateString('pt-BR', { day:'numeric', month:'long', year:'numeric' });
   const cargos = cargosLider(m), num = String(m.id).padStart(5, '0');
   return `<div class="pg"><div class="logo"></div><div class="ig">${esc(nomeIg)}</div>${CFG.subtitulo ? `<div class="sub">${esc(CFG.subtitulo)}</div>` : ''}
@@ -4362,27 +4363,27 @@ function paginaCertidao(m){
 <div class="fio"></div><h1>CERTIDÃO DE MEMBRO</h1><div class="num">Matrícula nº ${num}</div>
 <p class="tx">Certificamos, para os devidos fins, que <b>${esc(m.nome)}</b>${m.nascimento ? ', nascido(a) em ' + dtBR(m.nascimento) : ''}, é membro ativo e em plena comunhão da ${esc(nomeIg)}${m.membro_desde ? ', desde ' + dtBR(m.membro_desde) : ''}${cargos.length ? `, exercendo ${cargos.length > 1 ? 'os cargos de' : 'o cargo de'} <b>${esc(cargos.join(', '))}</b>` : ''}${m.ministerio && m.ministerio !== 'Nenhum' ? ` e servindo no ministério ${esc(m.ministerio)}` : ''}. Por ser expressão da verdade, firmamos a presente certidão.</p>
 <p class="dt">${esc(CFG.cidade || '')}${CFG.cidade ? ', ' : ''}${hoje}.</p>
-<div class="as"><div>${esc(pres) || '&nbsp;'}<small>Presidente Eclesiástico</small></div><div>${esc(sec) || '&nbsp;'}<small>Secretaria</small></div></div></div>`;
+<div class="as"><div><b>${esc(pres) || '&nbsp;'}</b><small>Presidente Eclesiástico</small></div><div><b>${esc(adm) || '&nbsp;'}</b><small>Presidente Administrativo</small></div><div><b>${esc(sec) || '&nbsp;'}</b><small>Secretaria</small></div></div></div>`;
 }
 const BARRA_JANELA = (rotuloImp) => `<div class="bar"><button class="vol" onclick="if(window.opener){window.close()}else{history.back()}">← Voltar</button><button onclick="print()">${rotuloImp}</button></div>`;
-const CSS_BARRA = `.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:10px;padding:12px;background:#f4efe7}.bar button{font:inherit;background:#b8955a;color:#fff;border:0;padding:10px 22px;cursor:pointer;border-radius:4px}.bar .vol{background:#1b2723}@media print{.bar{display:none}}`;
+const CSS_BARRA = `.bar{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:10px;padding:12px;background:#eef3f8}.bar button{font:inherit;background:#3f6593;color:#fff;border:0;padding:10px 22px;cursor:pointer;border-radius:4px}.bar .vol{background:#1b3554}@media print{.bar{display:none}}`;
 function abrirCertidoes(ids){
   const ms = ids.map(id => D.membros.find(x => x.id === id)).filter(Boolean); if (!ms.length) return;
   const w = window.open('', '_blank'); if (!w){ toast('Permita abrir janelas para emitir a certidão.'); return; }
   w.document.write(`<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${ms.length === 1 ? 'Certidão de membro · ' + esc(ms[0].nome) : 'Certidões de membro (' + ms.length + ')'}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Montserrat:wght@400;500;600&display=swap">
-<style>@page{size:A4 landscape;margin:8mm}body{margin:0;background:#f4efe7;font-family:Montserrat,Arial,sans-serif;color:#1d2421;-webkit-print-color-adjust:exact;print-color-adjust:exact}${CSS_BARRA}
-.pg{width:270mm;max-width:calc(100% - 28px);margin:0 auto 24px;background:#fbf8f2;border:1px solid #b8955a;outline:6px solid #fbf8f2;box-shadow:0 0 0 7px #1b2723;padding:9mm 22mm 8mm;height:180mm;box-sizing:border-box;text-align:center;position:relative;display:flex;flex-direction:column;page-break-after:always;break-after:page}
+<style>@page{size:A4 landscape;margin:8mm}body{margin:0;background:#eef3f8;font-family:Montserrat,Arial,sans-serif;color:#000f22;-webkit-print-color-adjust:exact;print-color-adjust:exact}${CSS_BARRA}
+.pg::before{content:'';position:absolute;inset:0 0 auto;height:5mm;background:linear-gradient(90deg,#1b3554,#3f6593,#80aad3)}.pg{width:270mm;max-width:calc(100% - 28px);margin:0 auto 24px;background:#ffffff;border:1px solid #3f6593;outline:6px solid #ffffff;box-shadow:0 0 0 7px #1b3554;padding:9mm 22mm 8mm;height:180mm;box-sizing:border-box;text-align:center;position:relative;display:flex;flex-direction:column;page-break-after:always;break-after:page}
 .pg:last-child{page-break-after:auto;break-after:auto}
-.logo{width:62px;height:62px;margin:0 auto 2px;flex:none;background:#1b2723;-webkit-mask:url("${LOGO_SRC}") center/contain no-repeat;mask:url("${LOGO_SRC}") center/contain no-repeat}
-.ig{font-family:"Cormorant Garamond",Georgia,serif;font-size:22pt;font-weight:600;letter-spacing:.02em}.sub{font-style:italic;color:#6f716b;font-size:9.5pt}.dados{font-size:8pt;color:#6f716b;margin-top:2px}
-.fio{width:60px;height:1px;background:#b8955a;margin:8px auto}
-h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:27pt;letter-spacing:.14em;margin:2px 0 0;color:#1b2723}.num{font-size:8.5pt;color:#9c7a42;letter-spacing:.2em;text-transform:uppercase}
+.logo{width:62px;height:62px;margin:0 auto 2px;flex:none;background:#1b3554;-webkit-mask:url("${LOGO_SRC}") center/contain no-repeat;mask:url("${LOGO_SRC}") center/contain no-repeat}
+.ig{font-family:"Cormorant Garamond",Georgia,serif;font-size:22pt;font-weight:600;letter-spacing:.02em}.sub{font-style:italic;color:#6b7f95;font-size:9.5pt}.dados{font-size:8pt;color:#6b7f95;margin-top:2px}
+.fio{width:60px;height:1px;background:#3f6593;margin:8px auto}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:27pt;letter-spacing:.14em;margin:2px 0 0;color:#1b3554}.num{font-size:8.5pt;color:#3f6593;letter-spacing:.2em;text-transform:uppercase}
 .tx{text-align:justify;font-size:14pt;line-height:2;margin:12mm 8mm 8mm;text-indent:2.2em}.tx b{font-family:"Cormorant Garamond",Georgia,serif;font-size:17pt}
 .dt{text-align:right;font-style:italic;margin:0 6mm}
-.as{display:flex;justify-content:space-around;gap:40px;margin-top:auto}.as div{flex:1;max-width:80mm;border-top:1px solid #1d2421;padding-top:5px;font-size:9.5pt}.as small{display:block;color:#6f716b;font-style:italic}
+.as{display:flex;justify-content:space-between;gap:12mm;margin-top:auto}.as div{flex:1;border-top:1px solid #1b3554;padding-top:5px;font-size:9.5pt}.as b{font-weight:600;color:#1b3554}.as small{display:block;color:#6b7f95;font-style:italic}
 @media print{body{background:#fff}.pg{margin:0 auto;max-width:none}}
-@media (max-width:700px){.pg{height:auto;min-height:0;padding:20px}.as{margin-top:30px}}</style></head><body>
+@media (max-width:700px){.pg{height:auto;min-height:0;padding:20px}.as{margin-top:30px;flex-direction:column}}</style></head><body>
 ${BARRA_JANELA(ms.length === 1 ? 'Imprimir ou salvar em PDF' : 'Imprimir ou salvar as ' + ms.length + ' em PDF')}
 ${ms.map(paginaCertidao).join('\n')}
 </body></html>`);
