@@ -1310,6 +1310,15 @@ html.escuro .hx-barra,html.escuro .hx-cat i{background:#12294a}
 .chip.bat{background:#e3f1fd;color:#1d5f99}.chip.nbat{background:#f3f0e8;color:#8a6d2b}html.escuro .chip.bat{background:#12365c;color:#c0e6fd}html.escuro .chip.nbat{background:#3a3220;color:#f0d9a0}
 #listaM .item .t{flex:1;min-width:0}#listaM .item .t b{display:block;word-break:normal;overflow-wrap:anywhere}.mchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.mchips .chip{margin:0;white-space:nowrap;font-size:.72rem}
 .hx-tiles.fin .hx-tile{min-width:0}.hx-tiles.fin .hx-tile b{font-size:1.1rem;white-space:nowrap}@media (max-width:560px){.hx-tiles.fin{grid-template-columns:1fr 1fr}.hx-tiles.fin .hx-tile:last-child{grid-column:1/-1}}
+
+/* abas dos setores em quadrados lado a lado */
+.wrap .tiles{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.wrap .tiles .tilecard{aspect-ratio:1/1;border-radius:22px;border-top:0;padding:14px;gap:4px;overflow:hidden;justify-content:flex-start}
+.wrap .tiles .tc-h b{font-size:1.02rem}
+.wrap .tiles .tilecard em{font-size:.76rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.wrap .tiles .tc-k{font-size:.8rem;font-weight:600}
+.wrap .tiles .tc-go{font-size:.76rem}
+@media (max-width:560px){.wrap .tiles{grid-template-columns:1fr 1fr}}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
