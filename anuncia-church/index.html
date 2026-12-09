@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ayzssosmuqtitlvbbcej.supabase.co; media-src 'self' data: blob:; connect-src 'self' https://ayzssosmuqtitlvbbcej.supabase.co wss://ayzssosmuqtitlvbbcej.supabase.co; manifest-src 'self' data: blob:; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src https://www.google.com https://maps.google.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com data:; img-src 'self' data: blob: https://ayzssosmuqtitlvbbcej.supabase.co; media-src 'self' data: blob:; connect-src 'self' https://ayzssosmuqtitlvbbcej.supabase.co wss://ayzssosmuqtitlvbbcej.supabase.co; manifest-src 'self' data: blob:; worker-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src https://www.google.com https://maps.google.com">
 <meta name="referrer" content="no-referrer">
 <title>Anunciar Church</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -4333,6 +4333,68 @@ function senhaForte(x){ x = String(x || ''); return x.length >= 8 && x.length <=
 (function(){ var ult = Date.now(), LIM = 20*60*1000;
   ['click','keydown','touchstart','scroll','mousemove'].forEach(function(e){ addEventListener(e, function(){ ult = Date.now(); }, { passive:true }); });
   setInterval(function(){ try { if (typeof EU !== 'undefined' && EU && Date.now() - ult > LIM){ ult = Date.now(); sair().then(function(){ toast('Sessão encerrada por inatividade'); }); } } catch(e){} }, 30000);
+})();
+
+/* ---------- Central de notificações ---------- */
+function demandas(){
+  if (!EU) return [];
+  const l = [];
+  { const ps = pedidosSenha(); ps.forEach(x => { const pf = (D.perfis || []).find(p => String(p.email || '').toLowerCase() === x.email); l.push({ g:'Acessos', t:'Pedido de nova senha: ' + (pf ? pf.nome : x.email), js:'verPedidosSenha()', k:'ps' + x.id }); }); }
+  setoresVisiveis().forEach(s => SITES[s].subs.forEach(x => { const n = pend(s, x.k); if (n) l.push({ g:SITES[s].nome, t:`${n} · ${x.n}`, js:`go('${s}-${x.k}')`, k:s + '-' + x.k + ':' + n }); }));
+  if (tem('membros')){ const n = criancasSemResp().length; if (n) l.push({ g:'Membros', t:`${n} criança${n === 1 ? '' : 's'} sem responsável`, js:"go('membros-cadastro','semresp')", k:'sr:' + n }); }
+  return l;
+}
+const totDemandas = l => l.reduce((n, x) => n + (+(x.t.match(/^(\d+) ·/) || [0, 1])[1]), 0);
+function sino(){
+  let b = document.getElementById('sino');
+  if (!EU){ if (b) b.hidden = true; return; }
+  if (!b){ b = document.createElement('button'); b.id = 'sino'; b.type = 'button'; b.setAttribute('aria-label', 'Notificações'); b.title = 'Notificações'; b.onclick = verNotificacoes; document.body.append(b); }
+  const n = totDemandas(demandas()); b.hidden = false;
+  b.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>${n ? `<span>${n > 99 ? '99+' : n}</span>` : ''}`;
+}
+const notifSuportada = () => 'Notification' in window;
+const notifEstado = () => !notifSuportada() ? 'indisponivel' : Notification.permission;
+function verNotificacoes(){
+  const l = demandas(), grupos = [...new Set(l.map(x => x.g))];
+  const st = notifEstado();
+  const avisoAparelho = st === 'granted' ? '<p class="note">✔ Notificações deste aparelho ativadas. Você é avisado quando surgir uma demanda nova enquanto o site estiver aberto (mesmo em outra aba ou minimizado).</p>'
+    : st === 'denied' ? '<p class="note">As notificações foram bloqueadas neste navegador. Para ativar, libere em Configurações do site (ícone de cadeado ao lado do endereço).</p>'
+    : st === 'indisponivel' ? '<p class="note">Este navegador não aceita notificações. No iPhone, adicione o site à Tela de Início e abra por lá.</p>'
+    : '<button type="button" class="btn sm" onclick="ativarNotificacoes()">Ativar notificações neste aparelho</button>';
+  folha({ titulo:'Notificações', ok:'Fechar',
+    topo: avisoAparelho + (l.length ? grupos.map(g => `<div class="grp-t" style="margin:14px 0 6px">${esc(g)}</div>` + l.filter(x => x.g === g).map(x => `<button type="button" class="pchip" style="display:block;width:100%;text-align:left;margin-bottom:6px" onclick="fechar();${x.js}">${esc(x.t)}</button>`).join('')).join('') : vazio('Nada pendente para você. 🙌')),
+    salvar: async () => {} });
+}
+async function regSW(){ try { if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) return await navigator.serviceWorker.register('sw.js'); } catch(e){} return null; }
+async function ativarNotificacoes(){
+  if (!notifSuportada()) return toast('Este navegador não aceita notificações.');
+  const r = await Notification.requestPermission();
+  if (r !== 'granted') { toast('Notificações não autorizadas'); return verNotificacoes(); }
+  try { localStorage.setItem('igreja-notif-' + EU.id, JSON.stringify(demandas().map(x => x.k))); } catch(e){}
+  await regSW(); avisar('Notificações ativadas', 'Você será avisado quando surgir algo para tratar.');
+  verNotificacoes();
+}
+async function avisar(titulo, corpo){
+  const o = { body:corpo, tag:'igreja-demandas', renotify:true, icon: typeof LOGO_SRC !== 'undefined' ? LOGO_SRC : undefined };
+  try { const r = await regSW(); if (r && r.showNotification){ await r.showNotification(titulo, o); return; } } catch(e){}
+  try { new Notification(titulo, o); } catch(e){}
+}
+function checarNovas(){
+  if (!EU || notifEstado() !== 'granted') return;
+  const chave = 'igreja-notif-' + EU.id, atuais = demandas();
+  let vistos = []; try { vistos = JSON.parse(localStorage.getItem(chave) || '[]'); } catch(e){}
+  const novas = atuais.filter(x => !vistos.includes(x.k));
+  try { localStorage.setItem(chave, JSON.stringify(atuais.map(x => x.k))); } catch(e){}
+  if (novas.length) avisar(novas.length === 1 ? 'Nova demanda para tratar' : novas.length + ' novas demandas', novas.map(x => x.t).slice(0, 4).join('\n'));
+}
+(function(){
+  const r0 = render; render = function(){ r0.apply(this, arguments); try { sino(); checarNovas(); } catch(e){} };
+  setInterval(async () => { if (!EU || document.querySelector('#layer > *')) return; try { await carregar(); render(); } catch(e){} }, 120000);
+  const css = document.createElement('style');
+  css.textContent = `#sino{position:fixed;top:12px;right:64px;z-index:60;width:42px;height:42px;border-radius:50%;border:0;background:var(--card,#fff);color:var(--ink,#123);box-shadow:0 2px 10px rgba(0,0,0,.15);display:grid;place-items:center;cursor:pointer}
+#sino[hidden]{display:none}#sino svg{width:22px;height:22px}#sino span{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#d33;color:#fff;font:700 11px/19px system-ui;text-align:center}
+@media(min-width:900px){#sino{right:20px;top:16px}}@media print{#sino{display:none}}`;
+  document.head.append(css);
 })();
 (async function iniciar(){
   const nome = CFG.nomeIgreja || 'Igreja';
