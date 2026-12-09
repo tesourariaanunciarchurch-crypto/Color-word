@@ -2280,7 +2280,7 @@ V.painel = () => {
 
 V.setor = sec => {
   const S = SITES[sec];
-  return migalha(sec) + ttl('Setor', S.nome) + `<p class="note" style="margin-top:-14px">${S.desc}</p>${sec === 'tesouraria' ? resumoTesouraria() : ''}
+  return migalha(sec) + ttl('Setor', S.nome) + `<p class="note" style="margin-top:-14px">${S.desc}</p>${sec === 'tesouraria' ? resumoTesouraria() : resumoSetor(sec)}
     <div class="tiles">${S.subs.map(x => { const n = pend(sec, x.k); return `<button class="tilecard" onclick="go('${sec}-${x.k}')">
       <span class="tc-h"><b>${x.n}</b>${n ? `<span class="count">${n}</span>` : ''}</span>
       <em>${x.d}</em><span class="tc-k">${esc(kpi(sec, x.k))}</span><span class="tc-go">Abrir ›</span></button>`; }).join('')}</div>`;
@@ -5107,6 +5107,68 @@ function resumoTesouraria(){
     <div class="hx-tile"><span>${cur.res >= 0 ? 'Sobra do mês' : 'Falta do mês'}</span><b>${R(Math.abs(cur.res))}</b><small>${cur.ent ? Math.round(cur.res / cur.ent * 100) + '% das entradas' : '—'}</small></div></div>
   <div class="hx-card hx-big"><div class="hx-sh"><b>Entradas x saídas · 6 meses</b><span class="hx-leg"><i style="background:#3f6593"></i>Entradas <i style="background:#e8b04b"></i>Saídas</span></div>
     <div class="hx-bars" style="height:130px">${ds.map((d, i) => `<div class="hx-col" title="${MESES[+ms[i].slice(5) - 1]}: entradas ${R(d.ent)} · saídas ${R(d.sai)}"><div class="hx-par"><i style="height:${d.ent / mx * 100}%;background:#3f6593"></i><i style="height:${d.sai / mx * 100}%;background:#e8b04b"></i></div><span>${MES3[+ms[i].slice(5) - 1].toLowerCase()}</span></div>`).join('')}</div></div>`;
+}
+
+/* Resumo do que importa na página principal de cada setor */
+function resumoSetor(sec){
+  const hoje = hojeISO(), mesC = mesAtual(), mesN = MESES[new Date().getMonth()];
+  const ativos = D.membros.filter(m => m.situacao === 'Ativo');
+  let hero = null, tiles = [], lista = [], tituloLista = 'Precisa de atenção';
+  const it = (q, t, sub, st, js) => ({ q, t, sub, st, js });
+  if (sec === 'membros'){
+    const vis = D.membros.filter(m => m.situacao === 'Visitante').length, bat = ativos.filter(m => m.batizado === true).length;
+    const novos = ativos.filter(m => (m.membro_desde || '').startsWith(String(new Date().getFullYear()))).length;
+    hero = { r:'Membros ativos', v: ativos.length, sub: `${novos} novo${novos === 1 ? '' : 's'} este ano · ${vis} visitante${vis === 1 ? '' : 's'} em acompanhamento`, js:"go('membros-cadastro')" };
+    tiles = [['Batizados', bat, "go('membros-cadastro')"], ['Famílias', D.nucleos.length, "go('membros-nucleos')"], ['Aniversários em ' + mesN, aniversariantes(new Date().getMonth()).length, "go('membros-aniversariantes')"]];
+    tituloLista = 'Próximos aniversários';
+    const d = +hoje.slice(8);
+    aniversariantes(new Date().getMonth()).filter(m => +m.nascimento.slice(8) >= d).slice(0, 5).forEach(m => lista.push(it(m.nascimento.slice(8) + '/' + hoje.slice(5, 7), m.nome, (idadeDe(m.nascimento) + (+m.nascimento.slice(8) > d ? 1 : 0)) + ' anos', +m.nascimento.slice(8) === d ? ['Hoje! 🎉', 'warn'] : ['Este mês', 'ok'], `formMembro(${m.id})`)));
+    const sr = criancasSemResp().length; if (sr) lista.unshift(it('Atenção', sr + ' criança(s) sem responsável', 'Complete o cadastro', ['Pendente', 'warn'], "go('membros-cadastro','semresp')"));
+  } else if (sec === 'secretaria'){
+    const cm = (D.cultos || []).filter(c => c.data.slice(0, 7) === mesC), pres = cm.reduce((a, c) => a + (+c.membros || 0) + (+c.visitantes || 0), 0);
+    const evs = D.avisos.filter(a => a.data && a.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
+    const docs = D.documentos.map(d => ({ ...d, st: docStatus(d) })).filter(d => d.st.c === 'bad' || d.st.c === 'warn');
+    hero = { r:'Cultos em ' + mesN, v: cm.length, sub: cm.length ? `Média de ${Math.round(pres / cm.length)} pessoas por culto · ${R(cm.reduce((a, c) => a + (+c.dizimos || 0) + (+c.ofertas || 0), 0))} em dízimos e ofertas` : 'Nenhum culto registrado ainda neste mês', js:"go('secretaria-cultos')" };
+    tiles = [['Eventos programados', evs.length, "go('secretaria-agenda')"], ['Documentos a vencer', docs.length, "go('secretaria-documentos')"], ['Visitantes no mês', cm.reduce((a, c) => a + (+c.visitantes || 0), 0), "go('secretaria-cultos')"]];
+    docs.forEach(d => lista.push(it(d.validade ? dtBR(d.validade).slice(0, 5) : '—', d.nome, d.st.t, [d.st.c === 'bad' ? 'Vencido' : 'A vencer', 'warn'], "go('secretaria-documentos')")));
+    evs.slice(0, 4).forEach(a => lista.push(it(dtBR(a.data).slice(0, 5), a.titulo, [a.hora, a.local].filter(Boolean).join(' · ') || 'Evento', ['Agendado', 'ok'], `formAviso(${a.id})`)));
+    tituloLista = 'Atenção e próximos eventos';
+  } else if (sec === 'diaconia'){
+    const esc_ = (D.escala_diaconos || []), mesE = esc_.filter(e => e.data.slice(0, 7) === mesC), prox = esc_.filter(e => e.data >= hoje).sort((a, b) => a.data.localeCompare(b.data));
+    const ppl = new Set(mesE.flatMap(e => (e.escalados || []).map(x => x.nome)));
+    hero = { r:'Escalas em ' + mesN, v: mesE.length, sub: mesE.length ? `${ppl.size} diácono(s) escalado(s) no mês` : 'Monte a escala do mês (dá para gerar automática)', js:"go('diaconia-escala')" };
+    tiles = [['Diáconos', (D.diaconos || []).length || D.membros.filter(m => m.situacao === 'Ativo' && typeof ehDiacono === 'function' && ehDiacono(m)).length, "go('diaconia-equipe')"], ['Próximas escalas', prox.length, "go('diaconia-escala')"], ['Orientações', (D.diaconia_itens || []).filter(x => x.tipo === 'orientacao').length, "go('diaconia-orientacoes')"]];
+    tituloLista = 'Próximas escalas';
+    prox.slice(0, 5).forEach(e => lista.push(it(e.data === hoje ? 'Hoje' : dtBR(e.data).slice(0, 5), e.culto, (e.escalados || []).map(x => x.nome).join(', ') || 'Ninguém escalado', [(e.escalados || []).length ? 'Escalado' : 'Vazio', (e.escalados || []).length ? 'ok' : 'warn'], "go('diaconia-escala')")));
+  } else if (sec === 'compras'){
+    const sol = D.compras.filter(c => c.status === 'Solicitado'), apr = D.compras.filter(c => c.status === 'Aprovado'), com = D.compras.filter(c => c.status === 'Comprado' && String(c.data || c.criado_em || '').slice(0, 7) === mesC);
+    hero = { r:'Pedidos em andamento', v: sol.length + apr.length, sub: `${R(soma(sol.concat(apr), c => c.valor))} previstos · ${sol.length} aguardando aprovação`, js:"go('compras-pedidos')" };
+    tiles = [['Aguardando aprovação', sol.length, "go('compras-pedidos')"], ['Aprovados p/ comprar', apr.length, "go('compras-pedidos')"], ['Fornecedores', D.fornecedores.length, "go('compras-fornecedores')"]];
+    sol.concat(apr).slice(0, 5).forEach(c => lista.push(it(c.status === 'Solicitado' ? 'Aprovar' : 'Comprar', c.item, `${c.quantidade || ''} · ${R(c.valor)}`, [c.status, c.status === 'Solicitado' ? 'warn' : 'ok'], "go('compras-pedidos')")));
+  } else if (sec === 'social'){
+    const c = campanha(), fam = D.familias.filter(f => f.situacao === 'Ativa');
+    hero = c ? { r:'Campanha de cestas', v: `${c.montadas} de ${c.meta}`, sub: `${c.meta ? Math.round(c.montadas / c.meta * 100) : 0}% da meta · ${fam.length} famílias assistidas`, js:"go('social-campanha')" } : { r:'Famílias assistidas', v: fam.length, sub:'Nenhuma campanha de cestas ativa', js:"go('social-familias')" };
+    tiles = [['Itens em estoque', estoque().length, "go('social-estoque')"], ['Doações a receber', pend('social', 'doacoes') || 0, "go('social-doacoes')"], ['Famílias ativas', fam.length, "go('social-familias')"]];
+    estoque().filter(x => (x.saldo ?? x.qtd ?? 1) <= 0).slice(0, 4).forEach(x => lista.push(it('Estoque', x.nome || x.item || 'Item', 'Acabou', ['Repor', 'warn'], "go('social-estoque')")));
+  } else if (sec === 'setores'){
+    const cc = ativos.filter(temCargo).length;
+    hero = { r:'Cargos definidos', v: D.cargos.length, sub: `${cc} de ${ativos.length} membros ativos têm cargo`, js:"go('setores-cargos')" };
+    tiles = [['Centros de custo', centrosAtivos().length, "go('setores-centros')"], ['Pessoas com cargo', cc, "go('setores-pessoas')"], ['Níveis na hierarquia', kpi('setores', 'hierarquia').replace(/\D.*/, '') || 0, "go('setores-hierarquia')"]];
+    D.cargos.filter(c => !D.membros.some(m => m.situacao === 'Ativo' && [m.cargo, m.cargo2, m.cargo3].includes(c.nome))).slice(0, 5).forEach(c => lista.push(it('Cargo', c.nome, 'Ninguém ocupa este cargo', ['Vago', 'warn'], "go('setores-pessoas')")));
+  } else if (sec === 'lgpd'){
+    const ab = D.solicitacoes.filter(x => ['Recebida', 'Em análise'].includes(x.status)), sem = D.membros.filter(m => m.situacao !== 'Inativo' && !m.consentimento_em).length, pc = conformidadeItens().filter(x => !x.ok && !x.rec);
+    hero = { r:'Pedidos dos titulares em aberto', v: ab.length, sub: ab.length ? 'A lei pede resposta em até 15 dias' : 'Nenhum pedido esperando resposta', js:"go('lgpd-solicitacoes')" };
+    tiles = [['Sem consentimento', sem, "go('lgpd-consentimentos')"], ['Pendências', pc.length, "go('lgpd-conformidade')"], ['Registros de atividade', D.auditoria.length, "go('lgpd-registro')"]];
+    ab.slice(0, 3).forEach(x => lista.push(it(x.criado_em ? dtBR(String(x.criado_em).slice(0, 10)).slice(0, 5) : 'Pedido', x.tipo || 'Pedido do titular', x.nome || x.email || '', [x.status, 'warn'], "go('lgpd-solicitacoes')")));
+    pc.slice(0, 3).forEach(x => lista.push(it('LGPD', x.t || x.titulo || x.nome || 'Pendência', 'Conformidade', ['Pendente', 'warn'], "go('lgpd-conformidade')")));
+  } else return '';
+  const S = SITES[sec];
+  S.subs.forEach(x => { const n = pend(sec, x.k); if (n && !lista.some(l => l.js === `go('${sec}-${x.k}')` && l.st[1] === 'warn')) lista.unshift(it('Pendente', `${n} · ${x.n}`, 'Precisa de atenção', ['Pendente', 'warn'], `go('${sec}-${x.k}')`)); });
+  return `<div class="hx-hero" role="button" tabindex="0" onclick="${hero.js}" style="margin-top:6px"><div class="hx-h1"><span>${esc(hero.r)}</span><span class="hx-pill">Abrir ›</span></div>
+    <div class="hx-val">${esc(String(hero.v))}</div><div class="hx-sub">${esc(hero.sub)}</div></div>
+    <div class="hx-tiles">${tiles.map(([t, v, js]) => `<button class="hx-tile" onclick="${js}"><span>${esc(t)}</span><b>${esc(String(v))}</b></button>`).join('')}</div>
+    ${lista.length ? `<div class="hx-sec"><div class="hx-sh"><b>${tituloLista}</b></div><div class="hx-lista">${lista.slice(0, 6).map(x => `<button class="hx-it" onclick="${x.js}"><span class="hx-q">${esc(x.q)}</span><span class="hx-t"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span><span class="hx-st ${x.st[1]}">${esc(x.st[0])}</span></button>`).join('')}</div></div>` : ''}
+    <div class="hx-sh" style="margin-top:4px"><b>Abrir</b></div>`;
 }
 </script>
 </body></html>
