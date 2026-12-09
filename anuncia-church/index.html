@@ -1592,6 +1592,7 @@ function bancoDemo(){
       case 'centros': return acao==='select' ? equipe() : (tem('tesouraria') || tem('setores'));
       case 'documentos': return tem('secretaria');
       case 'pedidos_senha': return !!u && u.geral;
+      case 'cultos': return tem('secretaria') || tem('tesouraria');
       case 'perfis': if (acao==='select') return !!u && (u.geral || row.id===u.id); if (acao==='update') return !!u && (u.geral || row.id===u.id); return false;
     }
     return false;
@@ -1713,6 +1714,7 @@ async function carregar(){
   if (tem('secretaria')) ts.push('documentos');
   if (tem('lgpd')) ts.push('solicitacoes','auditoria','membros','familias','alimentos');
   if (EU && EU.geral) ts.push('perfis','pedidos_senha');
+  if (tem('secretaria') || tem('tesouraria')) ts.push('cultos');
   for (const k in D) D[k] = [];
   const uts = [...new Set(ts)];
   const res = await Promise.all(uts.map(t => db.listar(t).catch(e => { console.warn(t, e); return []; })));
@@ -4186,6 +4188,75 @@ SITES.tesouraria.subs.splice(2, 0, { k:'contas', n:'Contas e caixas', d:'Saldo d
 SITES.tesouraria.subs.push({ k:'impostos', n:'Impostos e folha', d:'INSS, IRRF, prebenda pastoral e retenções de serviços' });
 SITES.membros.subs.push({ k:'certidoes', n:'Certidões', d:'Certidão de membro para imprimir ou salvar em PDF' });
 D.contas = []; D.pedidos_senha = [];
+
+
+/* ---------- Registro de cultos ---------- */
+SITES.secretaria.subs.unshift({ k:'cultos', n:'Registro de cultos', d:'Presença, dízimos, ofertas, ministrante e diáconos de cada culto' });
+D.cultos = [];
+const TIPOS_CULTO = ['Culto de domingo', 'Culto de quarta', 'Culto de oração', 'Santa Ceia', 'Culto de jovens', 'Escola Bíblica', 'Evento especial'];
+let mesCulto = hojeISO().slice(0, 7);
+const ehDiacono = m => cargosDe(m).some(c => /diacon/i.test(c.normalize('NFD').replace(/[̀-ͯ]/g, '')));
+const lideresCulto = () => D.membros.filter(m => m.situacao === 'Ativo' && cargosLider(m).length).map(m => m.nome).sort((a, b) => a.localeCompare(b));
+V['secretaria-cultos'] = () => {
+  const todos = (D.cultos || []).slice().sort((a, b) => b.data.localeCompare(a.data) || b.id - a.id);
+  const l = todos.filter(c => c.data.slice(0, 7) === mesCulto);
+  const t = k => l.reduce((n, c) => n + (+c[k] || 0), 0);
+  const meses = [...new Set([hojeISO().slice(0, 7), ...todos.map(c => c.data.slice(0, 7))])].sort().reverse();
+  const nomeMes = ym => MESES[+ym.slice(5) - 1] + ' de ' + ym.slice(0, 4);
+  const media = l.length ? Math.round((t('membros') + t('visitantes')) / l.length) : 0;
+  return `${cab('secretaria', 'cultos', '<button class="btn" onclick="formCulto()">+ Registrar culto</button>')}
+    <div class="filtrobar"><select onchange="mesCulto=this.value;render()" aria-label="Mês">${meses.map(m => `<option value="${m}" ${m === mesCulto ? 'selected' : ''}>${nomeMes(m)}</option>`).join('')}</select></div>
+    <div class="grid2">
+      <div class="card"><span class="note">Cultos no mês</span><b style="font-size:1.6rem">${l.length}</b></div>
+      <div class="card"><span class="note">Presença média</span><b style="font-size:1.6rem">${media}</b><span class="note">${t('membros')} membros · ${t('visitantes')} visitantes no total</span></div>
+      <div class="card"><span class="note">Dízimos no mês</span><b style="font-size:1.6rem">${R(t('dizimos'))}</b></div>
+      <div class="card"><span class="note">Ofertas no mês</span><b style="font-size:1.6rem">${R(t('ofertas'))}</b></div>
+    </div>
+    <div class="list">${l.length ? l.map(c => `<div class="item tap" onclick="formCulto(${c.id})">${tile(c.data)}<div class="t"><b>${esc(c.tipo)}${c.ministrante ? ' · ' + esc(c.ministrante) : ''}</b><small>${c.membros} membros · ${c.visitantes} visitantes${c.diaconos ? ' · Diáconos: ' + esc(c.diaconos) : ''}</small></div><span class="v">${R((+c.dizimos || 0) + (+c.ofertas || 0))}${c.lancado ? '<br><small class="note">na tesouraria</small>' : ''}</span></div>`).join('') : vazio('Nenhum culto registrado em ' + nomeMes(mesCulto) + '.')}</div>
+    <p class="note">Registre cada culto logo depois da contagem. Quem tem acesso à Tesouraria pode marcar para lançar os dízimos e as ofertas no caixa automaticamente.</p>`;
+};
+function formCulto(id){
+  const c = (D.cultos || []).find(x => x.id === id) || { data:hojeISO(), tipo:'Culto de domingo', membros:'', visitantes:'', dizimos:'', ofertas:'', ministrante:'', diaconos:'', obs:'' };
+  const lid = lideresCulto(), ministOps = ['', ...lid, 'Outro (convidado)'];
+  const minEhLista = !c.ministrante || lid.includes(c.ministrante);
+  const diac = D.membros.filter(m => m.situacao === 'Ativo' && ehDiacono(m)).sort((a, b) => a.nome.localeCompare(b.nome));
+  const marcados = String(c.diaconos || '').split(',').map(x => x.trim()).filter(Boolean);
+  const outrosDiac = marcados.filter(n => !diac.some(m => m.nome === n)).join(', ');
+  const podeLancar = tem('tesouraria') && !c.lancado;
+  folha({ titulo: id ? 'Culto de ' + dtBR(c.data) : 'Registrar culto', ok:'Salvar',
+    topo: c.lancado ? '<p class="note">Dízimos e ofertas deste culto já foram lançados na Tesouraria. Se mudar os valores aqui, corrija também o lançamento lá.</p>' : '',
+    campos:[
+      { id:'data', label:'Data', type:'date', value:c.data },
+      { id:'tipo', label:'Tipo de culto', type:'select', options:TIPOS_CULTO, value:c.tipo },
+      { id:'ministrante', label:'Ministrante (quem pregou)', type:'select', options:ministOps, value: minEhLista ? c.ministrante : 'Outro (convidado)', req:false },
+      { id:'ministrante2', label:'Nome do ministrante convidado', value: minEhLista ? '' : c.ministrante, req:false, se:'ministrante=Outro (convidado)' },
+      ...diac.map(m => ({ id:'dc_' + m.id, type:'check', req:false, value:marcados.includes(m.nome), label:'Diácono(isa) de trabalho: <b>' + esc(m.nome) + '</b>' })),
+      { id:'diac_outros', label: diac.length ? 'Outros diáconos / obreiros de trabalho' : 'Diáconos / obreiros de trabalho (separe por vírgula)', value:outrosDiac, req:false, ph:'Ex.: Maria, José' },
+      { id:'membros', label:'Quantidade de membros', type:'number', min:0, step:1, value:c.membros },
+      { id:'visitantes', label:'Quantidade de visitantes', type:'number', min:0, step:1, value:c.visitantes },
+      { id:'dizimos', label:'Dízimos (R$)', type:'number', min:0, step:'0.01', value:c.dizimos, req:false },
+      { id:'ofertas', label:'Ofertas (R$)', type:'number', min:0, step:'0.01', value:c.ofertas, req:false },
+      ...(podeLancar ? [{ id:'lancar', type:'check', req:false, value:!id, label:'Lançar dízimos e ofertas na Tesouraria (entrada no caixa)' }] : []),
+      { id:'obs', label:'Observações', type:'textarea', value:c.obs, req:false, ph:'Batismos, Santa Ceia, decisões, avisos…' } ],
+    salvar: async v => {
+      if (!v.data) throw new Error('Informe a data do culto.');
+      const int = x => { const n = Math.round(+String(x).replace(',', '.') || 0); if (n < 0) throw new Error('Quantidades não podem ser negativas.'); return n; };
+      const din = x => { const n = Math.round((+String(x || 0).replace(',', '.') || 0) * 100) / 100; if (n < 0) throw new Error('Valores não podem ser negativos.'); return n; };
+      const minist = v.ministrante === 'Outro (convidado)' ? String(v.ministrante2 || '').trim() : v.ministrante;
+      const dcs = [...diac.filter(m => v['dc_' + m.id]).map(m => m.nome), ...String(v.diac_outros || '').split(',').map(x => x.trim()).filter(Boolean)];
+      const row = { data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
+      if (v.lancar){
+        const desc = `${row.tipo} de ${dtBR(row.data)}`;
+        const caixa = (D.contas || []).find(x => /caixa/i.test(x.tipo || x.nome || ''));
+        for (const [cat, val] of [['Dízimo', row.dizimos], ['Oferta', row.ofertas]]) if (val > 0)
+          await db.inserir('lancamentos', { data:row.data, tipo:'entrada', categoria:cat, descricao:desc, valor:val, status:'ok', comprovante:'', ...(caixa ? { conta_id:caixa.id } : {}) }, { retornar:false });
+        row.lancado = row.dizimos > 0 || row.ofertas > 0;
+      }
+      if (id) await db.alterar('cultos', id, row); else await db.inserir('cultos', row, { retornar:false });
+      mesCulto = row.data.slice(0, 7); await atualizar(); toast(row.lancado && v.lancar ? 'Culto registrado e valores lançados na Tesouraria' : 'Culto registrado');
+    },
+    excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os lançamentos na Tesouraria continuam lá.' : ''))) throw new Error('Cancelado.'); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
+}
 
 /* ---------- Pedidos de nova senha (só administrador geral) ---------- */
 const pedidosSenha = () => (EU && EU.geral) ? (D.pedidos_senha || []).filter(x => x.status === 'pendente') : [];
