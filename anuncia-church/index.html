@@ -1319,6 +1319,13 @@ html.escuro .hx-barra,html.escuro .hx-cat i{background:#12294a}
 .wrap .tiles .tc-k{font-size:.8rem;font-weight:600}
 .wrap .tiles .tc-go{font-size:.76rem}
 @media (max-width:560px){.wrap .tiles{grid-template-columns:1fr 1fr}}
+
+/* atalhos do painel em quadrados lado a lado */
+body.restrito .wrap .atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:16px}
+body.restrito .wrap .atalho{aspect-ratio:1/1;border-radius:22px;padding:14px;flex-direction:column;align-items:flex-start;justify-content:space-between;text-align:left;font-size:.9rem;font-weight:600;line-height:1.25}
+body.restrito .wrap .atalho svg{width:34px;height:34px;padding:8px;border-radius:12px;background:#e6eef8;color:#14294a;flex:none}
+html.escuro body.restrito .wrap .atalho svg{background:#12294a;color:#c0e6fd}
+@media (max-width:560px){body.restrito .wrap .atalhos{grid-template-columns:repeat(3,1fr);gap:10px}body.restrito .wrap .atalho{font-size:.8rem;padding:12px;border-radius:20px}}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -2262,7 +2269,7 @@ V.painel = () => {
   const vis = setoresVisiveis();
   if (!vis.length) return h + `<div class="banner">Sua conta foi criada. Peça ao administrador para liberar os setores que você vai usar. Depois, saia e entre de novo.</div>`;
   h = painelNovo();
-  { const pd = painelDados(), a = pd.match(/^<div class="atalhos">[\s\S]*?<\/div>/); if (a) h += a[0]; }
+  { const pd = painelDados(), a = pd.match(/<div class="atalhos">[\s\S]*?<\/div>/); if (a) h += a[0]; }
   const pends = [];
   vis.forEach(s => SITES[s].subs.forEach(x => { const n = pend(s, x.k); if (n) pends.push(`<button class="pchip" onclick="go('${s}-${x.k}')"><b>${n}</b> ${esc(x.n)} <i>· ${SITES[s].nome}</i></button>`); }));
   { const sr = tem('membros') ? criancasSemResp().length : 0; if (sr) pends.push(`<button class="pchip" onclick="go('membros-cadastro','semresp')"><b>${sr}</b> Criança${sr === 1 ? '' : 's'} sem responsável <i>· Membros</i></button>`); }
