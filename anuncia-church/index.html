@@ -1456,7 +1456,7 @@ function bancoSupabase(){
       return { confirmar: !d.session };
     },
     async sair(){ await sb.auth.signOut(); },
-    async recuperar(email){ ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin+location.pathname })); },
+    async recuperar(email){ const { error } = await sb.from('pedidos_senha').insert({ email:String(email).trim().toLowerCase() }, { returning:'minimal' }); if (error) throw new Error(/Muitos pedidos/.test(error.message) ? error.message : 'Não foi possível enviar o pedido. Tente de novo.'); },
     async novaSenha(senha){ ok(await sb.auth.updateUser({ password:senha })); const { data } = await sb.auth.getUser(); if (data && data.user) await sb.from('perfis').update({ trocar_senha:false }).eq('id', data.user.id); },
     async acessos(corpo){ if (corpo && corpo.senha != null && !senhaForte(corpo.senha)) throw new Error('A senha precisa ter pelo menos 8 caracteres, com letras e números.'); const { data, error } = await sb.functions.invoke('acessos', { body: corpo }); if (error) throw new Error('Não foi possível falar com o servidor. Tente de novo.'); if (data && data.erro) throw new Error(data.erro); return data; },
     async podeCriarConta(){ const { data, error } = await sb.rpc('tem_usuarios'); return !error && data === false; },
@@ -1581,6 +1581,7 @@ function bancoDemo(){
       case 'bens': case 'obrigacoes': return tem('tesouraria');
       case 'centros': return acao==='select' ? equipe() : (tem('tesouraria') || tem('setores'));
       case 'documentos': return tem('secretaria');
+      case 'pedidos_senha': return !!u && u.geral;
       case 'perfis': if (acao==='select') return !!u && (u.geral || row.id===u.id); if (acao==='update') return !!u && (u.geral || row.id===u.id); return false;
     }
     return false;
@@ -1609,7 +1610,7 @@ function bancoDemo(){
     },
     async sair(){ aud('saiu', 'sessão'); S.sessao = null; salvar(); },
     registrar(acao, t, ref){ aud(acao, t, ref); salvar(); },
-    async recuperar(){ throw new Error('No modo demonstração a senha é 1234.'); },
+    async recuperar(email){ (S.pedidos_senha = S.pedidos_senha || []).push({ id: ++S.seq, email:String(email).trim().toLowerCase(), status:'pendente', criado_em:new Date().toISOString() }); salvar(); return espera(); },
     async novaSenha(senha){ const u = eu(); if (!u) negar(); if (!senhaForte(senha)) throw new Error('A senha precisa ter pelo menos 8 caracteres, com letras e números.'); S.senhas[u.email] = senha; u.trocar_senha = false; salvar(); return espera(); },
     async acessos(c){
       const u = eu(); if (!u || !u.geral) throw new Error('Só o administrador pode liberar ou alterar acessos.');
@@ -1701,7 +1702,7 @@ async function carregar(){
   if (tem('social')) ts.push('alimentos','familias');
   if (tem('secretaria')) ts.push('documentos');
   if (tem('lgpd')) ts.push('solicitacoes','auditoria','membros','familias','alimentos');
-  if (EU && EU.geral) ts.push('perfis');
+  if (EU && EU.geral) ts.push('perfis','pedidos_senha');
   for (const k in D) D[k] = [];
   const uts = [...new Set(ts)];
   const res = await Promise.all(uts.map(t => db.listar(t).catch(e => { console.warn(t, e); return []; })));
@@ -2177,6 +2178,7 @@ V.painel = () => {
   const pends = [];
   vis.forEach(s => SITES[s].subs.forEach(x => { const n = pend(s, x.k); if (n) pends.push(`<button class="pchip" onclick="go('${s}-${x.k}')"><b>${n}</b> ${esc(x.n)} <i>· ${SITES[s].nome}</i></button>`); }));
   { const sr = tem('membros') ? criancasSemResp().length : 0; if (sr) pends.push(`<button class="pchip" onclick="go('membros-cadastro','semresp')"><b>${sr}</b> Criança${sr === 1 ? '' : 's'} sem responsável <i>· Membros</i></button>`); }
+  { const ps = pedidosSenha().length; if (ps) pends.unshift(`<button class="pchip" onclick="verPedidosSenha()"><b>${ps}</b> Pedido${ps === 1 ? '' : 's'} de nova senha <i>· Acessos</i></button>`); }
   if (pends.length) h += `<div class="pend"><em>Precisa de atenção</em><div class="pchips">${pends.join('')}</div></div>`;
   return h;
 };
@@ -3084,8 +3086,9 @@ function criarConta(){
   });
 }
 function esqueci(){
-  folha({ titulo:'Recuperar senha', ok:'Enviar link', campos:[ { id:'email', label:'E-mail da sua conta', type:'email', auto:'email' } ],
-    salvar: async v => { await db.recuperar(v.email); toast('Enviamos um link para o seu e-mail'); } });
+  folha({ titulo:'Esqueci a senha', ok:'Avisar o administrador', campos:[ { id:'email', label:'E-mail da sua conta', type:'email', auto:'email' } ],
+    topo:'<p class="note">Nenhum e-mail é enviado. O administrador da igreja recebe o seu pedido, gera uma senha provisória e te passa pessoalmente. Ao entrar com ela, você cria a sua nova senha.</p>',
+    salvar: async v => { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(v.email).trim())) throw new Error('E-mail inválido.'); await db.recuperar(v.email); toast('Pedido enviado ao administrador'); } });
 }
 function exigirTrocaSenha(){
   if (!EU || !EU.trocar_senha) return;
@@ -3182,7 +3185,7 @@ const rotulosMembros = lista => { const c = {}; lista.forEach(x => c[x.nome] = (
 const criancasSemResp = () => D.membros.filter(m => m.situacao !== 'Inativo' && faixaDe(m) === 'Criança' && !m.pai_id && !m.mae_id && !m.outro_resp);
 const paisTxt = m => [m.pai_id, m.mae_id].map(i => (D.membros.find(x => String(x.id) === String(i)) || {}).nome).concat(m.outro_resp ? [m.outro_resp] : []).filter(Boolean).join(' e ');
 const SENHA_LETRAS = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';
-const senhaProvisoria = () => { const a = new Uint32Array(10); crypto.getRandomValues(a); return Array.from(a, n => SENHA_LETRAS[n % SENHA_LETRAS.length]).join(''); };
+const senhaProvisoria = () => { let t; do { const a = new Uint32Array(10); crypto.getRandomValues(a); t = Array.from(a, n => SENHA_LETRAS[n % SENHA_LETRAS.length]).join(''); } while (!senhaForte(t)); return t; };
 const perfilDoMembro = id => (D.perfis || []).find(p => String(p.membro_id) === String(id));
 const SETORES_ACESSO = () => Object.keys(SITES);
 function blocoAcesso(id){
@@ -4136,7 +4139,24 @@ const removerMinhaFoto = () => { if (!confirm('Remover a sua foto?')) return; te
 SITES.tesouraria.subs.splice(2, 0, { k:'contas', n:'Contas e caixas', d:'Saldo de cada conta, caixa e as transferências entre elas' });
 SITES.tesouraria.subs.push({ k:'impostos', n:'Impostos e folha', d:'INSS, IRRF, prebenda pastoral e retenções de serviços' });
 SITES.membros.subs.push({ k:'certidoes', n:'Certidões', d:'Certidão de membro para imprimir ou salvar em PDF' });
-D.contas = [];
+D.contas = []; D.pedidos_senha = [];
+
+/* ---------- Pedidos de nova senha (só administrador geral) ---------- */
+const pedidosSenha = () => (EU && EU.geral) ? (D.pedidos_senha || []).filter(x => x.status === 'pendente') : [];
+function verPedidosSenha(){
+  const ls = pedidosSenha();
+  const linha = x => { const pf = (D.perfis || []).find(p => String(p.email || '').toLowerCase() === x.email);
+    return `<div class="card" style="box-shadow:none;background:#f4f7fb;margin-bottom:8px"><b>${esc(pf ? pf.nome : 'E-mail sem acesso cadastrado')}</b><span class="note">${esc(x.email)} · ${esc(new Date(x.criado_em).toLocaleString('pt-BR'))}</span>
+      <div class="row" style="justify-content:flex-start;gap:8px;margin-top:8px;flex-wrap:wrap">${pf ? `<button type="button" class="btn sm" onclick="atenderPedidoSenha(${x.id}, '${pf.id}')">Gerar senha provisória</button>` : ''}<button type="button" class="btn sm ghost" onclick="fecharPedidoSenha(${x.id}, 'descartado')">Descartar</button></div></div>`; };
+  folha({ titulo:'Pedidos de nova senha', ok:'Fechar', topo: ls.length ? '<p class="note">Confirme com a pessoa (de preferência pessoalmente ou por telefone) antes de gerar a senha. Pedidos de e-mails sem acesso podem ser tentativas de invasão: descarte.</p>' + ls.map(linha).join('') : vazio('Nenhum pedido pendente.'), salvar: async () => {} });
+}
+async function fecharPedidoSenha(id, status){ await tenta(() => db.alterar('pedidos_senha', id, { status }), status === 'atendido' ? 'Pedido atendido' : 'Pedido descartado'); setTimeout(verPedidosSenha, 60); }
+function atenderPedidoSenha(id, pid){
+  const pf = (D.perfis || []).find(x => x.id === pid); if (!pf) return;
+  folha({ titulo:'Nova senha provisória', ok:'Gerar nova senha', campos:[ { id:'asenha', label:'Senha provisória', value:senhaProvisoria() } ],
+    topo:`<p class="note">A senha atual de <b>${esc(pf.nome)}</b> deixa de funcionar. No próximo acesso, o site obriga a pessoa a criar uma senha nova.</p>`,
+    salvar: async v => { await db.acessos({ acao:'senha', perfil_id:pid, senha:v.asenha }); await db.alterar('pedidos_senha', id, { status:'atendido' }); await atualizar(); mostrarDadosAcesso(pf.nome, pf.email, v.asenha); return false; } });
+}
 
 /* ---------- Contas e caixas ---------- */
 const TIPOS_CONTA = ['Banco', 'Caixa (dinheiro)', 'Poupança / aplicação', 'Cofre', 'Fundo específico'];
