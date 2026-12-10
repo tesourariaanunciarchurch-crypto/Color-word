@@ -1326,6 +1326,10 @@ body.restrito .wrap .atalho{aspect-ratio:1/1;border-radius:22px;padding:14px;fle
 body.restrito .wrap .atalho svg{width:34px;height:34px;padding:8px;border-radius:12px;background:#e6eef8;color:#14294a;flex:none}
 html.escuro body.restrito .wrap .atalho svg{background:#12294a;color:#c0e6fd}
 @media (max-width:560px){body.restrito .wrap .atalhos{grid-template-columns:repeat(3,1fr);gap:10px}body.restrito .wrap .atalho{font-size:.8rem;padding:12px;border-radius:20px}}
+.dz-box{border:1px dashed #c5d4e4;border-radius:16px;padding:12px;margin:-4px 0 14px;display:flex;flex-direction:column;gap:8px}.dz-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.dz-h small{color:#6b7f95;font-size:.72rem}
+.dz-l{display:grid;grid-template-columns:1fr 86px 92px 32px;gap:6px;align-items:center}.dz-l input,.dz-l select{margin:0;min-width:0;padding:9px 8px;font-size:.85rem}.dz-x{border:0;background:#f3e3e3;color:#b0353f;border-radius:10px;height:36px;cursor:pointer}
+.dz-tot{font-size:.85rem}.dz-tot small{display:block;color:#6b7f95}@media (max-width:420px){.dz-l{grid-template-columns:1fr 1fr 32px}.dz-l .dz-n{grid-column:1/-1}}
+html.escuro .dz-box{border-color:#3f6593}html.escuro .dz-x{background:#3a1f26;color:#ffb3b9}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -4464,7 +4468,7 @@ function formCulto(id){
       { id:'diac_outros', label: diac.length ? 'Outros diáconos / obreiros de trabalho' : 'Diáconos / obreiros de trabalho (separe por vírgula)', value:outrosDiac, req:false, ph:'Ex.: Maria, José' },
       { id:'membros', label:'Quantidade de membros', type:'number', min:0, step:1, value:c.membros },
       { id:'visitantes', label:'Quantidade de visitantes', type:'number', min:0, step:1, value:c.visitantes },
-      { id:'dizimos', label:'Dízimos (R$)', type:'number', min:0, step:'0.01', value:c.dizimos, req:false },
+      { id:'dizimos', label:'Dízimos — total (R$)', type:'number', min:0, step:'0.01', value:c.dizimos, req:false },
       { id:'ofertas', label:'Ofertas (R$)', type:'number', min:0, step:'0.01', value:c.ofertas, req:false },
       { id:'obs', label:'Observações', type:'textarea', value:c.obs, req:false, ph:'Batismos, Santa Ceia, decisões, avisos…' } ],
     salvar: async v => {
@@ -4473,7 +4477,8 @@ function formCulto(id){
       const din = x => { const n = Math.round((+String(x || 0).replace(',', '.') || 0) * 100) / 100; if (n < 0) throw new Error('Valores não podem ser negativos.'); return n; };
       const minist = v.ministrante === 'Outro (convidado)' ? String(v.ministrante2 || '').trim() : v.ministrante;
       const dcs = [...diac.filter(m => v['dc_' + m.id]).map(m => m.nome), ...String(v.diac_outros || '').split(',').map(x => x.trim()).filter(Boolean)];
-      const row = { data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
+      const dzs = lerDizimistas(); { const sd = dzs.reduce((a, d) => a + d.valor, 0); if (din(v.dizimos) < sd) v.dizimos = sd.toFixed(2); }
+      const row = { dizimistas: dzs, data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
       if (DEMO){ // no site real o banco faz isso sozinho
         const desc = `${row.tipo} de ${dtBR(row.data)}`;
         const caixa = (D.contas || []).find(x => /caixa/i.test(x.tipo || x.nome || ''));
@@ -4486,6 +4491,7 @@ function formCulto(id){
       mesCulto = row.data.slice(0, 7); await atualizar(); toast(row.dizimos > 0 || row.ofertas > 0 ? 'Culto registrado e dízimos/ofertas lançados na Tesouraria' : 'Culto registrado');
     },
     excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os dízimos e ofertas dele também saem da Tesouraria.' : ''))) throw new Error('Cancelado.'); if (DEMO) for (const e of D.lancamentos.filter(e => e.culto_id === id)) await db.excluir('lancamentos', e.id); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
+  montarDizimistas(c.dizimistas || []);
 }
 
 /* ---------- Relatórios de membros ---------- */
@@ -5170,6 +5176,35 @@ function resumoSetor(sec){
     <div class="hx-tiles">${tiles.map(([t, v, js]) => `<button class="hx-tile" onclick="${js}"><span>${esc(t)}</span><b>${esc(String(v))}</b></button>`).join('')}</div>
     ${lista.length ? `<div class="hx-sec"><div class="hx-sh"><b>${tituloLista}</b></div><div class="hx-lista">${lista.slice(0, 6).map(x => `<button class="hx-it" onclick="${x.js}"><span class="hx-q">${esc(x.q)}</span><span class="hx-t"><b>${esc(x.t)}</b><small>${esc(x.sub)}</small></span><span class="hx-st ${x.st[1]}">${esc(x.st[0])}</span></button>`).join('')}</div></div>` : ''}
     <div class="hx-sh" style="margin-top:4px"><b>Abrir</b></div>`;
+}
+
+/* Dizimistas do culto: quem dizimou, quanto e a forma */
+const FORMAS_PG = ['Pix', 'Dinheiro', 'Cartão', 'Cheque'];
+function montarDizimistas(lista){
+  const alvo = $('#f_dizimos'); if (!alvo) return;
+  const nomes = D.membros.filter(m => m.situacao !== 'Inativo').map(m => m.nome).sort((a, b) => a.localeCompare(b));
+  const box = document.createElement('div'); box.className = 'dz-box'; box.id = 'dzBox';
+  box.innerHTML = `<div class="dz-h"><b>Quem dizimou</b><small>opcional · o total acima soma sozinho</small></div><datalist id="dzNomes">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist><div id="dzLinhas"></div>
+    <button type="button" class="btn sm ghost" id="dzMais">+ Adicionar dizimista</button><div class="dz-tot" id="dzTot"></div>`;
+  alvo.closest('label').after(box);
+  const linhas = box.querySelector('#dzLinhas');
+  const tot = () => { const l = lerDizimistas(true), sm = l.reduce((a, d) => a + d.valor, 0), pf = {}; l.forEach(d => { pf[d.forma] = (pf[d.forma] || 0) + d.valor; });
+    box.querySelector('#dzTot').innerHTML = l.length ? `<b>${l.length} dizimista${l.length === 1 ? '' : 's'} · ${R(sm)}</b> <small>${Object.entries(pf).map(([f, v]) => esc(f) + ' ' + R(v)).join(' · ')}</small>` : '';
+    if (l.length && (+String(alvo.value).replace(',', '.') || 0) < sm) alvo.value = sm.toFixed(2); };
+  const add = (d = {}) => { const r = document.createElement('div'); r.className = 'dz-l';
+    r.innerHTML = `<input class="dz-n" list="dzNomes" placeholder="Nome do membro" value="${esc(d.nome || '')}" aria-label="Nome"><input class="dz-v" type="number" min="0" step="0.01" inputmode="decimal" placeholder="R$" value="${d.valor ?? ''}" aria-label="Valor"><select class="dz-f" aria-label="Forma">${FORMAS_PG.map(f => `<option ${f === (d.forma || 'Pix') ? 'selected' : ''}>${f}</option>`).join('')}</select><button type="button" class="dz-x" aria-label="Remover">✕</button>`;
+    r.querySelector('.dz-x').onclick = () => { r.remove(); tot(); }; r.querySelectorAll('input,select').forEach(x => x.addEventListener('input', tot)); linhas.append(r); };
+  box.querySelector('#dzMais').onclick = () => { add(); linhas.lastElementChild.querySelector('.dz-n').focus(); };
+  lista.forEach(add); tot();
+}
+function lerDizimistas(leve){
+  return [...document.querySelectorAll('#dzLinhas .dz-l')].map(r => {
+    const nome = r.querySelector('.dz-n').value.trim().slice(0, 160), valor = Math.round((+String(r.querySelector('.dz-v').value).replace(',', '.') || 0) * 100) / 100, forma = r.querySelector('.dz-f').value;
+    if (!leve && valor < 0) throw new Error('Valores não podem ser negativos.');
+    if (!leve && valor > 0 && !nome) throw new Error('Informe o nome de quem dizimou.');
+    const m = D.membros.find(x => x.nome === nome);
+    return { nome, valor, forma, membro_id: m ? m.id : null };
+  }).filter(d => d.valor > 0);
 }
 </script>
 </body></html>
