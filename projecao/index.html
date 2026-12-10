@@ -50,6 +50,7 @@ h3{font-size:13px;text-transform:uppercase;color:#999;margin:4px 0 8px}
   </div>
   <input id="busca" placeholder="Buscar..." oninput="renderLista()">
   <div id="lista" style="margin-top:8px"></div>
+  <p class="hint" id="nuvemInfo"></p>
   <button id="btnNovo" style="width:100%;margin-top:8px" onclick="novo()">+ Novo</button>
   <div id="vidPainel" hidden>
     <label>Adicionar vídeo do computador</label>
@@ -155,6 +156,40 @@ if(new URLSearchParams(location.search).has('tela')){
 
 // ===== MODO OPERADOR =====
 
+
+// ===== BIBLIOTECA ONLINE (Supabase) =====
+const SB_URL='https://ayzssosmuqtitlvbbcej.supabase.co',SB_KEY='sb_publishable_QRmykuCtMsdxZedsG3timw_T8Vyeqp5';
+const sbH={apikey:SB_KEY,'Content-Type':'application/json'};
+async function rpc(f,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${f}`,{method:'POST',headers:sbH,body:JSON.stringify(body)});
+  const j=await r.json().catch(()=>null);if(!r.ok)throw new Error(j?.message||'Erro '+r.status);return j}
+function senhaEquipe(forcar){let sh=localStorage.getItem(KEY+'-senha');
+  if(!sh||forcar){sh=prompt('Senha da equipe para alterar a biblioteca de músicas:');if(!sh)return null;localStorage.setItem(KEY+'-senha',sh)}return sh}
+function erroNuvem(e){if(/senha/i.test(e.message)){localStorage.removeItem(KEY+'-senha');alert('Senha incorreta.')}else alert('Sem conexão com a biblioteca: '+e.message)}
+async function nuvemSincronizar(){
+  try{const r=await fetch(`${SB_URL}/rest/v1/musicas_projecao?select=id,titulo,artista,letra&order=titulo`,{headers:sbH});
+    if(!r.ok)throw 0;const rem=await r.json();
+    const locais=db.musicas.filter(i=>!i.rid||i.mod);
+    const ids=new Set(locais.map(i=>i.rid).filter(Boolean));
+    db.musicas=[...locais,...rem.filter(m=>!ids.has(m.id)).map(m=>({id:-m.id,rid:m.id,titulo:m.titulo,artista:m.artista,texto:m.letra}))];
+    salvar();if(tab==='musicas'){renderLista();renderEditor()}
+    nuvemInfo.textContent='☁️ Biblioteca: '+rem.length+' músicas';
+  }catch(e){nuvemInfo.textContent='⚠ Offline — usando cópia salva'}
+}
+async function nuvemSalvar(){const i=atual();if(!i)return;const sh=senhaEquipe();if(!sh)return;
+  nStatus.textContent='Salvando...';
+  try{const id=await rpc('projecao_salvar_musica',{p_senha:sh,p_id:i.rid||null,p_titulo:i.titulo,p_artista:i.artista||'',p_letra:i.texto});
+    i.rid=id;i.mod=false;if(selId===i.id)selId=-id;i.id=-id;salvar();nStatus.textContent='✔ Salva na biblioteca';nuvemSincronizar()}
+  catch(e){nStatus.textContent='⚠ Não salvou';erroNuvem(e)}}
+function buscarLetra(){const i=atual();const q=prompt('Nome da música (e artista):',i&&i.titulo!=='Novo item'?i.titulo:'');if(!q)return;
+  window.open('https://www.letras.mus.br/?q='+encodeURIComponent(q),'_blank');
+  setTimeout(()=>alert('Copie a letra no site que abriu e cole no campo "Texto". Depois clique em "Organizar estrofes" e em "Salvar na biblioteca".'),300)}
+function organizarLetra(){const i=atual();if(!i)return;
+  let t=i.texto.replace(/\r/g,'').split('\n').map(l=>l.trim()).join('\n').replace(/\n{3,}/g,'\n\n').trim();
+  // estrofes longas viram slides de no máximo 4 linhas
+  t=t.split(/\n\n/).map(e=>{const ls=e.split('\n');const out=[];for(let k=0;k<ls.length;k+=4)out.push(ls.slice(k,k+4).join('\n'));return out.join('\n\n')}).join('\n\n');
+  i.texto=t;i.mod=true;salvar();renderEditor()}
+setInterval(nuvemSincronizar,5*60*1000);
+
 // ===== VÍDEOS =====
 db.videos=db.videos||[];
 async function vidAdd(inp){for(const f of inp.files){const id=Date.now()+Math.random();
@@ -259,15 +294,23 @@ function renderLista(){if(tab==='biblia'||tab==='videos')return;
 }
 function sel(id){selId=id;renderLista();renderEditor()}
 function novo(){const i={id:Date.now(),titulo:'Novo item',texto:''};db[tab].unshift(i);salvar();sel(i.id)}
-function apagar(id){if(!confirm('Apagar este item?'))return;db[tab]=db[tab].filter(i=>i.id!==id);if(selId===id)selId=null;salvar();renderLista();renderEditor()}
+async function apagar(id){if(!confirm('Apagar este item?'))return;
+  const it=db[tab].find(i=>i.id===id);
+  if(tab==='musicas'&&it&&it.rid){const sh=senhaEquipe();if(!sh)return;
+    try{await rpc('projecao_apagar_musica',{p_senha:sh,p_id:it.rid})}catch(e){return erroNuvem(e)}}db[tab]=db[tab].filter(i=>i.id!==id);if(selId===id)selId=null;salvar();renderLista();renderEditor()}
 function renderEditor(){if(tab==='biblia'||tab==='videos')return;
   const i=atual(),ed=document.getElementById('editor');
   if(!i){ed.innerHTML='<p class="hint">Selecione ou crie um item à esquerda.</p>';document.getElementById('slides').innerHTML='';return}
   ed.innerHTML=`<label>Título</label><input id="eT" value="${esc(i.titulo)}">
   <label>Texto <span class="hint">(deixe uma linha em branco para separar slides)</span></label>
-  <textarea id="eX" rows="10">${esc(i.texto)}</textarea>`;
-  eT.oninput=()=>{i.titulo=eT.value;salvar();renderLista()};
-  eX.oninput=()=>{i.texto=eX.value;salvar();renderSlides()};
+  <textarea id="eX" rows="10">${esc(i.texto)}</textarea>`+(tab==='musicas'?`
+  <div class="row">
+    <button onclick="nuvemSalvar()">☁️ Salvar na biblioteca da igreja</button>
+    <button class="sec" onclick="buscarLetra()">🔎 Buscar letra online</button>
+    <button class="sec" onclick="organizarLetra()">✨ Organizar estrofes</button>
+  </div><p class="hint" id="nStatus">${i.rid?(i.mod?'⚠ Alterações não salvas na biblioteca':'✔ Salva na biblioteca'):'⚠ Ainda não está na biblioteca'}</p>`:'');
+  eT.oninput=()=>{i.titulo=eT.value;i.mod=true;salvar();renderLista()};
+  eX.oninput=()=>{i.texto=eX.value;i.mod=true;salvar();renderSlides()};
   renderSlides();
 }
 function renderSlides(){
@@ -295,7 +338,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='c'||e.key==='C')toggle('limpo');
 });
 bVer.value=localStorage.getItem(KEY+'-ver')||'acf';
-carregarCfg();setTab('musicas');enviar();
+carregarCfg();setTab('musicas');enviar();nuvemSincronizar();
 </script>
 </body>
 </html>
