@@ -4480,7 +4480,9 @@ function formCulto(id){
       const din = x => { const n = Math.round((+String(x || 0).replace(',', '.') || 0) * 100) / 100; if (n < 0) throw new Error('Valores não podem ser negativos.'); return n; };
       const minist = v.ministrante === 'Outro (convidado)' ? String(v.ministrante2 || '').trim() : v.ministrante;
       const dcs = [...diac.filter(m => v['dc_' + m.id]).map(m => m.nome), ...String(v.diac_outros || '').split(',').map(x => x.trim()).filter(Boolean)];
-      const dzs = lerDizimistas(); { const sd = dzs.reduce((a, d) => a + d.valor, 0); if (din(v.dizimos) < sd) v.dizimos = sd.toFixed(2); }
+      const dzs = lerDizimistas();
+      if (!dzs.length && din(v.dizimos) > 0 && !window._dzPerguntado){ window._dzPerguntado = true;
+        if (confirm('Quer registrar quem dizimou neste culto (nome, valor e forma: Pix, dinheiro, cartão ou cheque)?\n\nOK = registrar agora · Cancelar = salvar sem os nomes')){ $('#dzMais').click(); $('#dzBox').scrollIntoView({ behavior:'smooth', block:'center' }); return false; } } { const sd = dzs.reduce((a, d) => a + d.valor, 0); if (din(v.dizimos) < sd) v.dizimos = sd.toFixed(2); }
       const ofs = lerOfertas(); { const so = Object.values(ofs).reduce((a, x) => a + x, 0); if (din(v.ofertas) < so) v.ofertas = so.toFixed(2); }
       const row = { ofertas_formas: ofs, dizimistas: dzs, data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
       if (DEMO){ // no site real o banco faz isso sozinho
@@ -4495,7 +4497,7 @@ function formCulto(id){
       mesCulto = row.data.slice(0, 7); await atualizar(); toast(row.dizimos > 0 || row.ofertas > 0 ? 'Culto registrado e dízimos/ofertas lançados na Tesouraria' : 'Culto registrado');
     },
     excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os dízimos e ofertas dele também saem da Tesouraria.' : ''))) throw new Error('Cancelado.'); if (DEMO) for (const e of D.lancamentos.filter(e => e.culto_id === id)) await db.excluir('lancamentos', e.id); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
-  montarDizimistas(c.dizimistas || []); montarOfertas(c.ofertas_formas || {});
+  window._dzPerguntado = false; montarDizimistas(c.dizimistas || []); montarOfertas(c.ofertas_formas || {});
 }
 
 /* ---------- Relatórios de membros ---------- */
@@ -5188,8 +5190,8 @@ function montarDizimistas(lista){
   const alvo = $('#f_dizimos'); if (!alvo) return;
   const nomes = D.membros.filter(m => m.situacao !== 'Inativo').map(m => m.nome).sort((a, b) => a.localeCompare(b));
   const box = document.createElement('div'); box.className = 'dz-box'; box.id = 'dzBox';
-  box.innerHTML = `<div class="dz-h"><b>Quem dizimou</b><small>opcional · o total acima soma sozinho</small></div><datalist id="dzNomes">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist><div id="dzLinhas"></div>
-    <button type="button" class="btn sm ghost" id="dzMais">+ Adicionar dizimista</button><div class="dz-tot" id="dzTot"></div>`;
+  box.innerHTML = `<div class="dz-h"><b>Quem dizimou neste culto?</b><small>adicione cada dizimista · o total acima soma sozinho</small></div><datalist id="dzNomes">${nomes.map(n => `<option value="${esc(n)}">`).join('')}</datalist><div id="dzLinhas"></div>
+    <button type="button" class="btn sm" id="dzMais">+ Adicionar dizimista</button><div class="dz-tot" id="dzTot"></div>`;
   alvo.closest('label').after(box);
   const linhas = box.querySelector('#dzLinhas');
   const tot = () => { const l = lerDizimistas(true), sm = l.reduce((a, d) => a + d.valor, 0), pf = {}; l.forEach(d => { pf[d.forma] = (pf[d.forma] || 0) + d.valor; });
