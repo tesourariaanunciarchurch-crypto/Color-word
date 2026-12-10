@@ -1330,6 +1330,7 @@ html.escuro body.restrito .wrap .atalho svg{background:#12294a;color:#c0e6fd}
 .dz-l{display:grid;grid-template-columns:1fr 86px 92px 32px;gap:6px;align-items:center}.dz-l input,.dz-l select{margin:0;min-width:0;padding:9px 8px;font-size:.85rem}.dz-x{border:0;background:#f3e3e3;color:#b0353f;border-radius:10px;height:36px;cursor:pointer}
 .dz-tot{font-size:.85rem}.dz-tot small{display:block;color:#6b7f95}@media (max-width:420px){.dz-l{grid-template-columns:1fr 1fr 32px}.dz-l .dz-n{grid-column:1/-1}}
 html.escuro .dz-box{border-color:#3f6593}html.escuro .dz-x{background:#3a1f26;color:#ffb3b9}
+.of-g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.of-c{margin:0!important;font-size:.78rem}.of-c input{margin-top:4px}
 </style><script>try{var t=localStorage.getItem('igreja-tema');if(t==='escuro'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('escuro')}catch(e){}</script></head><body>
 
 <div class="shell" id="shell">
@@ -4469,7 +4470,7 @@ function formCulto(id){
       { id:'membros', label:'Quantidade de membros', type:'number', min:0, step:1, value:c.membros },
       { id:'visitantes', label:'Quantidade de visitantes', type:'number', min:0, step:1, value:c.visitantes },
       { id:'dizimos', label:'Dízimos — total (R$)', type:'number', min:0, step:'0.01', value:c.dizimos, req:false },
-      { id:'ofertas', label:'Ofertas (R$)', type:'number', min:0, step:'0.01', value:c.ofertas, req:false },
+      { id:'ofertas', label:'Ofertas — total (R$)', type:'number', min:0, step:'0.01', value:c.ofertas, req:false },
       { id:'obs', label:'Observações', type:'textarea', value:c.obs, req:false, ph:'Batismos, Santa Ceia, decisões, avisos…' } ],
     salvar: async v => {
       if (!v.data) throw new Error('Informe a data do culto.');
@@ -4478,7 +4479,8 @@ function formCulto(id){
       const minist = v.ministrante === 'Outro (convidado)' ? String(v.ministrante2 || '').trim() : v.ministrante;
       const dcs = [...diac.filter(m => v['dc_' + m.id]).map(m => m.nome), ...String(v.diac_outros || '').split(',').map(x => x.trim()).filter(Boolean)];
       const dzs = lerDizimistas(); { const sd = dzs.reduce((a, d) => a + d.valor, 0); if (din(v.dizimos) < sd) v.dizimos = sd.toFixed(2); }
-      const row = { dizimistas: dzs, data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
+      const ofs = lerOfertas(); { const so = Object.values(ofs).reduce((a, x) => a + x, 0); if (din(v.ofertas) < so) v.ofertas = so.toFixed(2); }
+      const row = { ofertas_formas: ofs, dizimistas: dzs, data:v.data, tipo:v.tipo, ministrante:minist.slice(0, 160), diaconos:dcs.join(', ').slice(0, 1000), membros:int(v.membros), visitantes:int(v.visitantes), dizimos:din(v.dizimos), ofertas:din(v.ofertas), obs:String(v.obs || '').slice(0, 2000) };
       if (DEMO){ // no site real o banco faz isso sozinho
         const desc = `${row.tipo} de ${dtBR(row.data)}`;
         const caixa = (D.contas || []).find(x => /caixa/i.test(x.tipo || x.nome || ''));
@@ -4491,7 +4493,7 @@ function formCulto(id){
       mesCulto = row.data.slice(0, 7); await atualizar(); toast(row.dizimos > 0 || row.ofertas > 0 ? 'Culto registrado e dízimos/ofertas lançados na Tesouraria' : 'Culto registrado');
     },
     excluir: id ? async () => { if (!confirm('Excluir o registro deste culto?' + (c.lancado ? ' Os dízimos e ofertas dele também saem da Tesouraria.' : ''))) throw new Error('Cancelado.'); if (DEMO) for (const e of D.lancamentos.filter(e => e.culto_id === id)) await db.excluir('lancamentos', e.id); await db.excluir('cultos', id); await atualizar(); toast('Registro excluído'); } : null });
-  montarDizimistas(c.dizimistas || []);
+  montarDizimistas(c.dizimistas || []); montarOfertas(c.ofertas_formas || {});
 }
 
 /* ---------- Relatórios de membros ---------- */
@@ -5205,6 +5207,18 @@ function lerDizimistas(leve){
     const m = D.membros.find(x => x.nome === nome);
     return { nome, valor, forma, membro_id: m ? m.id : null };
   }).filter(d => d.valor > 0);
+}
+
+function montarOfertas(of){
+  const alvo = $('#f_ofertas'); if (!alvo) return;
+  const box = document.createElement('div'); box.className = 'dz-box'; box.id = 'ofBox';
+  box.innerHTML = `<div class="dz-h"><b>Ofertas por forma de pagamento</b><small>opcional · o total acima soma sozinho</small></div>
+    <div class="of-g">${FORMAS_PG.map(f => `<label class="of-c">${f}<input type="number" min="0" step="0.01" inputmode="decimal" data-forma="${f}" placeholder="R$ 0,00" value="${of[f] || ''}"></label>`).join('')}</div>`;
+  alvo.closest('label').after(box);
+  box.querySelectorAll('input').forEach(x => x.addEventListener('input', () => { const sm = Object.values(lerOfertas()).reduce((a, v) => a + v, 0); if (sm && (+String(alvo.value).replace(',', '.') || 0) < sm) alvo.value = sm.toFixed(2); }));
+}
+function lerOfertas(){
+  const o = {}; document.querySelectorAll('#ofBox input[data-forma]').forEach(x => { const v = Math.round((+String(x.value).replace(',', '.') || 0) * 100) / 100; if (v < 0) throw new Error('Valores não podem ser negativos.'); if (v > 0) o[x.dataset.forma] = v; }); return o;
 }
 </script>
 </body></html>
