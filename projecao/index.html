@@ -64,7 +64,8 @@ h3{font-size:13px;text-transform:uppercase;color:#999;margin:4px 0 8px}
     <select id="bVer" onchange="bibCarregar()"><option value="acf">Almeida Corrigida Fiel (ACF)</option><option value="aa">Almeida Revisada (AA)</option><option value="nvi">Nova Versão Internacional (NVI)</option></select>
     <label>Referência rápida</label>
     <input id="bRef" placeholder="ex: jo 3:16 ou Salmos 23" onkeydown="if(event.key==='Enter')bibRef()">
-    <label>Livro</label><select id="bLivro" size="12" onchange="bCap=0;bibRender()"></select>
+    <label>Livro</label><input type="hidden" id="bLivro" value="0">
+    <div id="bLivros" style="display:grid;grid-template-columns:repeat(6,1fr);gap:3px"></div>
     <label>Capítulo</label><div id="bCaps" style="display:flex;flex-wrap:wrap;gap:3px"></div>
     <label>Buscar palavra</label>
     <input id="bBusca" placeholder="ex: amor (Enter)" onkeydown="if(event.key==='Enter')bibBuscar()">
@@ -232,13 +233,14 @@ async function bibCarregar(){
     if(!txt){bStatus.textContent='Baixando a Bíblia (só na primeira vez, precisa de internet)...';
       txt=await (await fetch(FONTE+v+'.json')).text();await idbSet(v,txt)}
     biblia=JSON.parse(txt.replace(/^﻿/,''));
-    bLivro.innerHTML=biblia.map((b,i)=>`<option value="${i}">${esc(b.name)}</option>`).join('');
-    bLivro.value=bLivro.value||0;bStatus.textContent='Pronta (funciona offline).';localStorage.setItem(KEY+'-ver',v);bibRender();
+bStatus.textContent='Pronta (funciona offline).';localStorage.setItem(KEY+'-ver',v);bibRender();
   }catch(e){bStatus.textContent='Não foi possível carregar a Bíblia. Conecte à internet uma vez para baixar.'}
 }
 function bibRender(){
   if(!biblia){if(!bStatus.textContent)bibCarregar();return}
-  const L=biblia[+bLivro.value||0];
+  const li=+bLivro.value||0,L=biblia[li];
+  bLivros.innerHTML=biblia.map((b,i)=>{const ab=b.abbrev==='atos'?'At':b.abbrev.replace(/^(\d?)(.)/,(_,n,c)=>n+c.toUpperCase());
+    return `<button title="${esc(b.name)}" class="${i===li?'':'sec'}" style="padding:6px 0;font-size:12px;${i!==li?(i<39?'background:#3a3c44':'background:#2f4a3a'):''}" onclick="bLivro.value=${i};bCap=0;bResultados=null;bibRender()">${esc(ab)}</button>`}).join('');
   bCaps.innerHTML=L.chapters.map((_,i)=>`<button class="${i===bCap?'':'sec'}" style="padding:4px 7px" onclick="bCap=${i};bResultados=null;bibRender()">${i+1}</button>`).join('');
   if(bResultados){bVersos=bResultados}else{
     bVersos=L.chapters[bCap].map((t,i)=>({t,ref:`${L.name} ${bCap+1}:${i+1}`}))}
