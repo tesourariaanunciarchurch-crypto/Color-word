@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projeção Igreja</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#1e1f24;color:#e8e8ea;height:100vh;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#141519;border-bottom:1px solid #333}
+header h1{font-size:16px;margin:0 12px 0 0}
+button{background:#2d6cdf;color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:13px}
+button.sec{background:#3a3c44}button.red{background:#c0392b}button.on{outline:2px solid #ffd54a}
+input,textarea,select{background:#2a2b31;color:#eee;border:1px solid #444;border-radius:6px;padding:7px;font:inherit;width:100%}
+main{flex:1;display:grid;grid-template-columns:280px 1fr 360px;min-height:0}
+section{padding:10px;overflow:auto;border-right:1px solid #333}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1}
+.item{padding:8px;border-radius:6px;cursor:pointer;margin-bottom:4px;background:#26272d;display:flex;justify-content:space-between}
+.item:hover{background:#30323a}.item.sel{background:#2d6cdf}
+.slides{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.slide{background:#000;border:2px solid #333;border-radius:6px;padding:10px;min-height:110px;cursor:pointer;white-space:pre-line;font-size:13px;text-align:center;display:flex;align-items:center;justify-content:center;position:relative}
+.slide .n{position:absolute;top:3px;left:6px;font-size:10px;color:#888}
+.slide.live{border-color:#e53935}
+.preview{aspect-ratio:16/9;background:#000;border-radius:6px;overflow:hidden;position:relative;margin-bottom:10px}
+.preview iframe{width:400%;height:400%;transform:scale(.25);transform-origin:0 0;border:0;pointer-events:none}
+label{font-size:12px;color:#aaa;display:block;margin:8px 0 3px}
+.row{display:flex;gap:6px;margin-top:6px}
+h3{font-size:13px;text-transform:uppercase;color:#999;margin:4px 0 8px}
+.hint{font-size:11px;color:#888}
+</style>
+</head>
+<body>
+<header>
+  <h1>⛪ Projeção</h1>
+  <button onclick="abrirTela()">🖥️ Abrir tela de projeção</button>
+  <button class="sec" id="bPreto" onclick="toggle('preto')">⬛ Tela preta (B)</button>
+  <button class="sec" id="bLimpo" onclick="toggle('limpo')">🧹 Limpar texto (C)</button>
+  <button class="sec" onclick="exportar()">💾 Exportar</button>
+  <button class="sec" onclick="document.getElementById('imp').click()">📂 Importar</button>
+  <input type="file" id="imp" accept=".json" hidden onchange="importar(this)">
+  <span class="hint" style="margin-left:auto">← → navegar · F tela cheia na projeção</span>
+</header>
+<main>
+<section>
+  <div class="tabs">
+    <button id="tMus" onclick="setTab('musicas')">🎵 Músicas</button>
+    <button id="tBib" onclick="setTab('biblia')">📖 Bíblia</button>
+    <button id="tTxt" onclick="setTab('textos')">📝 Avisos</button>
+  </div>
+  <input id="busca" placeholder="Buscar..." oninput="renderLista()">
+  <div id="lista" style="margin-top:8px"></div>
+  <button style="width:100%;margin-top:8px" onclick="novo()">+ Novo</button>
+</section>
+<section>
+  <div id="editor"></div>
+  <h3 style="margin-top:14px">Slides</h3>
+  <div class="slides" id="slides"></div>
+</section>
+<section>
+  <h3>Ao vivo</h3>
+  <div class="preview"><iframe id="prev" src="?tela=1"></iframe></div>
+  <h3>Aparência</h3>
+  <label>Cor de fundo</label><input type="color" id="cfFundo" oninput="setCfg()">
+  <label>Cor do texto</label><input type="color" id="cfTexto" oninput="setCfg()">
+  <label>Imagem de fundo (URL ou arquivo)</label>
+  <input id="cfImg" placeholder="https://..." onchange="setCfg()">
+  <input type="file" accept="image/*" style="margin-top:4px" onchange="imgArquivo(this)">
+  <label>Tamanho da fonte: <span id="tf"></span>px</label>
+  <input type="range" min="24" max="140" id="cfFonte" oninput="setCfg()">
+  <label>Fonte</label>
+  <select id="cfFam" onchange="setCfg()">
+    <option>Arial</option><option>Georgia</option><option>Verdana</option><option>Impact</option><option>Trebuchet MS</option>
+  </select>
+  <label><input type="checkbox" id="cfSombra" style="width:auto" onchange="setCfg()"> Sombra no texto</label>
+  <label><input type="checkbox" id="cfCaixa" style="width:auto" onchange="setCfg()"> LETRAS MAIÚSCULAS</label>
+</section>
+</main>
+
+<script>
+const KEY='projecao-igreja-v1';
+const ch=new BroadcastChannel('projecao-igreja');
+const padrao={
+  musicas:[{id:1,titulo:'Exemplo - Hino',texto:'Santo, Santo, Santo\nDeus Todo-Poderoso\n\nCedo de manhã cantaremos teu louvor\n\nSanto, Santo, Santo\nMisericordioso'}],
+  biblia:[{id:2,titulo:'João 3:16',texto:'Porque Deus amou o mundo de tal maneira que deu o seu Filho unigênito, para que todo aquele que nele crê não pereça, mas tenha a vida eterna.\n— João 3:16'}],
+  textos:[{id:3,titulo:'Boas-vindas',texto:'Sejam bem-vindos!\nCulto de Celebração'}],
+  cfg:{fundo:'#000000',texto:'#ffffff',img:'',fonte:64,fam:'Arial',sombra:true,caixa:false}
+};
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||padrao;
+let tab='musicas',selId=null,live={texto:'',idx:-1,item:null},preto=false,limpo=false;
+
+// ===== MODO TELA DE PROJEÇÃO =====
+if(new URLSearchParams(location.search).has('tela')){
+  document.body.innerHTML='<div id="tela"><div id="txt"></div></div>';
+  const st=document.createElement('style');
+  st.textContent=`body{background:#000;margin:0;overflow:hidden;height:100vh}#tela{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:background .3s}#txt{padding:5vw;text-align:center;white-space:pre-line;line-height:1.25;transition:opacity .25s;font-weight:bold}`;
+  document.head.appendChild(st);
+  const T=document.getElementById('tela'),X=document.getElementById('txt');
+  const aplicar=s=>{
+    const c=s.cfg;
+    T.style.backgroundColor=s.preto?'#000':c.fundo;
+    T.style.backgroundImage=(!s.preto&&c.img)?`url("${c.img}")`:'none';
+    X.style.color=c.texto;X.style.fontFamily=c.fam;
+    X.style.textShadow=c.sombra?'3px 3px 8px #000':'none';
+    X.style.textTransform=c.caixa?'uppercase':'none';
+    X.style.fontSize=(c.fonte/1080*100)+'vh';
+    X.style.opacity=(s.preto||s.limpo)?0:1;
+    if(!s.preto&&!s.limpo)X.textContent=s.texto;
+  };
+  ch.onmessage=e=>aplicar(e.data);
+  const ult=localStorage.getItem(KEY+'-live');if(ult)aplicar(JSON.parse(ult));
+  document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
+  document.addEventListener('dblclick',()=>document.documentElement.requestFullscreen());
+  throw 'tela';
+}
+
+// ===== MODO OPERADOR =====
+const salvar=()=>localStorage.setItem(KEY,JSON.stringify(db));
+function enviar(){
+  const s={texto:live.texto,cfg:db.cfg,preto,limpo};
+  localStorage.setItem(KEY+'-live',JSON.stringify(s));
+  ch.postMessage(s);
+  document.getElementById('prev').contentWindow.postMessage?.(0,'*');
+  document.getElementById('bPreto').classList.toggle('on',preto);
+  document.getElementById('bLimpo').classList.toggle('on',limpo);
+}
+function abrirTela(){window.open('?tela=1','projecao','width=1280,height=720')}
+function toggle(k){if(k==='preto')preto=!preto;else limpo=!limpo;enviar()}
+function setTab(t){tab=t;selId=null;
+  ['Mus','Bib','Txt'].forEach((x,i)=>document.getElementById('t'+x).className=['musicas','biblia','textos'][i]===t?'':'sec');
+  renderLista();renderEditor();}
+const atual=()=>db[tab].find(i=>i.id===selId);
+const slidesDe=t=>t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
+function renderLista(){
+  const q=document.getElementById('busca').value.toLowerCase();
+  document.getElementById('lista').innerHTML=db[tab]
+    .filter(i=>(i.titulo+i.texto).toLowerCase().includes(q))
+    .map(i=>`<div class="item ${i.id===selId?'sel':''}" onclick="sel(${i.id})"><span>${esc(i.titulo)}</span><span onclick="event.stopPropagation();apagar(${i.id})">🗑️</span></div>`).join('')||'<p class="hint">Nada aqui ainda.</p>';
+}
+function sel(id){selId=id;renderLista();renderEditor()}
+function novo(){const i={id:Date.now(),titulo:'Novo item',texto:''};db[tab].unshift(i);salvar();sel(i.id)}
+function apagar(id){if(!confirm('Apagar este item?'))return;db[tab]=db[tab].filter(i=>i.id!==id);if(selId===id)selId=null;salvar();renderLista();renderEditor()}
+function renderEditor(){
+  const i=atual(),ed=document.getElementById('editor');
+  if(!i){ed.innerHTML='<p class="hint">Selecione ou crie um item à esquerda.</p>';document.getElementById('slides').innerHTML='';return}
+  ed.innerHTML=`<label>Título</label><input id="eT" value="${esc(i.titulo)}">
+  <label>Texto <span class="hint">(deixe uma linha em branco para separar slides)</span></label>
+  <textarea id="eX" rows="10">${esc(i.texto)}</textarea>`;
+  eT.oninput=()=>{i.titulo=eT.value;salvar();renderLista()};
+  eX.oninput=()=>{i.texto=eX.value;salvar();renderSlides()};
+  renderSlides();
+}
+function renderSlides(){
+  const i=atual();if(!i)return;
+  document.getElementById('slides').innerHTML=slidesDe(i.texto).map((s,n)=>
+    `<div class="slide ${live.item===i.id&&live.idx===n?'live':''}" onclick="projetar(${n})"><span class="n">${n+1}</span>${esc(s)}</div>`).join('');
+}
+function projetar(n){const i=atual();if(!i)return;const sl=slidesDe(i.texto);if(n<0||n>=sl.length)return;
+  live={texto:sl[n],idx:n,item:i.id};limpo=false;preto=false;enviar();renderSlides()}
+function setCfg(){const c=db.cfg;
+  c.fundo=cfFundo.value;c.texto=cfTexto.value;c.img=cfImg.value;c.fonte=+cfFonte.value;c.fam=cfFam.value;c.sombra=cfSombra.checked;c.caixa=cfCaixa.checked;
+  tf.textContent=c.fonte;salvar();enviar()}
+function imgArquivo(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{cfImg.value=r.result;try{setCfg()}catch(e){alert('Imagem muito grande para salvar; use uma menor.')}};r.readAsDataURL(f)}
+function carregarCfg(){const c=db.cfg;cfFundo.value=c.fundo;cfTexto.value=c.texto;cfImg.value=c.img.startsWith('data:')?'':c.img;cfFonte.value=c.fonte;cfFam.value=c.fam;cfSombra.checked=c.sombra;cfCaixa.checked=c.caixa;tf.textContent=c.fonte}
+function exportar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db,null,1)],{type:'application/json'}));a.download='projecao-backup.json';a.click()}
+function importar(inp){const r=new FileReader();r.onload=()=>{try{db=JSON.parse(r.result);salvar();carregarCfg();setTab(tab)}catch{alert('Arquivo inválido')}};r.readAsText(inp.files[0])}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+document.addEventListener('keydown',e=>{
+  if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();projetar(live.item===selId?live.idx+1:0)}
+  if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();projetar(live.idx-1)}
+  if(e.key==='b'||e.key==='B')toggle('preto');
+  if(e.key==='c'||e.key==='C')toggle('limpo');
+});
+carregarCfg();setTab('musicas');enviar();
+</script>
+</body>
+</html>
