@@ -49,7 +49,18 @@ h3{font-size:13px;text-transform:uppercase;color:#999;margin:4px 0 8px}
   </div>
   <input id="busca" placeholder="Buscar..." oninput="renderLista()">
   <div id="lista" style="margin-top:8px"></div>
-  <button style="width:100%;margin-top:8px" onclick="novo()">+ Novo</button>
+  <button id="btnNovo" style="width:100%;margin-top:8px" onclick="novo()">+ Novo</button>
+  <div id="bibPainel" hidden>
+    <label>Versão</label>
+    <select id="bVer" onchange="bibCarregar()"><option value="acf">Almeida Corrigida Fiel (ACF)</option><option value="aa">Almeida Revisada (AA)</option><option value="nvi">Nova Versão Internacional (NVI)</option></select>
+    <label>Referência rápida</label>
+    <input id="bRef" placeholder="ex: jo 3:16 ou Salmos 23" onkeydown="if(event.key==='Enter')bibRef()">
+    <label>Livro</label><select id="bLivro" size="12" onchange="bCap=0;bibRender()"></select>
+    <label>Capítulo</label><div id="bCaps" style="display:flex;flex-wrap:wrap;gap:3px"></div>
+    <label>Buscar palavra</label>
+    <input id="bBusca" placeholder="ex: amor (Enter)" onkeydown="if(event.key==='Enter')bibBuscar()">
+    <p class="hint" id="bStatus"></p>
+  </div>
 </section>
 <section>
   <div id="editor"></div>
@@ -114,6 +125,51 @@ if(new URLSearchParams(location.search).has('tela')){
 }
 
 // ===== MODO OPERADOR =====
+// ===== BÍBLIA =====
+let biblia=null,bCap=0,bVersos=[],bResultados=null;
+const FONTE='https://raw.githubusercontent.com/thiagobodruk/biblia/master/json/';
+function idb(){return new Promise((ok,er)=>{const r=indexedDB.open('projecao-biblia',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=er})}
+async function idbGet(k){const d=await idb();return new Promise(ok=>{const r=d.transaction('v').objectStore('v').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
+async function idbSet(k,v){const d=await idb();d.transaction('v','readwrite').objectStore('v').put(v,k)}
+async function bibCarregar(){
+  const v=bVer.value;bStatus.textContent='Carregando...';biblia=null;
+  try{
+    let txt=await idbGet(v);
+    if(!txt){bStatus.textContent='Baixando a Bíblia (só na primeira vez, precisa de internet)...';
+      txt=await (await fetch(FONTE+v+'.json')).text();await idbSet(v,txt)}
+    biblia=JSON.parse(txt.replace(/^﻿/,''));
+    bLivro.innerHTML=biblia.map((b,i)=>`<option value="${i}">${esc(b.name)}</option>`).join('');
+    bLivro.value=bLivro.value||0;bStatus.textContent='Pronta (funciona offline).';localStorage.setItem(KEY+'-ver',v);bibRender();
+  }catch(e){bStatus.textContent='Não foi possível carregar a Bíblia. Conecte à internet uma vez para baixar.'}
+}
+function bibRender(){
+  if(!biblia){if(!bStatus.textContent)bibCarregar();return}
+  const L=biblia[+bLivro.value||0];
+  bCaps.innerHTML=L.chapters.map((_,i)=>`<button class="${i===bCap?'':'sec'}" style="padding:4px 7px" onclick="bCap=${i};bResultados=null;bibRender()">${i+1}</button>`).join('');
+  if(bResultados){bVersos=bResultados}else{
+    bVersos=L.chapters[bCap].map((t,i)=>({t,ref:`${L.name} ${bCap+1}:${i+1}`}))}
+  document.getElementById('editor').innerHTML=`<h3>${bResultados?'Resultados da busca ('+bResultados.length+')':esc(L.name)+' '+(bCap+1)}</h3>`;
+  document.getElementById('slides').innerHTML=bVersos.map((v,n)=>
+    `<div class="slide ${live.item==='bib'&&live.texto===bibTexto(v)?'live':''}" style="justify-content:flex-start;text-align:left" onclick="bibProjetar(${n})"><span class="n">${esc(v.ref)}</span><div style="margin-top:10px">${esc(v.t)}</div></div>`).join('');
+}
+function bibTexto(v){return `${v.t}\n— ${v.ref} (${bVer.value.toUpperCase()})`}
+function bibProjetar(n){if(n<0||n>=bVersos.length)return;live={texto:bibTexto(bVersos[n]),idx:n,item:'bib'};limpo=false;preto=false;enviar();bibRender()}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'');
+function bibRef(){
+  if(!biblia)return;const m=bRef.value.trim().match(/^(.+?)\s*(\d+)?(?:[:.,](\d+))?$/);if(!m)return;
+  const q=norm(m[1]),raw=m[1].toLowerCase().replace(/\s+/g,'');let i=biblia.findIndex(b=>b.abbrev===raw);
+  if(i<0)i=biblia.findIndex(b=>norm(b.abbrev)===q);
+  if(i<0)i=biblia.findIndex(b=>norm(b.name).startsWith(q));
+  if(i<0){bStatus.textContent='Livro não encontrado';return}
+  bLivro.value=i;bCap=Math.min((+m[2]||1)-1,biblia[i].chapters.length-1);bResultados=null;bibRender();
+  if(m[3])bibProjetar(+m[3]-1);
+}
+function bibBuscar(){
+  if(!biblia)return;const q=bBusca.value.trim().toLowerCase();if(q.length<3){bResultados=null;bibRender();return}
+  const r=[];biblia.forEach(b=>b.chapters.forEach((c,ci)=>c.forEach((t,vi)=>{if(r.length<300&&t.toLowerCase().includes(q))r.push({t,ref:`${b.name} ${ci+1}:${vi+1}`})})));
+  bResultados=r;bibRender();
+}
+
 const salvar=()=>localStorage.setItem(KEY,JSON.stringify(db));
 function enviar(){
   const s={texto:live.texto,cfg:db.cfg,preto,limpo};
@@ -126,11 +182,14 @@ function enviar(){
 function abrirTela(){window.open('?tela=1','projecao','width=1280,height=720')}
 function toggle(k){if(k==='preto')preto=!preto;else limpo=!limpo;enviar()}
 function setTab(t){tab=t;selId=null;
+  document.getElementById('bibPainel').hidden=t!=='biblia';
+  ['busca','lista','btnNovo'].forEach(x=>document.getElementById(x).hidden=t==='biblia');
+  if(t==='biblia'){document.getElementById('editor').innerHTML='';bibRender();}
   ['Mus','Bib','Txt'].forEach((x,i)=>document.getElementById('t'+x).className=['musicas','biblia','textos'][i]===t?'':'sec');
   renderLista();renderEditor();}
 const atual=()=>db[tab].find(i=>i.id===selId);
 const slidesDe=t=>t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
-function renderLista(){
+function renderLista(){if(tab==='biblia')return;
   const q=document.getElementById('busca').value.toLowerCase();
   document.getElementById('lista').innerHTML=db[tab]
     .filter(i=>(i.titulo+i.texto).toLowerCase().includes(q))
@@ -139,7 +198,7 @@ function renderLista(){
 function sel(id){selId=id;renderLista();renderEditor()}
 function novo(){const i={id:Date.now(),titulo:'Novo item',texto:''};db[tab].unshift(i);salvar();sel(i.id)}
 function apagar(id){if(!confirm('Apagar este item?'))return;db[tab]=db[tab].filter(i=>i.id!==id);if(selId===id)selId=null;salvar();renderLista();renderEditor()}
-function renderEditor(){
+function renderEditor(){if(tab==='biblia')return;
   const i=atual(),ed=document.getElementById('editor');
   if(!i){ed.innerHTML='<p class="hint">Selecione ou crie um item à esquerda.</p>';document.getElementById('slides').innerHTML='';return}
   ed.innerHTML=`<label>Título</label><input id="eT" value="${esc(i.titulo)}">
@@ -167,11 +226,13 @@ function importar(inp){const r=new FileReader();r.onload=()=>{try{db=JSON.parse(
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 document.addEventListener('keydown',e=>{
   if(['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName))return;
+  if(tab==='biblia'&&['ArrowRight','ArrowDown',' ','ArrowLeft','ArrowUp'].includes(e.key)){e.preventDefault();bibProjetar(live.item==='bib'?live.idx+(['ArrowLeft','ArrowUp'].includes(e.key)?-1:1):0);return}
   if(e.key==='ArrowRight'||e.key==='ArrowDown'||e.key===' '){e.preventDefault();projetar(live.item===selId?live.idx+1:0)}
   if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();projetar(live.idx-1)}
   if(e.key==='b'||e.key==='B')toggle('preto');
   if(e.key==='c'||e.key==='C')toggle('limpo');
 });
+bVer.value=localStorage.getItem(KEY+'-ver')||'acf';
 carregarCfg();setTab('musicas');enviar();
 </script>
 </body>
