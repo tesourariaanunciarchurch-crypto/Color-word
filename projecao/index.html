@@ -42,14 +42,22 @@ h3{font-size:13px;text-transform:uppercase;color:#999;margin:4px 0 8px}
 </header>
 <main>
 <section>
-  <div class="tabs">
+  <div class="tabs" style="flex-wrap:wrap">
     <button id="tMus" onclick="setTab('musicas')">🎵 Músicas</button>
     <button id="tBib" onclick="setTab('biblia')">📖 Bíblia</button>
     <button id="tTxt" onclick="setTab('textos')">📝 Avisos</button>
+    <button id="tVid" onclick="setTab('videos')">🎬 Vídeos</button>
   </div>
   <input id="busca" placeholder="Buscar..." oninput="renderLista()">
   <div id="lista" style="margin-top:8px"></div>
   <button id="btnNovo" style="width:100%;margin-top:8px" onclick="novo()">+ Novo</button>
+  <div id="vidPainel" hidden>
+    <label>Adicionar vídeo do computador</label>
+    <input type="file" accept="video/*" multiple onchange="vidAdd(this)">
+    <label>Ou link do YouTube (precisa de internet)</label>
+    <div class="row" style="margin:0"><input id="vYt" placeholder="https://youtu.be/..."><button onclick="vidYt()">+</button></div>
+    <p class="hint">Os vídeos do computador ficam guardados no navegador e funcionam offline.</p>
+  </div>
   <div id="bibPainel" hidden>
     <label>Versão</label>
     <select id="bVer" onchange="bibCarregar()"><option value="acf">Almeida Corrigida Fiel (ACF)</option><option value="aa">Almeida Revisada (AA)</option><option value="nvi">Nova Versão Internacional (NVI)</option></select>
@@ -69,7 +77,7 @@ h3{font-size:13px;text-transform:uppercase;color:#999;margin:4px 0 8px}
 </section>
 <section>
   <h3>Ao vivo</h3>
-  <div class="preview"><iframe id="prev" src="?tela=1"></iframe></div>
+  <div class="preview"><iframe id="prev" src="?tela=1&previa=1"></iframe></div>
   <h3>Aparência</h3>
   <label>Cor de fundo</label><input type="color" id="cfFundo" oninput="setCfg()">
   <label>Cor do texto</label><input type="color" id="cfTexto" oninput="setCfg()">
@@ -97,13 +105,18 @@ const padrao={
   cfg:{fundo:'#000000',texto:'#ffffff',img:'',fonte:64,fam:'Arial',sombra:true,caixa:false}
 };
 let db=JSON.parse(localStorage.getItem(KEY)||'null')||padrao;
+function idb(){return new Promise((ok,er)=>{const r=indexedDB.open('projecao-biblia',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=er})}
+async function idbGet(k){const d=await idb();return new Promise(ok=>{const r=d.transaction('v').objectStore('v').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
+async function idbSet(k,v){const d=await idb();return new Promise((ok,er)=>{const t=d.transaction('v','readwrite');t.objectStore('v').put(v,k);t.oncomplete=ok;t.onerror=()=>er(t.error)})}
+let video=null; // {id,tipo:'arquivo'|'youtube',src,cmd,loop,mudo,vol,t}
 let tab='musicas',selId=null,live={texto:'',idx:-1,item:null},preto=false,limpo=false;
 
 // ===== MODO TELA DE PROJEÇÃO =====
 if(new URLSearchParams(location.search).has('tela')){
-  document.body.innerHTML='<div id="tela"><div id="txt"></div></div>';
+  document.body.innerHTML='<div id="tela"><div id="txt"></div></div><video id="vid" playsinline></video><iframe id="yt" allow="autoplay" hidden></iframe>';
+  const previa=new URLSearchParams(location.search).has('previa');
   const st=document.createElement('style');
-  st.textContent=`body{background:#000;margin:0;overflow:hidden;height:100vh}#tela{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:background .3s}#txt{padding:5vw;text-align:center;white-space:pre-line;line-height:1.25;transition:opacity .25s;font-weight:bold}`;
+  st.textContent=`body{background:#000;margin:0;overflow:hidden;height:100vh}#tela{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background-size:cover;background-position:center;transition:background .3s}#vid,#yt{position:fixed;inset:0;width:100%;height:100%;background:#000;border:0;object-fit:contain}#txt{padding:5vw;text-align:center;white-space:pre-line;line-height:1.25;transition:opacity .25s;font-weight:bold}`;
   document.head.appendChild(st);
   const T=document.getElementById('tela'),X=document.getElementById('txt');
   const aplicar=s=>{
@@ -117,20 +130,66 @@ if(new URLSearchParams(location.search).has('tela')){
     X.style.opacity=(s.preto||s.limpo)?0:1;
     if(!s.preto&&!s.limpo)X.textContent=s.texto;
   };
-  ch.onmessage=e=>aplicar(e.data);
-  const ult=localStorage.getItem(KEY+'-live');if(ult)aplicar(JSON.parse(ult));
+  const V=document.getElementById('vid'),Y=document.getElementById('yt');let vAtual=null,urlObj=null;
+  V.hidden=true;
+  V.ontimeupdate=()=>{if(!previa)ch.postMessage({tipo:'tempo',t:V.currentTime,d:V.duration||0,pausado:V.paused})};
+  async function aplicarVideo(v){
+    if(!v){V.pause();V.hidden=true;Y.hidden=true;Y.src='';vAtual=null;return}
+    if(vAtual!==v.id){vAtual=v.id;
+      if(v.tipo==='youtube'){V.pause();V.hidden=true;Y.hidden=false;
+        Y.src=`https://www.youtube.com/embed/${v.src}?autoplay=1&controls=0&rel=0${v.loop?'&loop=1&playlist='+v.src:''}${previa||v.mudo?'&mute=1':''}`;}
+      else{Y.hidden=true;Y.src='';const blob=await idbGet('video-'+v.id);if(!blob)return;
+        if(urlObj)URL.revokeObjectURL(urlObj);urlObj=URL.createObjectURL(blob);V.src=urlObj;V.hidden=false;}
+    }
+    if(v.tipo!=='arquivo')return;
+    V.loop=!!v.loop;V.muted=previa||!!v.mudo;V.volume=v.vol??1;
+    if(v.seek!=null&&Math.abs(V.currentTime-v.seek)>1)V.currentTime=v.seek;
+    if(v.cmd==='play')V.play().catch(()=>{V.muted=true;V.play()});else V.pause();
+  }
+  ch.onmessage=e=>{if(e.data.tipo==='tempo')return;aplicar(e.data);aplicarVideo(e.data.video)};
+  const ult=localStorage.getItem(KEY+'-live');if(ult){const u=JSON.parse(ult);aplicar(u);if(u.video)aplicarVideo({...u.video,cmd:'pause'})}
   document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}});
   document.addEventListener('dblclick',()=>document.documentElement.requestFullscreen());
   throw 'tela';
 }
 
 // ===== MODO OPERADOR =====
+
+// ===== VÍDEOS =====
+db.videos=db.videos||[];
+async function vidAdd(inp){for(const f of inp.files){const id=Date.now()+Math.random();
+  try{await idbSet('video-'+id,f)}catch(e){alert('Não foi possível guardar '+f.name);continue}
+  db.videos.push({id,nome:f.name,tipo:'arquivo'})}salvar();inp.value='';vidRender()}
+function vidYt(){const m=vYt.value.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/);if(!m)return alert('Link do YouTube inválido');
+  db.videos.push({id:Date.now(),nome:'YouTube '+m[1],tipo:'youtube',src:m[1]});vYt.value='';salvar();vidRender()}
+async function vidDel(i){if(!confirm('Remover vídeo?'))return;const v=db.videos[i];db.videos.splice(i,1);salvar();
+  const d=await idb();d.transaction('v','readwrite').objectStore('v').delete('video-'+v.id);if(video&&video.id===v.id)vidParar();vidRender()}
+function vidTocar(i){const v=db.videos[i];video={id:v.id,tipo:v.tipo,src:v.src,cmd:'play',loop:video?.loop||false,mudo:false,vol:video?.vol??1,seek:0};preto=false;limpo=false;enviar();video.seek=null;vidRender()}
+function vidCmd(k,val){if(!video)return;if(k==='play')video.cmd=video.cmd==='play'?'pause':'play';else video[k]=val;enviar();video.seek=null;vidRender()}
+function vidParar(){video=null;enviar();vidRender()}
+let vTempo={t:0,d:0};
+ch.addEventListener('message',e=>{if(e.data.tipo!=='tempo')return;vTempo=e.data;const b=document.getElementById('vBarra');
+  if(b&&!b.matches(':active')){b.max=vTempo.d;b.value=vTempo.t}const tt=document.getElementById('vT');if(tt)tt.textContent=fmt(vTempo.t)+' / '+fmt(vTempo.d)});
+const fmt=x=>{x=Math.floor(x||0);return Math.floor(x/60)+':'+String(x%60).padStart(2,'0')};
+function vidRender(){if(tab!=='videos')return;
+  const ed=document.getElementById('editor');
+  ed.innerHTML=video?`<h3>▶ Tocando</h3>
+   <div class="row" style="align-items:center">
+    <button onclick="vidCmd('play')">${video.cmd==='play'?'⏸ Pausar':'▶ Play'}</button>
+    <button class="red" onclick="vidParar()">⏹ Parar</button>
+    <button class="sec ${video.loop?'on':''}" onclick="vidCmd('loop',!video.loop)">🔁 Repetir</button>
+    <button class="sec ${video.mudo?'on':''}" onclick="vidCmd('mudo',!video.mudo)">🔇 Mudo</button>
+    <span id="vT" class="hint">${fmt(vTempo.t)} / ${fmt(vTempo.d)}</span></div>
+   ${video.tipo==='arquivo'?`<label>Posição</label><input type="range" id="vBarra" step="0.1" min="0" onchange="vidCmd('seek',+this.value)">
+   <label>Volume</label><input type="range" min="0" max="1" step="0.05" value="${video.vol}" oninput="video.vol=+this.value;enviar()">`:'<p class="hint">YouTube: use Parar para encerrar. Abra a tela de projeção antes para o som tocar.</p>'}`
+   :'<p class="hint">Clique em um vídeo para projetar.</p>';
+  document.getElementById('slides').innerHTML=db.videos.map((v,i)=>
+    `<div class="slide ${video&&video.id===v.id?'live':''}" onclick="vidTocar(${i})"><span class="n">${v.tipo==='youtube'?'YouTube':'Arquivo'}</span>🎬 ${esc(v.nome)}<span style="position:absolute;top:3px;right:6px" onclick="event.stopPropagation();vidDel(${i})">🗑️</span></div>`).join('')||'<p class="hint">Nenhum vídeo ainda.</p>';
+}
+
 // ===== BÍBLIA =====
 let biblia=null,bCap=0,bVersos=[],bResultados=null;
 const FONTE='https://raw.githubusercontent.com/thiagobodruk/biblia/master/json/';
-function idb(){return new Promise((ok,er)=>{const r=indexedDB.open('projecao-biblia',1);r.onupgradeneeded=()=>r.result.createObjectStore('v');r.onsuccess=()=>ok(r.result);r.onerror=er})}
-async function idbGet(k){const d=await idb();return new Promise(ok=>{const r=d.transaction('v').objectStore('v').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)})}
-async function idbSet(k,v){const d=await idb();d.transaction('v','readwrite').objectStore('v').put(v,k)}
 async function bibCarregar(){
   const v=bVer.value;bStatus.textContent='Carregando...';biblia=null;
   try{
@@ -153,7 +212,7 @@ function bibRender(){
     `<div class="slide ${live.item==='bib'&&live.texto===bibTexto(v)?'live':''}" style="justify-content:flex-start;text-align:left" onclick="bibProjetar(${n})"><span class="n">${esc(v.ref)}</span><div style="margin-top:10px">${esc(v.t)}</div></div>`).join('');
 }
 function bibTexto(v){return `${v.t}\n— ${v.ref} (${bVer.value.toUpperCase()})`}
-function bibProjetar(n){if(n<0||n>=bVersos.length)return;live={texto:bibTexto(bVersos[n]),idx:n,item:'bib'};limpo=false;preto=false;enviar();bibRender()}
+function bibProjetar(n){if(n<0||n>=bVersos.length)return;video=null;live={texto:bibTexto(bVersos[n]),idx:n,item:'bib'};limpo=false;preto=false;enviar();bibRender()}
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/\s+/g,'');
 function bibRef(){
   if(!biblia)return;const m=bRef.value.trim().match(/^(.+?)\s*(\d+)?(?:[:.,](\d+))?$/);if(!m)return;
@@ -172,7 +231,7 @@ function bibBuscar(){
 
 const salvar=()=>localStorage.setItem(KEY,JSON.stringify(db));
 function enviar(){
-  const s={texto:live.texto,cfg:db.cfg,preto,limpo};
+  const s={texto:video?'':live.texto,cfg:db.cfg,preto,limpo,video};
   localStorage.setItem(KEY+'-live',JSON.stringify(s));
   ch.postMessage(s);
   document.getElementById('prev').contentWindow.postMessage?.(0,'*');
@@ -182,14 +241,17 @@ function enviar(){
 function abrirTela(){window.open('?tela=1','projecao','width=1280,height=720')}
 function toggle(k){if(k==='preto')preto=!preto;else limpo=!limpo;enviar()}
 function setTab(t){tab=t;selId=null;
-  document.getElementById('bibPainel').hidden=t!=='biblia';
-  ['busca','lista','btnNovo'].forEach(x=>document.getElementById(x).hidden=t==='biblia');
-  if(t==='biblia'){document.getElementById('editor').innerHTML='';bibRender();}
   ['Mus','Bib','Txt'].forEach((x,i)=>document.getElementById('t'+x).className=['musicas','biblia','textos'][i]===t?'':'sec');
+  document.getElementById('bibPainel').hidden=t!=='biblia';
+  document.getElementById('vidPainel').hidden=t!=='videos';
+  document.getElementById('tVid').className=t==='videos'?'':'sec';
+  ['busca','lista','btnNovo'].forEach(x=>document.getElementById(x).hidden=t==='biblia'||t==='videos');
+  if(t==='videos'){vidRender();return}
+  if(t==='biblia'){document.getElementById('editor').innerHTML='';bibRender();}
   renderLista();renderEditor();}
 const atual=()=>db[tab].find(i=>i.id===selId);
 const slidesDe=t=>t.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean);
-function renderLista(){if(tab==='biblia')return;
+function renderLista(){if(tab==='biblia'||tab==='videos')return;
   const q=document.getElementById('busca').value.toLowerCase();
   document.getElementById('lista').innerHTML=db[tab]
     .filter(i=>(i.titulo+i.texto).toLowerCase().includes(q))
@@ -198,7 +260,7 @@ function renderLista(){if(tab==='biblia')return;
 function sel(id){selId=id;renderLista();renderEditor()}
 function novo(){const i={id:Date.now(),titulo:'Novo item',texto:''};db[tab].unshift(i);salvar();sel(i.id)}
 function apagar(id){if(!confirm('Apagar este item?'))return;db[tab]=db[tab].filter(i=>i.id!==id);if(selId===id)selId=null;salvar();renderLista();renderEditor()}
-function renderEditor(){if(tab==='biblia')return;
+function renderEditor(){if(tab==='biblia'||tab==='videos')return;
   const i=atual(),ed=document.getElementById('editor');
   if(!i){ed.innerHTML='<p class="hint">Selecione ou crie um item à esquerda.</p>';document.getElementById('slides').innerHTML='';return}
   ed.innerHTML=`<label>Título</label><input id="eT" value="${esc(i.titulo)}">
@@ -214,7 +276,7 @@ function renderSlides(){
     `<div class="slide ${live.item===i.id&&live.idx===n?'live':''}" onclick="projetar(${n})"><span class="n">${n+1}</span>${esc(s)}</div>`).join('');
 }
 function projetar(n){const i=atual();if(!i)return;const sl=slidesDe(i.texto);if(n<0||n>=sl.length)return;
-  live={texto:sl[n],idx:n,item:i.id};limpo=false;preto=false;enviar();renderSlides()}
+  video=null;live={texto:sl[n],idx:n,item:i.id};limpo=false;preto=false;enviar();renderSlides()}
 function setCfg(){const c=db.cfg;
   c.fundo=cfFundo.value;c.texto=cfTexto.value;c.img=cfImg.value;c.fonte=+cfFonte.value;c.fam=cfFam.value;c.sombra=cfSombra.checked;c.caixa=cfCaixa.checked;
   tf.textContent=c.fonte;salvar();enviar()}
