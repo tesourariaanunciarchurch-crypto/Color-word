@@ -4401,7 +4401,7 @@ ${BARRA_JANELA('Imprimir ou salvar em PDF')}
 <table><thead><tr><th>Data</th><th>Tipo</th><th>Ministrante</th><th>Diáconos de trabalho</th><th class="n">Membros</th><th class="n">Visit.</th><th class="n">Total</th><th class="n">Dízimos</th><th class="n">Ofertas</th></tr></thead>
 <tbody>${l.map(linha).join('')}</tbody><tfoot><tr><td colspan="4">Total do mês</td><td class="n">${tm}</td><td class="n">${tv}</td><td class="n">${tm + tv}</td><td class="n">${R(td)}</td><td class="n">${R(to)}</td></tr></tfoot></table>
 <div class="dest">Culto com maior presença: <b>${esc(maior.tipo)} de ${dtBR(maior.data)}</b>, com ${maior.membros + maior.visitantes} pessoas (${maior.visitantes} visitantes).</div>
-<div class="cols"><div><h2>Ministrantes</h2>${lista(minis, 'culto')}</div><div><h2>Escala de diáconos</h2>${lista(diac, 'culto')}</div><div><h2>Tipos de culto</h2>${lista(tipos, 'culto')}</div></div>
+${blocoDizimistas(l)}<div class="cols"><div><h2>Ministrantes</h2>${lista(minis, 'culto')}</div><div><h2>Escala de diáconos</h2>${lista(diac, 'culto')}</div><div><h2>Tipos de culto</h2>${lista(tipos, 'culto')}</div></div>
 <div class="as"><div><b>${esc(sec) || '&nbsp;'}</b><small>Secretaria</small></div><div><b>${esc(adm) || '&nbsp;'}</b><small>Presidente Administrativo</small></div></div>
 <p class="rod">Gerado em ${new Date().toLocaleString('pt-BR')} por ${esc(EU && EU.nome || '')} · ${esc(nomeIg)}</p></div>
 </body></html>`);
@@ -4444,7 +4444,7 @@ ${BARRA_JANELA('Imprimir ou salvar em PDF')}
 <tbody>${meses.map(x => `<tr class="${x.n ? '' : 'zero'}"><td>${x.nm}</td><td class="n">${x.n}</td><td class="n">${x.m}</td><td class="n">${x.v}</td><td class="n">${x.med}</td><td class="n">${R(x.d)}</td><td class="n">${R(x.o)}</td><td class="n">${R(x.d + x.o)}</td></tr>`).join('')}</tbody>
 <tfoot><tr><td>Total ${ano}</td><td class="n">${l.length}</td><td class="n">${tm}</td><td class="n">${tv}</td><td class="n">${Math.round((tm + tv) / l.length)}</td><td class="n">${R(td)}</td><td class="n">${R(to)}</td><td class="n">${R(td + to)}</td></tr></tfoot></table>
 <div class="dest">Maior presença média: <b>${melhorPres.nm}</b> (${melhorPres.med} por culto) · Maior arrecadação: <b>${melhorDin.nm}</b> (${R(melhorDin.d + melhorDin.o)}) · Culto mais cheio: <b>${esc(maior.tipo)} de ${dtBR(maior.data)}</b> (${maior.membros + maior.visitantes} pessoas).</div>
-<div class="fim"><div class="cols"><div><h2>Ministrantes</h2>${lista(conta(l.map(c => c.ministrante)), 'culto')}</div><div><h2>Diáconos de trabalho</h2>${lista(conta(l.flatMap(c => String(c.diaconos || '').split(',').map(x => x.trim()))), 'culto')}</div><div><h2>Tipos de culto</h2>${lista(conta(l.map(c => c.tipo)), 'culto')}</div></div>
+${blocoDizimistas(l)}<div class="fim"><div class="cols"><div><h2>Ministrantes</h2>${lista(conta(l.map(c => c.ministrante)), 'culto')}</div><div><h2>Diáconos de trabalho</h2>${lista(conta(l.flatMap(c => String(c.diaconos || '').split(',').map(x => x.trim()))), 'culto')}</div><div><h2>Tipos de culto</h2>${lista(conta(l.map(c => c.tipo)), 'culto')}</div></div>
 <div class="as"><div><b>${esc(quem(/^secretari/)) || '&nbsp;'}</b><small>Secretaria</small></div><div><b>${esc(quem(/presidente eclesiastico/)) || '&nbsp;'}</b><small>Presidente Eclesiástico</small></div><div><b>${esc(quem(/presidente administrativo/)) || '&nbsp;'}</b><small>Presidente Administrativo</small></div></div></div>
 <p class="rod">Gerado em ${new Date().toLocaleString('pt-BR')} por ${esc(EU && EU.nome || '')} · ${esc(nomeIg)}</p></div>
 </body></html>`);
@@ -5219,6 +5219,24 @@ function montarOfertas(of){
 }
 function lerOfertas(){
   const o = {}; document.querySelectorAll('#ofBox input[data-forma]').forEach(x => { const v = Math.round((+String(x.value).replace(',', '.') || 0) * 100) / 100; if (v < 0) throw new Error('Valores não podem ser negativos.'); if (v > 0) o[x.dataset.forma] = v; }); return o;
+}
+
+function blocoDizimistas(l){
+  const por = {}, formas = {}; let ident = 0;
+  l.forEach(c => (c.dizimistas || []).forEach(d => { const v = +d.valor || 0; if (!(v > 0)) return; ident += v;
+    const k = d.nome || 'Sem nome', o = por[k] || (por[k] = { n:0, v:0, f:{} }); o.n++; o.v += v; o.f[d.forma || '—'] = (o.f[d.forma || '—'] || 0) + v;
+    formas[d.forma || 'Não informado'] = (formas[d.forma || 'Não informado'] || 0) + v; }));
+  const ofF = {}; l.forEach(c => Object.entries(c.ofertas_formas || {}).forEach(([f, v]) => { ofF[f] = (ofF[f] || 0) + (+v || 0); }));
+  const td = l.reduce((a, c) => a + (+c.dizimos || 0), 0), to = l.reduce((a, c) => a + (+c.ofertas || 0), 0), toF = Object.values(ofF).reduce((a, b) => a + b, 0);
+  if (td - ident > 0.004) formas['Sem identificação'] = td - ident;
+  if (to - toF > 0.004) ofF['Não informado'] = to - toF;
+  const lin = Object.entries(por).sort((a, b) => a[0].localeCompare(b[0]));
+  const fs = ['Pix', 'Dinheiro', 'Cartão', 'Cheque', 'Não informado', 'Sem identificação'];
+  const tabF = fs.filter(f => formas[f] || ofF[f]).map(f => `<tr><td>${esc(f)}</td><td class="n">${formas[f] ? R(formas[f]) : '—'}</td><td class="n">${ofF[f] ? R(ofF[f]) : '—'}</td><td class="n">${R((formas[f] || 0) + (ofF[f] || 0))}</td></tr>`).join('');
+  return `<div class="fim"><h2>Dizimistas do período</h2>${lin.length ? `<table><thead><tr><th>Nome</th><th class="n">Vezes</th><th>Forma de pagamento</th><th class="n">Total</th></tr></thead>
+    <tbody>${lin.map(([n, o]) => `<tr><td><b>${esc(n)}</b></td><td class="n">${o.n}</td><td>${Object.entries(o.f).map(([f, v]) => esc(f) + ' ' + R(v)).join(' · ')}</td><td class="n">${R(o.v)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="3">${lin.length} dizimista${lin.length === 1 ? '' : 's'} identificado${lin.length === 1 ? '' : 's'}${td - ident > 0.004 ? ' · ' + R(td - ident) + ' sem identificação' : ''}</td><td class="n">${R(ident)}</td></tr></tfoot></table>` : '<p class="vz">Nenhum dizimista identificado nos cultos do período.</p>'}
+    ${tabF ? `<h2>Recebido por forma de pagamento</h2><table><thead><tr><th>Forma</th><th class="n">Dízimos</th><th class="n">Ofertas</th><th class="n">Total</th></tr></thead><tbody>${tabF}</tbody><tfoot><tr><td>Total</td><td class="n">${R(td)}</td><td class="n">${R(to)}</td><td class="n">${R(td + to)}</td></tr></tfoot></table>` : ''}</div>`;
 }
 </script>
 </body></html>
