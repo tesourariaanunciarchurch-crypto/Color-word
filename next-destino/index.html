@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Destino — Planejamento de viagens</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">✈️ <b>Next</b> Destino</div>
+  <nav id="tabs">
+    <button data-tab="sorteio" class="on">🎲 Sorteio</button>
+    <button data-tab="orcamento">💰 Orçamentos</button>
+    <button data-tab="hospedagem">🏨 Hospedagem</button>
+    <button data-tab="voos">🛫 Voos</button>
+    <button data-tab="onibus">🚌 Ônibus</button>
+    <button data-tab="favoritos">⭐ Favoritos</button>
+  </nav>
+  <span id="dbstatus" class="pill"></span>
+</header>
+
+<main>
+<!-- SORTEIO -->
+<section id="sorteio" class="tab on">
+  <h1>Pra onde vamos?</h1>
+  <p class="sub">Escolha os filtros e deixe a sorte decidir o próximo destino.</p>
+  <div class="card row">
+    <label>Região
+      <select id="fRegiao">
+        <option value="">Todas</option><option>Nordeste</option><option>Sudeste</option><option>Sul</option>
+        <option>Norte</option><option>Centro-Oeste</option><option>América do Sul</option><option>Internacional</option>
+      </select></label>
+    <label>Estilo
+      <select id="fEstilo"><option value="">Todos</option><option>Praia</option><option>Serra</option><option>Cidade</option><option>Natureza</option></select></label>
+    <label>Custo
+      <select id="fCusto"><option value="">Qualquer</option><option value="1">$ Econômico</option><option value="2">$$ Médio</option><option value="3">$$$ Caro</option></select></label>
+  </div>
+  <div class="spin-box">
+    <div id="spinName" class="spin-name">?</div>
+    <div id="spinInfo" class="spin-info">Clique em sortear</div>
+    <button id="btnSortear" class="big">🎲 Sortear destino</button>
+    <div id="spinActions" class="hide actions">
+      <button data-go="hospedagem">🏨 Ver hospedagem</button>
+      <button data-go="voos">🛫 Ver voos</button>
+      <button data-go="onibus">🚌 Ver ônibus</button>
+      <button id="btnCriarOrc">💰 Criar orçamento</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Adicionar meu destino à roleta</h3>
+    <form id="formDest" class="row">
+      <input name="nome" placeholder="Cidade, ex: Bonito - MS" required>
+      <select name="regiao"><option>Nordeste</option><option>Sudeste</option><option>Sul</option><option>Norte</option><option>Centro-Oeste</option><option>América do Sul</option><option>Internacional</option></select>
+      <select name="estilo"><option>Praia</option><option>Serra</option><option>Cidade</option><option>Natureza</option></select>
+      <select name="custo"><option value="1">$</option><option value="2">$$</option><option value="3">$$$</option></select>
+      <button>Adicionar</button>
+    </form>
+    <h3>Histórico de sorteios</h3>
+    <ul id="histSorteio" class="list"></ul>
+  </div>
+</section>
+
+<!-- ORÇAMENTO -->
+<section id="orcamento" class="tab">
+  <h1>Orçamentos</h1>
+  <div class="card">
+    <form id="formOrc" class="row">
+      <input name="destino" placeholder="Destino" required>
+      <input name="pessoas" type="number" min="1" value="2" title="Pessoas">
+      <input name="dias" type="number" min="1" value="5" title="Dias">
+      <button>+ Novo orçamento</button>
+    </form>
+  </div>
+  <div id="listaOrc"></div>
+</section>
+
+<!-- HOSPEDAGEM -->
+<section id="hospedagem" class="tab">
+  <h1>Hospedagem</h1>
+  <p class="sub">Compare nos maiores sites de hospedagem e reserve direto lá.</p>
+  <form id="formHosp" class="card row">
+    <input name="destino" placeholder="Destino" required>
+    <label>Check-in<input name="ini" type="date" required></label>
+    <label>Check-out<input name="fim" type="date" required></label>
+    <label>Adultos<input name="adultos" type="number" min="1" value="2"></label>
+    <label>Ordenar
+      <select name="ordem"><option value="preco">Menor preço</option><option value="nota">Melhor avaliação</option></select></label>
+    <button class="big">Buscar ofertas</button>
+  </form>
+  <div id="resHosp" class="grid"></div>
+</section>
+
+<!-- VOOS -->
+<section id="voos" class="tab">
+  <h1>Passagens aéreas</h1>
+  <form id="formVoo" class="card row">
+    <input name="origem" list="cidades" placeholder="Origem (ex: São Paulo)" required>
+    <input name="destino" list="cidades" placeholder="Destino" required>
+    <label>Ida<input name="ida" type="date" required></label>
+    <label>Volta<input name="volta" type="date"></label>
+    <label>Adultos<input name="adultos" type="number" min="1" value="1"></label>
+    <button class="big">Buscar voos</button>
+  </form>
+  <div id="resVoo" class="grid"></div>
+</section>
+
+<!-- ÔNIBUS -->
+<section id="onibus" class="tab">
+  <h1>Passagens de ônibus</h1>
+  <form id="formBus" class="card row">
+    <input name="origem" list="cidades" placeholder="Origem" required>
+    <input name="destino" list="cidades" placeholder="Destino" required>
+    <label>Data<input name="ida" type="date" required></label>
+    <button class="big">Buscar ônibus</button>
+  </form>
+  <div id="resBus" class="grid"></div>
+</section>
+
+<!-- FAVORITOS -->
+<section id="favoritos" class="tab">
+  <h1>Favoritos</h1>
+  <p class="sub">Ofertas que você salvou para reservar depois.</p>
+  <div id="listaFav" class="grid"></div>
+</section>
+</main>
+
+<datalist id="cidades"></datalist>
+<footer>Next Destino · as reservas são feitas nos sites parceiros · preços sujeitos a alteração</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
